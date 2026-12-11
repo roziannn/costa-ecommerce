@@ -1,9 +1,10 @@
+import { sql } from "drizzle-orm";
+
 import {
   boolean,
   index,
   jsonb,
   pgTable,
-  sql,
   text,
   timestamp,
   uniqueIndex,
