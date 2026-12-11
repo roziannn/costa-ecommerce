@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  BarChart3,
+  PieChart,
   Boxes,
   CreditCard,
   LayoutDashboard,
@@ -27,7 +27,7 @@ const navigation = [
   { label: "Orders", href: "/admin/orders", icon: ShoppingBag },
   { label: "Customers", href: "/admin/customers", icon: Users },
   { label: "Payments", href: "/admin/payments", icon: CreditCard },
-  { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
+  { label: "Analytics", href: "/admin/analytics", icon: PieChart },
   { label: "Settings", href: "/admin/settings", icon: Settings },
 ];
 
