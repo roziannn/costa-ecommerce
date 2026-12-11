@@ -10,23 +10,24 @@ export default async function HomePage() {
     <main className="min-h-screen bg-slate-50 px-6 py-8 text-slate-900 sm:px-10">
       <header className="mx-auto flex max-w-5xl items-center justify-between">
         <Link href="/" className="text-sm font-bold tracking-wide text-sky-800">COSTA ECOMMERCE</Link>
-        <div className="flex items-center gap-2">\n          <Link href="/admin-login" className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-2 text-sm font-medium text-sky-700 hover:bg-sky-100">Admin Demo</Link>
+        <div className="flex items-center gap-2">
+          <Link href="/admin-login" className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-2 text-sm font-medium text-sky-700 hover:bg-sky-100">Admin Demo</Link>
           {userId ? (
             <>
               <Link href="/admin" className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Admin</Link>
               <SignOutButton redirectUrl="/sign-in">
                 <button type="button" className="inline-flex items-center gap-2 rounded-xl bg-rose-50 px-4 py-2 text-sm font-medium text-rose-700 hover:bg-rose-100">
-                  <LogOut size={16} /> Logout
+                  <LogOut size={16} fill="currentColor" /> Logout
                 </button>
               </SignOutButton>
             </>
           ) : (
             <>
               <Link href="/sign-in" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-                <LogIn size={16} /> Login
+                <LogIn size={16} fill="currentColor" /> Login
               </Link>
               <Link href="/sign-up" className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700">
-                <UserPlus size={16} /> Daftar
+                <UserPlus size={16} fill="currentColor" /> Daftar
               </Link>
             </>
           )}
