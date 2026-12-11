@@ -1,16 +1,17 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { currentUser } from "@clerk/nextjs/server";
 
 import { db } from "@/db/client";
-import { users } from "@/db/schema";
+import { roles, stores, userRoles, users } from "@/db/schema";
+
+const DEFAULT_STORE_SLUG = "costa-demo";
 
 /**
  * Ensures the authenticated Clerk identity has a matching CORE_Users record.
- *
- * Existing accounts are never linked by email automatically. This prevents
- * an unrelated Clerk identity from inheriting an existing account's roles.
+ * A user without a role in the initial store receives the customer role.
+ * Existing accounts are never linked by email automatically.
  */
 export async function ensureCurrentUser() {
   const clerkUser = await currentUser();
@@ -33,65 +34,85 @@ export async function ensureCurrentUser() {
     [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(" ") ||
     null;
 
-  const [linkedUser] = await db
+  let [appUser] = await db
     .select()
     .from(users)
     .where(eq(users.clerkUserId, clerkUserId))
     .limit(1);
 
-  if (linkedUser) {
-    if (linkedUser.status !== "active") {
-      throw new Error("This account is inactive. Please contact the store administrator.");
+  if (!appUser) {
+    const [existingEmailUser] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
+
+    if (existingEmailUser) {
+      throw new Error(
+        "An account with this email already exists. Account linking must be completed by an administrator.",
+      );
     }
 
-    if (linkedUser.fullName !== fullName) {
-      const [updatedUser] = await db
-        .update(users)
-        .set({ fullName, updatedAt: new Date() })
-        .where(eq(users.id, linkedUser.id))
-        .returning();
+    await db
+      .insert(users)
+      .values({ clerkUserId, email, fullName, status: "active" })
+      .onConflictDoNothing();
 
-      return updatedUser ?? linkedUser;
-    }
+    [appUser] = await db
+      .select()
+      .from(users)
+      .where(eq(users.clerkUserId, clerkUserId))
+      .limit(1);
+  } else if (appUser.fullName !== fullName) {
+    const [updatedUser] = await db
+      .update(users)
+      .set({ fullName, updatedAt: new Date() })
+      .where(eq(users.id, appUser.id))
+      .returning();
 
-    return linkedUser;
+    appUser = updatedUser ?? appUser;
   }
 
-  const [existingEmailUser] = await db
-    .select({ id: users.id, clerkUserId: users.clerkUserId })
-    .from(users)
-    .where(eq(users.email, email))
-    .limit(1);
-
-  if (existingEmailUser) {
-    throw new Error(
-      "An account with this email already exists. Account linking must be completed by an administrator.",
-    );
-  }
-
-  await db
-    .insert(users)
-    .values({
-      clerkUserId,
-      email,
-      fullName,
-      status: "active",
-    })
-    .onConflictDoNothing();
-
-  const [createdOrExistingUser] = await db
-    .select()
-    .from(users)
-    .where(eq(users.clerkUserId, clerkUserId))
-    .limit(1);
-
-  if (!createdOrExistingUser) {
+  if (!appUser) {
     throw new Error("Unable to synchronize your account. Please try again.");
   }
 
-  if (createdOrExistingUser.status !== "active") {
+  if (appUser.status !== "active") {
     throw new Error("This account is inactive. Please contact the store administrator.");
   }
 
-  return createdOrExistingUser;
+  const [store] = await db
+    .select({ id: stores.id })
+    .from(stores)
+    .where(and(eq(stores.slug, DEFAULT_STORE_SLUG), eq(stores.status, "active")))
+    .limit(1);
+
+  if (!store) {
+    throw new Error("The default store is not configured or is inactive.");
+  }
+
+  const [existingStoreRole] = await db
+    .select({ id: userRoles.id })
+    .from(userRoles)
+    .where(and(eq(userRoles.userId, appUser.id), eq(userRoles.storeId, store.id)))
+    .limit(1);
+
+  if (!existingStoreRole) {
+    const [customerRole] = await db
+      .select({ id: roles.id })
+      .from(roles)
+      .where(and(eq(roles.storeId, store.id), eq(roles.code, "customer")))
+      .limit(1);
+
+    if (!customerRole) {
+      throw new Error("The customer role is not configured for the default store.");
+    }
+
+    await db
+      .insert(userRoles)
+      .values({ userId: appUser.id, roleId: customerRole.id, storeId: store.id })
+      .onConflictDoNothing();
+  }
+
+  return appUser;
 }
