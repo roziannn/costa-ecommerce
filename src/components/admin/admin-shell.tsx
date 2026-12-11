@@ -53,7 +53,7 @@ export default function AdminShell({
         <div className={`flex h-[72px] items-center border-b border-slate-100 ${collapsed ? "justify-center px-2" : "justify-between px-5"}`}>
           {!collapsed && (
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-600 text-sm font-bold text-white">C</div>
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-600 text-white"><ShoppingBag size={19} strokeWidth={1.9} /></div>
               <div>
                 <p className="text-sm font-bold tracking-tight text-slate-950">Costa Commerce</p>
                 <p className="text-[11px] text-slate-500">Store administration</p>
