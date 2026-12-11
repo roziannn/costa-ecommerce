@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
   PieChart,
@@ -36,6 +37,7 @@ export default function AdminShell({
   isDemoSession: boolean;
 }) {
   const [collapsed, setCollapsed] = useState(false);
+  const pathname = usePathname();
 
   return (
     <div
@@ -68,13 +70,15 @@ export default function AdminShell({
           <nav className="grid gap-1">
             {navigation.map((item) => {
               const Icon = item.icon;
-              const active = item.href === "/admin";
+              const active = item.href === "/admin"
+                ? pathname === "/admin"
+                : pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   title={collapsed ? item.label : undefined}
-                  className={`flex items-center rounded-xl py-2.5 text-[13px] font-semibold transition hover:bg-sky-50 hover:text-sky-700 ${collapsed ? "justify-center px-2" : "gap-3 px-3"} ${active ? "bg-sky-50 text-sky-700" : "text-slate-600"}`}
+                  className={`relative flex items-center rounded-xl py-2.5 text-[13px] font-semibold transition-colors duration-150 hover:bg-sky-50 hover:text-sky-700 ${collapsed ? "justify-center px-2" : "gap-3 px-3"} ${active ? "bg-[#eef4ff] text-[#2563c7] before:absolute before:-left-4 before:top-1/2 before:h-6 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-[#2563c7]" : "text-slate-600"}`}
                 >
                   <Icon size={18} strokeWidth={1.9} />
                   {!collapsed && <span>{item.label}</span>}
