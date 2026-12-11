@@ -1,7 +1,10 @@
-import "server-only";
+import { config } from "dotenv";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 import * as schema from "@/db/schema";
+
+config({ path: ".env.local" });
+config();
 
 const connectionString = process.env.DATABASE_URL;
 
