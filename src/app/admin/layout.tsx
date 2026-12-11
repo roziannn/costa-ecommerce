@@ -67,7 +67,7 @@ export default async function AdminLayout({
               return (
                 <Link key={item.href} href={item.href}
                   className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition hover:bg-sky-50 hover:text-sky-700 ${item.href === "/admin" ? "bg-sky-50 text-sky-700" : "text-slate-600"}`}>
-                  <Icon size={18} strokeWidth={1.7} fill="currentColor" />{item.label}
+                  <Icon size={18} strokeWidth={2} />{item.label}
                 </Link>
               );
             })}
@@ -91,7 +91,7 @@ export default async function AdminLayout({
             {demoSession ? (
               <form action="/api/admin/demo-logout" method="post">
                 <button type="submit" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700">
-                  <LogOut size={16} fill="currentColor" /><span className="hidden sm:inline">Logout</span>
+                  <LogOut size={16} strokeWidth={2} /><span className="hidden sm:inline">Logout</span>
                 </button>
               </form>
             ) : (
