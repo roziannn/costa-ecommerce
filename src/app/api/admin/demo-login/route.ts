@@ -8,12 +8,12 @@ export async function POST(request: Request) {
   const password = String(formData.get("password") ?? "");
 
   if (!email || !password || email.length > 255 || password.length > 512) {
-    return NextResponse.redirect(new URL("/admin/login?error=invalid", request.url), 303);
+    return NextResponse.redirect(new URL("/admin-login?error=invalid", request.url), 303);
   }
 
   const authenticated = await createDemoAdminSession(email, password);
   if (!authenticated) {
-    return NextResponse.redirect(new URL("/admin/login?error=credentials", request.url), 303);
+    return NextResponse.redirect(new URL("/admin-login?error=credentials", request.url), 303);
   }
 
   return NextResponse.redirect(new URL("/admin", request.url), 303);
