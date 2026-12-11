@@ -18,6 +18,7 @@ import {
   AuthorizationError,
   requireStorePermission,
 } from "@/lib/auth/authorization";
+import { getDemoAdminSession } from "@/lib/auth/demo-session";
 
 const navigation = [
   { label: "Overview", href: "/admin", icon: LayoutDashboard },
@@ -34,13 +35,18 @@ export default async function AdminLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const { userId } = await auth();
-  if (!userId) redirect("/sign-in");
+  let demoSession = null;
 
-  try {
-    await requireStorePermission("store.read");
-  } catch (error) {
-    if (error instanceof AuthorizationError && error.statusCode === 403) redirect("/");
-    throw error;
+  if (userId) {
+    try {
+      await requireStorePermission("store.read");
+    } catch (error) {
+      if (error instanceof AuthorizationError && error.statusCode === 403) redirect("/");
+      throw error;
+    }
+  } else {
+    demoSession = await getDemoAdminSession();
+    if (!demoSession) redirect("/admin/login");
   }
 
   return (
@@ -82,12 +88,19 @@ export default async function AdminLayout({
           </div>
           <div className="flex items-center gap-3">
             <span className="hidden rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 sm:inline-flex">Store active</span>
-            <SignOutButton redirectUrl="/sign-in">
-              <button type="button" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700">
-                <LogOut size={16} />
-                <span className="hidden sm:inline">Logout</span>
-              </button>
-            </SignOutButton>
+            {demoSession ? (
+              <form action="/api/admin/demo-logout" method="post">
+                <button type="submit" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700">
+                  <LogOut size={16} /><span className="hidden sm:inline">Logout</span>
+                </button>
+              </form>
+            ) : (
+              <SignOutButton redirectUrl="/sign-in">
+                <button type="button" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700">
+                  <LogOut size={16} /><span className="hidden sm:inline">Logout</span>
+                </button>
+              </SignOutButton>
+            )}
           </div>
         </header>
         <main className="mx-auto w-full max-w-[1440px] p-5 sm:p-8">{children}</main>
