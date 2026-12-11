@@ -1,4 +1,4 @@
-import { boolean, index, jsonb, numeric, pgTable, text, timestamp, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
+import { boolean, index, jsonb, numeric, pgTable, text, timestamp, uniqueIndex, uuid, varchar, type AnyPgColumn } from "drizzle-orm/pg-core";
 import { stores } from "./core";
 
 const ts = { createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(), updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull() };
@@ -10,7 +10,7 @@ export const brands = pgTable("CORE_Brands", {
 
 export const categories = pgTable("CORE_Categories", {
   id: uuid("id").defaultRandom().primaryKey(), storeId: uuid("store_id").notNull().references(() => stores.id, { onDelete: "cascade" }),
-  parentId: uuid("parent_id").references(() => categories.id, { onDelete: "set null" }), name: varchar("name", { length: 140 }).notNull(), slug: varchar("slug", { length: 160 }).notNull(),
+  parentId: uuid("parent_id").references((): AnyPgColumn => categories.id, { onDelete: "set null" }), name: varchar("name", { length: 140 }).notNull(), slug: varchar("slug", { length: 160 }).notNull(),
   description: text("description"), sortOrder: numeric("sort_order", { precision: 10, scale: 0 }).default("0").notNull(), isActive: boolean("is_active").default(true).notNull(), ...ts,
 }, (t) => [uniqueIndex("CORE_Categories_store_slug_uq").on(t.storeId, t.slug), index("CORE_Categories_store_parent_idx").on(t.storeId, t.parentId)]);
 
