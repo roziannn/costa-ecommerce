@@ -18,7 +18,7 @@ export const pages = pgTable("CORE_Pages", {
 
 export const pageSections = pgTable("CORE_PageSections", {
   id: uuid("id").defaultRandom().primaryKey(), pageId: uuid("page_id").notNull().references(() => pages.id, { onDelete: "cascade" }),
-  sectionType: varchar("section_type", { length: 80 }).notNull(), payload: jsonb("payload").default({}).notNull(),
+  sectionType: varchar("section_type", { length: 80 }).notNull(), payload: jsonb("payload").default({}).notNull(), mediaAssetId: uuid("media_asset_id").references(() => mediaAssets.id, { onDelete: "set null" }),
   sortOrder: varchar("sort_order", { length: 20 }).default("0").notNull(), isActive: boolean("is_active").default(true).notNull(),
   startsAt: timestamp("starts_at", { withTimezone: true }), endsAt: timestamp("ends_at", { withTimezone: true }), ...ts,
 }, (t) => [index("CORE_PageSections_page_order_idx").on(t.pageId, t.sortOrder)]);
