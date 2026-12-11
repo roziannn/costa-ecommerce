@@ -3,6 +3,7 @@ import {
   index,
   jsonb,
   pgTable,
+  sql,
   text,
   timestamp,
   uniqueIndex,
@@ -87,7 +88,8 @@ export const roles = pgTable("CORE_Roles", {
   isSystem: boolean("is_system").default(false).notNull(),
   ...timestamps,
 }, (t) => [
-  uniqueIndex("CORE_Roles_store_code_uq").on(t.storeId, t.code),
+  uniqueIndex("CORE_Roles_store_code_uq").on(t.storeId, t.code).where(sql`${t.storeId} IS NOT NULL`),
+  uniqueIndex("CORE_Roles_global_code_uq").on(t.code).where(sql`${t.storeId} IS NULL`),
   index("CORE_Roles_store_idx").on(t.storeId),
 ]);
 
@@ -109,7 +111,8 @@ export const userRoles = pgTable("CORE_UserRoles", {
   storeId: uuid("store_id").references(() => stores.id, { onDelete: "cascade" }),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [
-  uniqueIndex("CORE_UserRoles_user_role_store_uq").on(t.userId, t.roleId, t.storeId),
+  uniqueIndex("CORE_UserRoles_store_assignment_uq").on(t.userId, t.roleId, t.storeId).where(sql`${t.storeId} IS NOT NULL`),
+  uniqueIndex("CORE_UserRoles_global_assignment_uq").on(t.userId, t.roleId).where(sql`${t.storeId} IS NULL`),
   index("CORE_UserRoles_store_idx").on(t.storeId),
 ]);
 
