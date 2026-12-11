@@ -1,6 +1,7 @@
 import { index, numeric, pgTable, timestamp, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
 import { stores } from "./core";
 import { productVariants } from "./catalog";
+import { orders } from "./orders";
 
 export const inventories = pgTable("CORE_Inventories", {
   id: uuid("id").defaultRandom().primaryKey(), storeId: uuid("store_id").notNull().references(() => stores.id, { onDelete: "cascade" }),
@@ -22,7 +23,7 @@ export const inventoryMovements = pgTable("CORE_InventoryMovements", {
 export const stockReservations = pgTable("CORE_StockReservations", {
   id: uuid("id").defaultRandom().primaryKey(), storeId: uuid("store_id").notNull().references(() => stores.id, { onDelete: "cascade" }),
   inventoryId: uuid("inventory_id").notNull().references(() => inventories.id, { onDelete: "cascade" }),
-  orderId: uuid("order_id"), quantity: numeric("quantity", { precision: 18, scale: 3 }).notNull(),
+  orderId: uuid("order_id").references(() => orders.id, { onDelete: "set null" }), quantity: numeric("quantity", { precision: 18, scale: 3 }).notNull(),
   status: varchar("status", { length: 24 }).default("reserved").notNull(), expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [index("CORE_StockReservations_store_status_expiry_idx").on(t.storeId, t.status, t.expiresAt)]);
