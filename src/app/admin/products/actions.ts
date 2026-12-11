@@ -9,6 +9,7 @@ import { db } from "@/db/client";
 import {
   categories,
   inventories,
+  inventoryMovements,
   productCategories,
   productVariants,
   products,
@@ -111,13 +112,25 @@ export async function createProduct(formData: FormData) {
         isActive: data.status !== "archived",
       }).returning({ id: productVariants.id });
 
-      await tx.insert(inventories).values({
+      const [inventory] = await tx.insert(inventories).values({
         storeId: store.id,
         variantId: variant.id,
         locationCode: "default",
         quantityOnHand: data.stock.toFixed(3),
         quantityReserved: "0",
-      });
+      }).returning({ id: inventories.id });
+
+      if (data.stock > 0) {
+        await tx.insert(inventoryMovements).values({
+          storeId: store.id,
+          inventoryId: inventory.id,
+          movementType: "initial_stock",
+          quantityDelta: data.stock.toFixed(3),
+          referenceType: "product",
+          referenceId: product.id,
+          note: "Initial stock when product was created.",
+        });
+      }
 
       if (data.categoryId) {
         await tx.insert(productCategories).values({
@@ -197,16 +210,54 @@ export async function updateProduct(formData: FormData) {
           updatedAt: new Date(),
         }).where(eq(productVariants.id, variant.id));
 
-        await tx.insert(inventories).values({
-          storeId: store.id,
-          variantId: variant.id,
-          locationCode: "default",
-          quantityOnHand: data.stock.toFixed(3),
-          quantityReserved: "0",
-        }).onConflictDoUpdate({
-          target: [inventories.storeId, inventories.variantId, inventories.locationCode],
-          set: { quantityOnHand: data.stock.toFixed(3), updatedAt: new Date() },
-        });
+        const [currentInventory] = await tx.select({
+          id: inventories.id,
+          quantityOnHand: inventories.quantityOnHand,
+        }).from(inventories).where(and(
+          eq(inventories.storeId, store.id),
+          eq(inventories.variantId, variant.id),
+          eq(inventories.locationCode, "default"),
+        )).limit(1);
+
+        if (currentInventory) {
+          const delta = data.stock - Number(currentInventory.quantityOnHand);
+          await tx.update(inventories).set({
+            quantityOnHand: data.stock.toFixed(3),
+            updatedAt: new Date(),
+          }).where(eq(inventories.id, currentInventory.id));
+
+          if (delta !== 0) {
+            await tx.insert(inventoryMovements).values({
+              storeId: store.id,
+              inventoryId: currentInventory.id,
+              movementType: "adjustment",
+              quantityDelta: delta.toFixed(3),
+              referenceType: "product",
+              referenceId: productId,
+              note: "Stock adjusted from product editor.",
+            });
+          }
+        } else {
+          const [newInventory] = await tx.insert(inventories).values({
+            storeId: store.id,
+            variantId: variant.id,
+            locationCode: "default",
+            quantityOnHand: data.stock.toFixed(3),
+            quantityReserved: "0",
+          }).returning({ id: inventories.id });
+
+          if (data.stock > 0) {
+            await tx.insert(inventoryMovements).values({
+              storeId: store.id,
+              inventoryId: newInventory.id,
+              movementType: "initial_stock",
+              quantityDelta: data.stock.toFixed(3),
+              referenceType: "product",
+              referenceId: productId,
+              note: "Initial stock set from product editor.",
+            });
+          }
+        }
       }
 
       await tx.delete(productCategories).where(eq(productCategories.productId, productId));
