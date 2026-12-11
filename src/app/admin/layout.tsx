@@ -60,7 +60,6 @@ export default async function AdminLayout({
           </div>
         </div>
         <div className="px-4 py-5">
-          <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Workspace</p>
           <nav className="grid grid-cols-2 gap-1 lg:grid-cols-1">
             {navigation.map((item) => {
               const Icon = item.icon;
