@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "drizzle-orm": "^0.44.7",
+    "dotenv": "^16.4.7",
     "server-only": "^0.0.1",
     "next": "^16.0.0",
     "postgres": "^3.4.7",
