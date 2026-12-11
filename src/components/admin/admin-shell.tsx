@@ -7,6 +7,11 @@ import {
   PieChart,
   Boxes,
   CreditCard,
+  Search,
+  Sun,
+  Bell,
+  UserRound,
+  X,
   LayoutDashboard,
   LogOut,
   Package,
@@ -37,6 +42,7 @@ export default function AdminShell({
   isDemoSession: boolean;
 }) {
   const [collapsed, setCollapsed] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const pathname = usePathname();
 
   return (
@@ -99,26 +105,54 @@ export default function AdminShell({
       </aside>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-5 backdrop-blur sm:px-8">
-          <div>
-            <p className="text-sm font-semibold text-slate-900">Store overview</p>
-            <p className="hidden text-xs text-slate-500 sm:block">Manage your ecommerce business</p>
+        <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-slate-100 bg-white/95 px-5 backdrop-blur sm:px-8">
+          <div className="relative w-full max-w-[280px]">
+            <Search size={16} strokeWidth={1.8} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              placeholder="Search anything..."
+              aria-label="Search admin"
+              className="h-10 w-full rounded-full border border-slate-100 bg-slate-50/80 pl-10 pr-14 text-xs text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-200 focus:bg-white focus:ring-4 focus:ring-blue-50"
+            />
+            <kbd className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[9px] font-medium text-slate-400">⌘K</kbd>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="hidden rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 sm:inline-flex">Store active</span>
-            {isDemoSession ? (
-              <form action="/api/admin/demo-logout" method="post">
-                <button type="submit" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700">
-                  <LogOut size={16} strokeWidth={2} /><span className="hidden sm:inline">Logout</span>
-                </button>
-              </form>
-            ) : (
-              <SignOutButton redirectUrl="/sign-in">
-                <button type="button" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700">
-                  <LogOut size={16} strokeWidth={2} /><span className="hidden sm:inline">Logout</span>
-                </button>
-              </SignOutButton>
-            )}
+
+          <div className="flex items-center gap-2.5">
+            <button type="button" aria-label="Appearance" className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-100 bg-white text-slate-500 shadow-sm transition hover:bg-slate-50 hover:text-slate-800">
+              <Sun size={17} strokeWidth={1.8} />
+            </button>
+            <button type="button" aria-label="Notifications" className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-100 bg-white text-slate-500 shadow-sm transition hover:bg-slate-50 hover:text-slate-800">
+              <Bell size={17} strokeWidth={1.8} />
+            </button>
+            <div className="relative ml-1">
+              <button
+                type="button"
+                aria-label="Open profile menu"
+                aria-expanded={profileOpen}
+                onClick={() => setProfileOpen((value) => !value)}
+                className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-amber-50 text-amber-800 shadow-sm transition hover:ring-4 hover:ring-slate-100"
+              >
+                <UserRound size={21} strokeWidth={1.8} />
+              </button>
+              {profileOpen && (
+                <div className="absolute right-0 top-12 z-40 w-44 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
+                  <p className="px-3 py-2 text-xs font-semibold text-slate-700">Account</p>
+                  {isDemoSession ? (
+                    <form action="/api/admin/demo-logout" method="post">
+                      <button type="submit" className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-rose-600 hover:bg-rose-50">
+                        <LogOut size={15} /> Logout
+                      </button>
+                    </form>
+                  ) : (
+                    <SignOutButton redirectUrl="/sign-in">
+                      <button type="button" className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-rose-600 hover:bg-rose-50">
+                        <LogOut size={15} /> Logout
+                      </button>
+                    </SignOutButton>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </header>
         <main className="mx-auto w-full max-w-[1440px] p-5 sm:p-8">{children}</main>
