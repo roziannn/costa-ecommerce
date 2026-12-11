@@ -17,17 +17,17 @@ export default async function HomePage() {
               <Link href="/admin" className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Admin</Link>
               <SignOutButton redirectUrl="/sign-in">
                 <button type="button" className="inline-flex items-center gap-2 rounded-xl bg-rose-50 px-4 py-2 text-sm font-medium text-rose-700 hover:bg-rose-100">
-                  <LogOut size={16} fill="currentColor" /> Logout
+                  <LogOut size={16} strokeWidth={2} /> Logout
                 </button>
               </SignOutButton>
             </>
           ) : (
             <>
               <Link href="/sign-in" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-                <LogIn size={16} fill="currentColor" /> Login
+                <LogIn size={16} strokeWidth={2} /> Login
               </Link>
               <Link href="/sign-up" className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700">
-                <UserPlus size={16} fill="currentColor" /> Daftar
+                <UserPlus size={16} strokeWidth={2} /> Daftar
               </Link>
             </>
           )}
