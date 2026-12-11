@@ -108,7 +108,7 @@ CREATE INDEX IF NOT EXISTS "CORE_Brands_store_idx" ON "CORE_Brands" ("store_id")
 
 CREATE TABLE IF NOT EXISTS "CORE_Categories" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(), "store_id" uuid NOT NULL REFERENCES "CORE_Stores"("id") ON DELETE CASCADE,
-  "parent_id" uuid, "name" varchar(140) NOT NULL, "slug" varchar(160) NOT NULL, "description" text,
+  "parent_id" uuid REFERENCES "CORE_Categories"("id") ON DELETE SET NULL, "name" varchar(140) NOT NULL, "slug" varchar(160) NOT NULL, "description" text,
   "sort_order" numeric(10,0) NOT NULL DEFAULT 0, "is_active" boolean NOT NULL DEFAULT true,
   "created_at" timestamptz NOT NULL DEFAULT now(), "updated_at" timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT "CORE_Categories_store_slug_uq" UNIQUE ("store_id","slug")
@@ -183,7 +183,7 @@ CREATE INDEX IF NOT EXISTS "CORE_InventoryMovements_store_inventory_date_idx" ON
 
 CREATE TABLE IF NOT EXISTS "CORE_StockReservations" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(), "store_id" uuid NOT NULL REFERENCES "CORE_Stores"("id") ON DELETE CASCADE,
-  "inventory_id" uuid NOT NULL REFERENCES "CORE_Inventories"("id") ON DELETE CASCADE, "order_id" uuid,
+  "inventory_id" uuid NOT NULL REFERENCES "CORE_Inventories"("id") ON DELETE CASCADE, "order_id" uuid REFERENCES "CORE_Orders"("id") ON DELETE SET NULL,
   "quantity" numeric(18,3) NOT NULL, "status" varchar(24) NOT NULL DEFAULT 'reserved', "expires_at" timestamptz NOT NULL,
   "created_at" timestamptz NOT NULL DEFAULT now(), CONSTRAINT "CORE_StockReservations_quantity_chk" CHECK ("quantity" > 0)
 );
@@ -348,7 +348,7 @@ CREATE INDEX IF NOT EXISTS "CORE_Pages_store_status_idx" ON "CORE_Pages" ("store
 
 CREATE TABLE IF NOT EXISTS "CORE_PageSections" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(), "page_id" uuid NOT NULL REFERENCES "CORE_Pages"("id") ON DELETE CASCADE,
-  "section_type" varchar(80) NOT NULL, "payload" jsonb NOT NULL DEFAULT '{}'::jsonb, "sort_order" varchar(20) NOT NULL DEFAULT '0',
+  "section_type" varchar(80) NOT NULL, "payload" jsonb NOT NULL DEFAULT '{}'::jsonb, "media_asset_id" uuid REFERENCES "CORE_MediaAssets"("id") ON DELETE SET NULL, "sort_order" varchar(20) NOT NULL DEFAULT '0',
   "is_active" boolean NOT NULL DEFAULT true, "starts_at" timestamptz, "ends_at" timestamptz,
   "created_at" timestamptz NOT NULL DEFAULT now(), "updated_at" timestamptz NOT NULL DEFAULT now()
 );
