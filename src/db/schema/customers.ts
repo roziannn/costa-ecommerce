@@ -1,5 +1,6 @@
 import { boolean, index, pgTable, text, timestamp, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
 import { stores, users } from "./core";
+import { products } from "./catalog";
 
 const ts = { createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(), updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull() };
 
@@ -41,6 +42,6 @@ export const wishlists = pgTable("CORE_Wishlists", {
 export const wishlistItems = pgTable("CORE_WishlistItems", {
   id: uuid("id").defaultRandom().primaryKey(),
   wishlistId: uuid("wishlist_id").notNull().references(() => wishlists.id, { onDelete: "cascade" }),
-  productId: uuid("product_id").notNull(),
+  productId: uuid("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [uniqueIndex("CORE_WishlistItems_wishlist_product_uq").on(t.wishlistId, t.productId)]);
