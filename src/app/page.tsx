@@ -1,0 +1,22 @@
+export default function HomePage() {
+  return (
+    <main className="min-h-screen bg-slate-50 px-6 py-16 text-slate-900 sm:px-10">
+      <section className="mx-auto flex min-h-[70vh] max-w-5xl flex-col justify-center rounded-3xl border border-slate-200 bg-white p-8 shadow-sm sm:p-14">
+        <div className="mb-8 inline-flex w-fit items-center gap-2 rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold tracking-wide text-sky-800 ring-1 ring-sky-100">
+          <span className="h-2 w-2 rounded-full bg-sky-500" /> SPRINT 0 · FOUNDATION
+        </div>
+        <p className="mb-3 text-sm font-semibold uppercase tracking-[0.24em] text-sky-700">Costa Ecommerce</p>
+        <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-slate-950 sm:text-6xl">A clean foundation for your next commerce experience.</h1>
+        <p className="mt-6 max-w-2xl text-base leading-7 text-slate-600">The application shell is ready. Architecture, database domains, migrations, and seed configuration are being established before storefront and admin features are introduced.</p>
+        <div className="mt-10 grid gap-3 sm:grid-cols-3">
+          {[["Frontend", "Next.js App Router"], ["Database", "Neon + PostgreSQL"], ["Data layer", "Drizzle ORM"]].map(([label, value]) => (
+            <div key={label} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <p className="text-xs font-medium uppercase tracking-wider text-slate-500">{label}</p>
+              <p className="mt-2 text-sm font-semibold text-slate-900">{value}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </main>
+  );
+}
