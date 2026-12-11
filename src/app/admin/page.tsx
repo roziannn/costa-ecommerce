@@ -1,39 +1,99 @@
-import { and, count, desc, eq, sum } from "drizzle-orm";
-import { ClipboardList, Package, ShoppingCart, Users } from "lucide-react";
+import { and, count, desc, eq, gte, sum } from "drizzle-orm";
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  CalendarDays,
+  ChevronDown,
+  CircleDollarSign,
+  ClipboardList,
+  Eye,
+  Package,
+  Plus,
+  ShoppingBag,
+  ShoppingCart,
+  Users,
+} from "lucide-react";
 
 import { db } from "@/db/client";
-import { customers, orders, products, stores } from "@/db/schema";
+import {
+  customers,
+  orderItems,
+  orders,
+  products,
+  stores,
+} from "@/db/schema";
 import { DEFAULT_STORE_SLUG } from "@/lib/auth/authorization";
 
-function formatCurrency(value: string | null, currency = "IDR") {
-  return new Intl.NumberFormat("id-ID", {
+const currency = (value: number | string | null, code = "IDR") =>
+  new Intl.NumberFormat("id-ID", {
     style: "currency",
-    currency,
+    currency: code,
     maximumFractionDigits: 0,
   }).format(Number(value ?? 0));
-}
 
-function MetricCard({
-  label,
+const compact = (value: number) =>
+  new Intl.NumberFormat("id-ID", { notation: "compact", maximumFractionDigits: 1 }).format(value);
+
+const dateLabel = (date: Date) =>
+  new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short" }).format(date);
+
+function StatCard({
+  title,
   value,
-  note,
+  hint,
+  trend,
   icon: Icon,
+  tone,
 }: {
-  label: string;
+  title: string;
   value: string;
-  note: string;
+  hint: string;
+  trend?: string;
   icon: React.ElementType;
+  tone: string;
 }) {
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-100/70">
-      <div className="flex items-start justify-between">
-        <p className="text-sm font-medium text-slate-500">{label}</p>
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
-          <Icon size={19} strokeWidth={2} />
+    <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_12px_rgba(15,23,42,0.025)]">
+      <div className="flex items-center justify-between">
+        <p className="text-[13px] font-medium text-slate-500">{title}</p>
+        <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${tone}`}>
+          <Icon size={18} strokeWidth={1.9} />
         </span>
       </div>
-      <p className="mt-4 text-2xl font-semibold tracking-tight text-slate-950">{value}</p>
-      <p className="mt-1 text-xs text-slate-400">{note}</p>
+      <div className="mt-4 flex items-end justify-between gap-2">
+        <p className="text-[26px] font-semibold tracking-tight text-slate-950">{value}</p>
+        {trend && (
+          <span className="mb-1 inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700">
+            <ArrowUpRight size={12} />{trend}
+          </span>
+        )}
+      </div>
+      <p className="mt-1 text-[11px] text-slate-400">{hint}</p>
+    </section>
+  );
+}
+
+function Panel({
+  title,
+  subtitle,
+  children,
+  className = "",
+}: {
+  title: string;
+  subtitle?: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={`rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_12px_rgba(15,23,42,0.025)] sm:p-6 ${className}`}>
+      <div className="mb-5 flex items-start justify-between gap-3">
+        <div>
+          <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
+          {subtitle && <p className="mt-1 text-[11px] text-slate-400">{subtitle}</p>}
+        </div>
+        <button type="button" aria-label={`More options for ${title}`} className="rounded-lg px-2 py-1 text-slate-400 hover:bg-slate-50">···</button>
+      </div>
+      {children}
     </section>
   );
 }
@@ -49,86 +109,264 @@ export default async function AdminDashboardPage() {
     return <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">Default store is not configured or inactive.</div>;
   }
 
-  const [[productCount], [orderCount], [customerCount], [orderValue], recentOrders] =
-    await Promise.all([
-      db.select({ value: count() }).from(products).where(eq(products.storeId, store.id)),
-      db.select({ value: count() }).from(orders).where(eq(orders.storeId, store.id)),
-      db.select({ value: count() }).from(customers).where(eq(customers.storeId, store.id)),
-      db.select({ value: sum(orders.grandTotal) }).from(orders).where(eq(orders.storeId, store.id)),
-      db.select({
-        id: orders.id,
-        orderNumber: orders.orderNumber,
-        customerEmail: orders.customerEmail,
-        status: orders.status,
-        grandTotal: orders.grandTotal,
-        currencyCode: orders.currencyCode,
-        createdAt: orders.createdAt,
-      }).from(orders).where(eq(orders.storeId, store.id)).orderBy(desc(orders.createdAt)).limit(6),
-    ]);
+  const today = new Date();
+  const sevenDaysAgo = new Date(today);
+  sevenDaysAgo.setDate(today.getDate() - 6);
+  sevenDaysAgo.setHours(0, 0, 0, 0);
+
+  const [
+    [productCount],
+    [orderCount],
+    [customerCount],
+    [revenue],
+    recentOrders,
+    weeklyOrders,
+    statusRows,
+    topItems,
+  ] = await Promise.all([
+    db.select({ value: count() }).from(products).where(eq(products.storeId, store.id)),
+    db.select({ value: count() }).from(orders).where(eq(orders.storeId, store.id)),
+    db.select({ value: count() }).from(customers).where(eq(customers.storeId, store.id)),
+    db.select({ value: sum(orders.grandTotal) }).from(orders).where(eq(orders.storeId, store.id)),
+    db.select({
+      id: orders.id,
+      orderNumber: orders.orderNumber,
+      customerEmail: orders.customerEmail,
+      status: orders.status,
+      grandTotal: orders.grandTotal,
+      currencyCode: orders.currencyCode,
+      createdAt: orders.createdAt,
+    }).from(orders).where(eq(orders.storeId, store.id)).orderBy(desc(orders.createdAt)).limit(6),
+    db.select({
+      grandTotal: orders.grandTotal,
+      createdAt: orders.createdAt,
+    }).from(orders).where(and(eq(orders.storeId, store.id), gte(orders.createdAt, sevenDaysAgo))).orderBy(orders.createdAt),
+    db.select({ status: orders.status, value: count() }).from(orders).where(eq(orders.storeId, store.id)).groupBy(orders.status),
+    db.select({
+      name: orderItems.productNameSnapshot,
+      sku: orderItems.skuSnapshot,
+      quantity: sum(orderItems.quantity),
+      revenue: sum(orderItems.lineTotal),
+    }).from(orderItems)
+      .innerJoin(orders, eq(orderItems.orderId, orders.id))
+      .where(eq(orders.storeId, store.id))
+      .groupBy(orderItems.productNameSnapshot, orderItems.skuSnapshot)
+      .orderBy(desc(sum(orderItems.quantity)))
+      .limit(5),
+  ]);
 
   const metrics = [
-    { label: "Total products", value: productCount.value.toLocaleString("id-ID"), note: "Products in your catalog", icon: Package },
-    { label: "Total orders", value: orderCount.value.toLocaleString("id-ID"), note: "Orders received", icon: ShoppingCart },
-    { label: "Customers", value: customerCount.value.toLocaleString("id-ID"), note: "Customer profiles", icon: Users },
-    { label: "Order value", value: formatCurrency(orderValue.value, store.defaultCurrency), note: "Total order value recorded", icon: ClipboardList },
+    { title: "Total products", value: compact(productCount.value), hint: "Products in your catalog", icon: Package, tone: "bg-blue-50 text-blue-600" },
+    { title: "Total orders", value: compact(orderCount.value), hint: "Orders received", icon: ShoppingBag, tone: "bg-violet-50 text-violet-600" },
+    { title: "Customers", value: compact(customerCount.value), hint: "Customer profiles", icon: Users, tone: "bg-amber-50 text-amber-600" },
+    { title: "Total revenue", value: currency(revenue.value, store.defaultCurrency), hint: "All recorded orders", icon: CircleDollarSign, tone: "bg-emerald-50 text-emerald-600" },
   ];
 
+  const days = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(sevenDaysAgo);
+    date.setDate(sevenDaysAgo.getDate() + index);
+    return {
+      date,
+      label: new Intl.DateTimeFormat("id-ID", { weekday: "short" }).format(date),
+      revenue: 0,
+      orders: 0,
+    };
+  });
+
+  for (const order of weeklyOrders) {
+    const day = days.find((item) => item.date.toDateString() === order.createdAt.toDateString());
+    if (day) {
+      day.revenue += Number(order.grandTotal);
+      day.orders += 1;
+    }
+  }
+
+  const maxRevenue = Math.max(...days.map((day) => day.revenue), 1);
+  const chartPoints = days.map((day, index) => ({
+    x: 12 + index * 58,
+    y: 112 - (day.revenue / maxRevenue) * 88,
+  }));
+  const linePoints = chartPoints.map((point) => `${point.x},${point.y}`).join(" ");
+  const areaPoints = `12,112 ${linePoints} 360,112`;
+
+  const totalStatus = statusRows.reduce((total, row) => total + row.value, 0);
+  const statusColors: Record<string, string> = {
+    pending: "#f59e0b",
+    confirmed: "#3b82f6",
+    processing: "#8b5cf6",
+    shipped: "#06b6d4",
+    delivered: "#10b981",
+    cancelled: "#f43f5e",
+    refunded: "#94a3b8",
+  };
+  let statusOffset = 0;
+  const statusGradient = statusRows.length
+    ? statusRows.map((row) => {
+        const start = statusOffset;
+        statusOffset += totalStatus ? (row.value / totalStatus) * 100 : 0;
+        return `${statusColors[row.status] ?? "#64748b"} ${start}% ${statusOffset}%`;
+      }).join(", ")
+    : "#e2e8f0 0% 100%";
+
+  const peakDay = days.reduce((best, day) => day.orders > best.orders ? day : best, days[0]);
+  const maxDayOrders = Math.max(...days.map((day) => day.orders), 1);
+
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+    <div className="space-y-6">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">Good day, welcome back</h1>
-          <p className="mt-1 text-sm text-slate-500">Here is what is happening with {store.name}.</p>
+          <h1 className="text-[26px] font-semibold tracking-tight text-slate-950">Dashboard</h1>
+          <p className="mt-1 text-sm text-slate-500">Welcome back! Here’s what’s happening with {store.name}.</p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs text-slate-500">
-          <span className="font-medium text-slate-700">Store:</span> {store.name}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600">
+            <CalendarDays size={14} className="text-slate-400" />
+            {dateLabel(sevenDaysAgo)} – {dateLabel(today)}
+            <ChevronDown size={13} className="text-slate-400" />
+          </div>
+          <button type="button" className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-blue-200 hover:bg-blue-700">
+            <Plus size={14} /> Add widget
+          </button>
         </div>
       </div>
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {metrics.map((metric) => <MetricCard key={metric.label} {...metric} />)}
+      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {metrics.map((metric) => <StatCard key={metric.title} {...metric} />)}
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-slate-100/70">
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
-          <div>
-            <h2 className="text-sm font-semibold text-slate-900">Recent orders</h2>
-            <p className="mt-1 text-xs text-slate-500">The latest orders placed in your store</p>
+      <section className="grid gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(280px,0.9fr)]">
+        <Panel title="Revenue overview" subtitle="Daily revenue from orders · Last 7 days" className="min-w-0">
+          <div className="mb-2 flex items-end justify-between">
+            <div>
+              <p className="text-[28px] font-semibold tracking-tight text-slate-950">{currency(days.reduce((total, day) => total + day.revenue, 0), store.defaultCurrency)}</p>
+              <p className="mt-1 text-[11px] text-slate-400">Revenue recorded this week</p>
+            </div>
+            <span className="rounded-lg bg-blue-50 px-2.5 py-1.5 text-[10px] font-semibold text-blue-700">7 days</span>
           </div>
-          <span className="rounded-lg bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600">Last 6 orders</span>
+          <div className="relative mt-3 h-[190px] w-full">
+            <div className="absolute inset-0 flex flex-col justify-between text-[10px] text-slate-400">
+              {[1, 0.66, 0.33, 0].map((tick) => (
+                <div key={tick} className="flex items-center gap-3">
+                  <span className="w-10 text-right">{compact(maxRevenue * tick)}</span>
+                  <div className="h-px flex-1 border-t border-dashed border-slate-100" />
+                </div>
+              ))}
+            </div>
+            <svg viewBox="0 0 372 124" preserveAspectRatio="none" className="absolute bottom-5 left-12 h-[150px] w-[calc(100%-3rem)] overflow-visible">
+              <defs>
+                <linearGradient id="revenueFill" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.22" />
+                  <stop offset="100%" stopColor="#3b82f6" stopOpacity="0.01" />
+                </linearGradient>
+              </defs>
+              <polygon points={areaPoints} fill="url(#revenueFill)" />
+              <polyline points={linePoints} fill="none" stroke="#3b82f6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+              {chartPoints.map((point, index) => (
+                <circle key={index} cx={point.x} cy={point.y} r="3.5" fill="#ffffff" stroke="#3b82f6" strokeWidth="2" />
+              ))}
+            </svg>
+            <div className="absolute bottom-0 left-12 right-0 flex justify-between text-[10px] text-slate-400">
+              {days.map((day) => <span key={day.label + day.date.toISOString()}>{day.label}</span>)}
+            </div>
+          </div>
+        </Panel>
+
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
+          <Panel title="Order status" subtitle="Distribution of all orders" className="flex flex-col">
+            <div className="flex flex-1 items-center gap-5">
+              <div className="relative h-32 w-32 shrink-0 rounded-full" style={{ background: `conic-gradient(${statusGradient})` }}>
+                <div className="absolute inset-[15px] flex flex-col items-center justify-center rounded-full bg-white">
+                  <span className="text-2xl font-semibold text-slate-900">{totalStatus}</span>
+                  <span className="text-[10px] text-slate-400">Total orders</span>
+                </div>
+              </div>
+              <div className="min-w-0 flex-1 space-y-2">
+                {statusRows.length ? statusRows.slice(0, 5).map((row) => (
+                  <div key={row.status} className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="flex min-w-0 items-center gap-2 capitalize text-slate-500">
+                      <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: statusColors[row.status] ?? "#64748b" }} />
+                      <span className="truncate">{row.status.replaceAll("_", " ")}</span>
+                    </span>
+                    <span className="font-semibold text-slate-700">{row.value}</span>
+                  </div>
+                )) : <p className="text-xs text-slate-400">No order data yet.</p>}
+              </div>
+            </div>
+          </Panel>
+
+          <Panel title="Order activity" subtitle="Orders received each day this week">
+            <div className="flex h-28 items-end justify-between gap-2">
+              {days.map((day) => (
+                <div key={day.label + day.date.toISOString()} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
+                  <div className="flex h-[86px] w-full items-end justify-center">
+                    <div className={`w-full max-w-7 rounded-t-md ${day.date.toDateString() === peakDay.date.toDateString() && day.orders > 0 ? "bg-blue-600" : "bg-slate-100"}`} style={{ height: `${Math.max(day.orders ? (day.orders / maxDayOrders) * 100 : 5, 5)}%` }} />
+                  </div>
+                  <span className="text-[10px] text-slate-400">{day.label}</span>
+                </div>
+              ))}
+            </div>
+          </Panel>
         </div>
-        {recentOrders.length === 0 ? (
-          <div className="px-6 py-14 text-center">
-            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-slate-50 text-slate-400"><ShoppingCart size={20} strokeWidth={2} /></div>
-            <p className="mt-3 text-sm font-medium text-slate-800">No orders yet</p>
-            <p className="mt-1 text-xs text-slate-500">New customer orders will appear here.</p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] text-left text-sm">
-              <thead className="bg-slate-50/80 text-xs text-slate-500">
-                <tr>
-                  <th className="px-6 py-3 font-medium">Order</th>
-                  <th className="px-6 py-3 font-medium">Customer</th>
-                  <th className="px-6 py-3 font-medium">Date</th>
-                  <th className="px-6 py-3 font-medium">Status</th>
-                  <th className="px-6 py-3 text-right font-medium">Total</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {recentOrders.map((order) => (
-                  <tr key={order.id} className="text-slate-600">
-                    <td className="px-6 py-4 font-semibold text-slate-900">{order.orderNumber}</td>
-                    <td className="px-6 py-4">{order.customerEmail}</td>
-                    <td className="px-6 py-4">{new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" }).format(order.createdAt)}</td>
-                    <td className="px-6 py-4"><span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium capitalize text-slate-600">{order.status.replaceAll("_", " ")}</span></td>
-                    <td className="px-6 py-4 text-right font-medium text-slate-900">{formatCurrency(order.grandTotal, order.currencyCode)}</td>
+      </section>
+
+      <section className="grid gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(280px,0.9fr)]">
+        <Panel title="Best selling products" subtitle="Top products by quantity sold" className="min-w-0">
+          {topItems.length ? (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[520px] text-left">
+                <thead>
+                  <tr className="border-b border-slate-100 text-[10px] uppercase tracking-wide text-slate-400">
+                    <th className="pb-3 font-medium">Product</th>
+                    <th className="pb-3 font-medium">SKU</th>
+                    <th className="pb-3 text-right font-medium">Sold</th>
+                    <th className="pb-3 text-right font-medium">Revenue</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                </thead>
+                <tbody className="divide-y divide-slate-50">
+                  {topItems.map((item) => (
+                    <tr key={item.sku}>
+                      <td className="py-3 pr-3 text-xs font-semibold text-slate-800">{item.name}</td>
+                      <td className="py-3 text-[11px] text-slate-400">{item.sku}</td>
+                      <td className="py-3 text-right text-xs text-slate-600">{Number(item.quantity ?? 0).toLocaleString("id-ID")}</td>
+                      <td className="py-3 text-right text-xs font-semibold text-slate-800">{currency(item.revenue, store.defaultCurrency)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="py-10 text-center">
+              <Package size={24} className="mx-auto text-slate-300" strokeWidth={1.7} />
+              <p className="mt-3 text-xs font-medium text-slate-600">No product sales yet</p>
+              <p className="mt-1 text-[11px] text-slate-400">Products will appear here after orders are placed.</p>
+            </div>
+          )}
+        </Panel>
+
+        <Panel title="Recent orders" subtitle="Latest activity in your store">
+          {recentOrders.length ? (
+            <div className="space-y-3">
+              {recentOrders.slice(0, 5).map((order) => (
+                <div key={order.id} className="flex items-center justify-between gap-3 border-b border-slate-50 pb-3 last:border-0 last:pb-0">
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-semibold text-slate-800">{order.orderNumber}</p>
+                    <p className="mt-1 truncate text-[10px] text-slate-400">{order.customerEmail}</p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="text-xs font-semibold text-slate-800">{currency(order.grandTotal, order.currencyCode)}</p>
+                    <p className="mt-1 text-[10px] capitalize text-slate-400">{order.status.replaceAll("_", " ")}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="py-10 text-center">
+              <ShoppingCart size={24} className="mx-auto text-slate-300" strokeWidth={1.7} />
+              <p className="mt-3 text-xs font-medium text-slate-600">No orders yet</p>
+              <p className="mt-1 text-[11px] text-slate-400">New orders will appear here.</p>
+            </div>
+          )}
+        </Panel>
       </section>
     </div>
   );
