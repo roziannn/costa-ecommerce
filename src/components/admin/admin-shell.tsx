@@ -11,7 +11,6 @@ import {
   Sun,
   Bell,
   UserRound,
-  X,
   LayoutDashboard,
   LogOut,
   Package,
@@ -51,7 +50,7 @@ export default function AdminShell({
       style={{ gridTemplateColumns: collapsed ? "76px minmax(0, 1fr)" : "248px minmax(0, 1fr)" }}
     >
       <aside className="relative border-b border-slate-200 bg-white lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r">
-        <div className={`flex h-16 items-center border-b border-slate-100 ${collapsed ? "justify-center px-2" : "justify-between px-5"}`}>
+        <div className={`flex h-[72px] items-center border-b border-slate-100 ${collapsed ? "justify-center px-2" : "justify-between px-5"}`}>
           {!collapsed && (
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-600 text-sm font-bold text-white">C</div>
@@ -118,10 +117,10 @@ export default function AdminShell({
           </div>
 
           <div className="flex items-center gap-2.5">
-            <button type="button" aria-label="Appearance" className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-100 bg-white text-slate-500 shadow-sm transition hover:bg-slate-50 hover:text-slate-800">
+            <button type="button" aria-label="Appearance" className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-100 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-800">
               <Sun size={17} strokeWidth={1.8} />
             </button>
-            <button type="button" aria-label="Notifications" className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-100 bg-white text-slate-500 shadow-sm transition hover:bg-slate-50 hover:text-slate-800">
+            <button type="button" aria-label="Notifications" className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-100 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-800">
               <Bell size={17} strokeWidth={1.8} />
             </button>
             <div className="relative ml-1">
@@ -130,7 +129,7 @@ export default function AdminShell({
                 aria-label="Open profile menu"
                 aria-expanded={profileOpen}
                 onClick={() => setProfileOpen((value) => !value)}
-                className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-amber-50 text-amber-800 shadow-sm transition hover:ring-4 hover:ring-slate-100"
+                className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-amber-50 text-amber-800 transition-colors hover:bg-amber-100"
               >
                 <UserRound size={21} strokeWidth={1.8} />
               </button>
