@@ -78,7 +78,7 @@ export default function AdminShell({
                   key={item.href}
                   href={item.href}
                   title={collapsed ? item.label : undefined}
-                  className={`relative flex items-center rounded-xl py-2.5 text-[13px] font-semibold transition-colors duration-150 hover:bg-sky-50 hover:text-sky-700 ${collapsed ? "justify-center px-2" : "gap-3 px-3"} ${active ? "bg-[#eef4ff] text-[#2563c7] before:absolute before:-left-4 before:top-1/2 before:h-6 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-[#2563c7]" : "text-slate-600"}`}
+                  className={`relative flex items-center rounded-xl py-2.5 text-[13px] font-semibold transition-colors duration-150 hover:bg-sky-50 hover:text-sky-700 ${collapsed ? "justify-center px-2" : "gap-3 px-3"} ${active ? "bg-[#eef4ff] text-[#2563c7] before:absolute before:left-1 before:top-1/2 before:h-6 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-[#2563c7]" : "text-slate-600"}`}
                 >
                   <Icon size={18} strokeWidth={1.9} />
                   {!collapsed && <span>{item.label}</span>}
