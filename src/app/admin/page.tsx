@@ -77,7 +77,6 @@ export default async function AdminDashboardPage() {
     <div className="space-y-8">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sky-700">Dashboard</p>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">Good day, welcome back</h1>
           <p className="mt-1 text-sm text-slate-500">Here is what is happening with {store.name}.</p>
         </div>
