@@ -138,3 +138,88 @@ export async function createProduct(formData: FormData) {
     throw error;
   }
 }
+
+
+export async function updateProduct(formData: FormData) {
+  const store = await getAuthorizedStore();
+  const productId = String(formData.get("productId") ?? "");
+  const parsed = productSchema.safeParse({
+    name: formData.get("name"),
+    sku: formData.get("sku"),
+    price: formData.get("price"),
+    compareAtPrice: formData.get("compareAtPrice"),
+    stock: formData.get("stock"),
+    categoryId: formData.get("categoryId"),
+    description: formData.get("description"),
+    status: formData.get("status"),
+  });
+
+  if (!z.string().uuid().safeParse(productId).success || !parsed.success) {
+    redirect(`/admin/products/${productId}/edit?error=validation`);
+  }
+
+  const data = parsed.data;
+  const compareAtPrice = data.compareAtPrice?.trim() ? Number(data.compareAtPrice) : null;
+  if (compareAtPrice !== null && (!Number.isFinite(compareAtPrice) || compareAtPrice <= data.price)) {
+    redirect(`/admin/products/${productId}/edit?error=compare`);
+  }
+
+  if (data.categoryId) {
+    const [category] = await db.select({ id: categories.id }).from(categories)
+      .where(and(eq(categories.id, data.categoryId), eq(categories.storeId, store.id))).limit(1);
+    if (!category) redirect(`/admin/products/${productId}/edit?error=category`);
+  }
+
+  const [existing] = await db.select({ id: products.id }).from(products)
+    .where(and(eq(products.id, productId), eq(products.storeId, store.id))).limit(1);
+  if (!existing) redirect("/admin/products?error=notfound");
+
+  try {
+    await db.transaction(async (tx) => {
+      await tx.update(products).set({
+        name: data.name,
+        slug: `${slugify(data.name)}-${productId.slice(0, 8)}`,
+        description: data.description?.trim() || null,
+        status: data.status,
+        updatedAt: new Date(),
+      }).where(and(eq(products.id, productId), eq(products.storeId, store.id)));
+
+      const [variant] = await tx.select({ id: productVariants.id }).from(productVariants)
+        .where(and(eq(productVariants.productId, productId), eq(productVariants.storeId, store.id), eq(productVariants.isDefault, true))).limit(1);
+
+      if (variant) {
+        await tx.update(productVariants).set({
+          sku: data.sku,
+          name: "Default",
+          price: data.price.toFixed(2),
+          compareAtPrice: compareAtPrice?.toFixed(2) ?? null,
+          isActive: data.status !== "archived",
+          updatedAt: new Date(),
+        }).where(eq(productVariants.id, variant.id));
+
+        await tx.insert(inventories).values({
+          storeId: store.id,
+          variantId: variant.id,
+          locationCode: "default",
+          quantityOnHand: data.stock.toFixed(3),
+          quantityReserved: "0",
+        }).onConflictDoUpdate({
+          target: [inventories.storeId, inventories.variantId, inventories.locationCode],
+          set: { quantityOnHand: data.stock.toFixed(3), updatedAt: new Date() },
+        });
+      }
+
+      await tx.delete(productCategories).where(eq(productCategories.productId, productId));
+      if (data.categoryId) {
+        await tx.insert(productCategories).values({ productId, categoryId: data.categoryId });
+      }
+    });
+    redirect("/admin/products?updated=1");
+  } catch (error) {
+    if (error && typeof error === "object" && "digest" in error) throw error;
+    if (error && typeof error === "object" && "code" in error && error.code === "23505") {
+      redirect(`/admin/products/${productId}/edit?error=duplicate`);
+    }
+    throw error;
+  }
+}
