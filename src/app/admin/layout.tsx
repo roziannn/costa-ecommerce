@@ -4,12 +4,13 @@ import {
   Boxes,
   CreditCard,
   LayoutDashboard,
+  LogOut,
   Package,
   Settings,
   ShoppingBag,
   Users,
 } from "lucide-react";
-import { UserButton } from "@clerk/nextjs";
+import { SignOutButton } from "@clerk/nextjs";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 
@@ -81,7 +82,12 @@ export default async function AdminLayout({
           </div>
           <div className="flex items-center gap-3">
             <span className="hidden rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 sm:inline-flex">Store active</span>
-            <UserButton />
+            <SignOutButton redirectUrl="/sign-in">
+              <button type="button" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700">
+                <LogOut size={16} />
+                <span className="hidden sm:inline">Logout</span>
+              </button>
+            </SignOutButton>
           </div>
         </header>
         <main className="mx-auto w-full max-w-[1440px] p-5 sm:p-8">{children}</main>
