@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --costa-blue-950: #082f49;
+  --costa-blue-800: #075985;
+  --costa-blue-600: #0284c7;
+  --costa-blue-500: #0ea5e9;
+  --costa-blue-50: #f0f9ff;
+  --costa-ink: #0f172a;
+  --costa-muted: #64748b;
+  --costa-border: #e2e8f0;
+  background: #f8fafc;
+  color: var(--costa-ink);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; }
