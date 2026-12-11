@@ -46,7 +46,7 @@ export default async function AdminLayout({
     }
   } else {
     demoSession = await getDemoAdminSession();
-    if (!demoSession) redirect("/admin/login");
+    if (!demoSession) redirect("/admin-login");
   }
 
   return (
