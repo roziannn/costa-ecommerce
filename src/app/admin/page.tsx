@@ -1,12 +1,9 @@
 import { and, count, desc, eq, gte, sum } from "drizzle-orm";
 import {
-  ArrowDownRight,
   ArrowUpRight,
   CalendarDays,
   ChevronDown,
   CircleDollarSign,
-  ClipboardList,
-  Eye,
   Package,
   Plus,
   ShoppingBag,
