@@ -30,6 +30,6 @@ export const navigationMenus = pgTable("CORE_NavigationMenus", {
 
 export const navigationItems = pgTable("CORE_NavigationItems", {
   id: uuid("id").defaultRandom().primaryKey(), menuId: uuid("menu_id").notNull().references(() => navigationMenus.id, { onDelete: "cascade" }),
-  parentId: uuid("parent_id"), label: varchar("label", { length: 120 }).notNull(), href: text("href").notNull(),
+  parentId: uuid("parent_id").references(() => navigationItems.id, { onDelete: "cascade" }), label: varchar("label", { length: 120 }).notNull(), href: text("href").notNull(),
   sortOrder: varchar("sort_order", { length: 20 }).default("0").notNull(), isActive: boolean("is_active").default(true).notNull(), ...ts,
 }, (t) => [index("CORE_NavigationItems_menu_order_idx").on(t.menuId, t.sortOrder)]);
