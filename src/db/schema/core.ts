@@ -68,6 +68,7 @@ export const storeThemes = pgTable("CORE_StoreThemes", {
 
 export const users = pgTable("CORE_Users", {
   id: uuid("id").defaultRandom().primaryKey(),
+  clerkUserId: varchar("clerk_user_id", { length: 255 }),
   email: varchar("email", { length: 255 }).notNull(),
   passwordHash: text("password_hash"),
   fullName: varchar("full_name", { length: 160 }),
@@ -77,6 +78,7 @@ export const users = pgTable("CORE_Users", {
   ...timestamps,
 }, (t) => [
   uniqueIndex("CORE_Users_email_uq").on(t.email),
+  uniqueIndex("CORE_Users_clerk_user_id_uq").on(t.clerkUserId),
   index("CORE_Users_status_idx").on(t.status),
 ]);
 
