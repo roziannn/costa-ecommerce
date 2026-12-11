@@ -29,7 +29,7 @@ function MetricCard({
       <div className="flex items-start justify-between">
         <p className="text-sm font-medium text-slate-500">{label}</p>
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
-          <Icon size={19} strokeWidth={1.7} fill="currentColor" />
+          <Icon size={19} strokeWidth={2} />
         </span>
       </div>
       <p className="mt-4 text-2xl font-semibold tracking-tight text-slate-950">{value}</p>
@@ -100,7 +100,7 @@ export default async function AdminDashboardPage() {
         </div>
         {recentOrders.length === 0 ? (
           <div className="px-6 py-14 text-center">
-            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-slate-50 text-slate-400"><ShoppingCart size={20} fill="currentColor" /></div>
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-slate-50 text-slate-400"><ShoppingCart size={20} strokeWidth={2} /></div>
             <p className="mt-3 text-sm font-medium text-slate-800">No orders yet</p>
             <p className="mt-1 text-xs text-slate-500">New customer orders will appear here.</p>
           </div>
