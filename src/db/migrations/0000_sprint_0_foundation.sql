@@ -183,7 +183,7 @@ CREATE INDEX IF NOT EXISTS "CORE_InventoryMovements_store_inventory_date_idx" ON
 
 CREATE TABLE IF NOT EXISTS "CORE_StockReservations" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(), "store_id" uuid NOT NULL REFERENCES "CORE_Stores"("id") ON DELETE CASCADE,
-  "inventory_id" uuid NOT NULL REFERENCES "CORE_Inventories"("id") ON DELETE CASCADE, "order_id" uuid REFERENCES "CORE_Orders"("id") ON DELETE SET NULL,
+  "inventory_id" uuid NOT NULL REFERENCES "CORE_Inventories"("id") ON DELETE CASCADE, "order_id" uuid,
   "quantity" numeric(18,3) NOT NULL, "status" varchar(24) NOT NULL DEFAULT 'reserved', "expires_at" timestamptz NOT NULL,
   "created_at" timestamptz NOT NULL DEFAULT now(), CONSTRAINT "CORE_StockReservations_quantity_chk" CHECK ("quantity" > 0)
 );
@@ -216,6 +216,7 @@ CREATE TABLE IF NOT EXISTS "CORE_Orders" (
   CONSTRAINT "CORE_Orders_amounts_chk" CHECK ("subtotal" >= 0 AND "discount_total" >= 0 AND "shipping_total" >= 0 AND "tax_total" >= 0 AND "grand_total" >= 0)
 );
 CREATE INDEX IF NOT EXISTS "CORE_Orders_store_status_date_idx" ON "CORE_Orders" ("store_id","status","created_at");
+ALTER TABLE "CORE_StockReservations" ADD CONSTRAINT "CORE_StockReservations_order_fk" FOREIGN KEY ("order_id") REFERENCES "CORE_Orders"("id") ON DELETE SET NULL;
 
 CREATE TABLE IF NOT EXISTS "CORE_OrderItems" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(), "order_id" uuid NOT NULL REFERENCES "CORE_Orders"("id") ON DELETE CASCADE,
