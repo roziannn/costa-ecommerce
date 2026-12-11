@@ -363,7 +363,7 @@ CREATE TABLE IF NOT EXISTS "CORE_NavigationMenus" (
 
 CREATE TABLE IF NOT EXISTS "CORE_NavigationItems" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(), "menu_id" uuid NOT NULL REFERENCES "CORE_NavigationMenus"("id") ON DELETE CASCADE,
-  "parent_id" uuid, "label" varchar(120) NOT NULL, "href" text NOT NULL, "sort_order" varchar(20) NOT NULL DEFAULT '0',
+  "parent_id" uuid REFERENCES "CORE_NavigationItems"("id") ON DELETE CASCADE, "label" varchar(120) NOT NULL, "href" text NOT NULL, "sort_order" varchar(20) NOT NULL DEFAULT '0',
   "is_active" boolean NOT NULL DEFAULT true, "created_at" timestamptz NOT NULL DEFAULT now(), "updated_at" timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS "CORE_NavigationItems_menu_order_idx" ON "CORE_NavigationItems" ("menu_id","sort_order");
