@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-
-export default function DemoAdminLoginPage() {
-  const searchParams = useSearchParams();
-  const error = searchParams.get("error");
-  const loggedOut = searchParams.get("loggedOut") === "1";
+export default function DemoAdminLoginPage({
+  error,
+  loggedOut,
+}: {
+  error?: string;
+  loggedOut?: boolean;
+}) {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-5 py-10">
