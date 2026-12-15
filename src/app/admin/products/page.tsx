@@ -175,10 +175,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                   <tr key={product.id} className="text-xs text-slate-600 transition-colors hover:bg-slate-50/70">
                     <td className="px-4 py-4 text-slate-400">{index + 1}</td>
                     <td className="px-4 py-4">
-                      <div className="flex min-w-[190px] items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400">
-                          <Package size={16} />
-                        </div>
+                      <div className="min-w-[190px]">
                         <span className="font-semibold text-slate-800">{product.name}</span>
                       </div>
                     </td>
