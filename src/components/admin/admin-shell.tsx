@@ -59,17 +59,17 @@ export default function AdminShell({
 
   return (
     <div
-      className="min-h-screen bg-slate-50 text-slate-900 lg:grid"
+      className="min-h-screen bg-background text-foreground lg:grid"
       style={{ gridTemplateColumns: collapsed ? "76px minmax(0, 1fr)" : "248px minmax(0, 1fr)" }}
     >
-      <aside className="relative border-b border-slate-200 bg-white lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r">
-        <div className={`flex h-[72px] items-center border-b border-slate-100 ${collapsed ? "justify-center px-2" : "justify-between px-5"}`}>
+      <aside className="relative border-b border-border bg-card lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r">
+        <div className={`flex h-[72px] items-center border-b border-border ${collapsed ? "justify-center px-2" : "justify-between px-5"}`}>
           {!collapsed && (
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-600 text-white"><ShoppingBag size={19} strokeWidth={1.9} /></div>
               <div>
-                <p className="text-sm font-bold tracking-tight text-slate-950">Costa Commerce</p>
-                <p className="text-[11px] text-slate-500">Store administration</p>
+                <p className="text-sm font-bold tracking-tight text-foreground">Costa Commerce</p>
+                <p className="text-[11px] text-muted-foreground">Store administration</p>
               </div>
             </div>
           )}
@@ -78,7 +78,7 @@ export default function AdminShell({
             onClick={() => setCollapsed((value) => !value)}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-accent hover:text-accent-foreground"
           >
             {collapsed ? <PanelLeftOpen size={17} strokeWidth={1.8} /> : <PanelLeftClose size={17} strokeWidth={1.8} />}
           </button>
@@ -96,7 +96,7 @@ export default function AdminShell({
                   key={item.href}
                   href={item.href}
                   title={collapsed ? item.label : undefined}
-                  className={`relative flex items-center rounded-xl py-2.5 text-[13px] font-semibold transition-colors duration-150 hover:bg-sky-50 hover:text-sky-700 ${collapsed ? "justify-center px-2" : "gap-3 px-3"} ${active ? "bg-[#eef4ff] text-[#2563c7] before:absolute before:left-1 before:top-1/2 before:h-6 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-[#2563c7]" : "text-slate-600"}`}
+                  className={`relative flex items-center rounded-xl py-2.5 text-[13px] font-semibold transition-colors duration-150 hover:bg-accent hover:text-accent-foreground ${collapsed ? "justify-center px-2" : "gap-3 px-3"} ${active ? "bg-accent text-accent-foreground before:absolute before:left-1 before:top-1/2 before:h-6 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-[#2563c7]" : "text-muted-foreground"}`}
                 >
                   <Icon size={18} strokeWidth={1.9} />
                   {!collapsed && <span>{item.label}</span>}
@@ -108,32 +108,32 @@ export default function AdminShell({
 
         {!collapsed && (
           <div className="absolute bottom-0 hidden w-full px-5 pb-5 lg:block">
-            <div className="rounded-2xl bg-slate-50 p-4">
-              <p className="text-xs font-semibold text-slate-700">Costa Demo Store</p>
-              <p className="mt-1 text-[11px] text-slate-500">Single-store workspace</p>
+            <div className="rounded-2xl bg-muted p-4">
+              <p className="text-xs font-semibold text-popover-foreground">Costa Demo Store</p>
+              <p className="mt-1 text-[11px] text-muted-foreground">Single-store workspace</p>
             </div>
           </div>
         )}
       </aside>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-slate-100 bg-white/95 px-5 backdrop-blur sm:px-8">
+        <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-border bg-white/95 px-5 backdrop-blur sm:px-8">
           <div className="relative w-full max-w-[280px]">
             <Search size={16} strokeWidth={1.8} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="search"
               placeholder="Search anything..."
               aria-label="Search admin"
-              className="h-10 w-full rounded-full border border-slate-100 bg-slate-50/80 pl-10 pr-14 text-xs text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-200 focus:bg-white focus:ring-4 focus:ring-blue-50"
+              className="h-10 w-full rounded-full border border-input bg-muted pl-10 pr-14 text-xs text-popover-foreground outline-none transition placeholder:text-slate-400 focus:border-ring focus:bg-background focus:ring-2 focus:ring-ring"
             />
             <kbd className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[9px] font-medium text-slate-400">⌘K</kbd>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <button type="button" onClick={toggleTheme} aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"} title={darkMode ? "Light mode" : "Dark mode"} className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-100 bg-white text-slate-500 transition-colors duration-200 hover:bg-slate-50 hover:text-slate-800">
+            <button type="button" onClick={toggleTheme} aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"} title={darkMode ? "Light mode" : "Dark mode"} className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-100 bg-white text-muted-foreground transition-colors duration-200 hover:bg-slate-50 hover:text-slate-800">
               {darkMode ? <Sun size={17} strokeWidth={1.8} /> : <Moon size={17} strokeWidth={1.8} />}
             </button>
-            <button type="button" aria-label="Notifications" className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-100 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-800">
+            <button type="button" aria-label="Notifications" className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-100 bg-white text-muted-foreground transition-colors hover:bg-slate-50 hover:text-slate-800">
               <Bell size={17} strokeWidth={1.8} />
             </button>
             <div className="relative ml-1">
@@ -142,22 +142,22 @@ export default function AdminShell({
                 aria-label="Open profile menu"
                 aria-expanded={profileOpen}
                 onClick={() => setProfileOpen((value) => !value)}
-                className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-amber-50 text-amber-800 transition-colors hover:bg-amber-100"
+                className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-border bg-muted text-foreground transition-colors hover:bg-amber-100"
               >
                 <UserRound size={21} strokeWidth={1.8} />
               </button>
               {profileOpen && (
-                <div className="absolute right-0 top-12 z-40 w-44 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
-                  <p className="px-3 py-2 text-xs font-semibold text-slate-700">Account</p>
+                <div className="absolute right-0 top-12 z-40 w-44 rounded-xl border border-border bg-popover p-2 shadow-lg">
+                  <p className="px-3 py-2 text-xs font-semibold text-popover-foreground">Account</p>
                   {isDemoSession ? (
                     <form action="/api/admin/demo-logout" method="post">
-                      <button type="submit" className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-rose-600 hover:bg-rose-50">
+                      <button type="submit" className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-destructive hover:bg-accent">
                         <LogOut size={15} /> Logout
                       </button>
                     </form>
                   ) : (
                     <SignOutButton redirectUrl="/sign-in">
-                      <button type="button" className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-rose-600 hover:bg-rose-50">
+                      <button type="button" className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-destructive hover:bg-accent">
                         <LogOut size={15} /> Logout
                       </button>
                     </SignOutButton>
