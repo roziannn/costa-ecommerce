@@ -1,113 +1,117 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
 
 :root {
   color-scheme: light;
+  --radius: 0.625rem;
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #1e293b;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #eff6ff;
+  --accent-foreground: #1d4ed8;
+  --destructive: #e11d48;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #60a5fa;
+  --chart-1: #2563eb;
+  --chart-2: #0d9488;
+  --chart-3: #d97706;
+  --chart-4: #7c3aed;
+  --chart-5: #e11d48;
   --costa-blue-950: #082f49;
   --costa-blue-800: #075985;
   --costa-blue-600: #0284c7;
   --costa-blue-500: #0ea5e9;
   --costa-blue-50: #f0f9ff;
-  --costa-ink: #0f172a;
-  --costa-muted: #64748b;
-  --costa-border: #e2e8f0;
-  background: #f8fafc;
-  color: var(--costa-ink);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0b1220;
+  --foreground: #e2e8f0;
+  --card: #111c2e;
+  --card-foreground: #e2e8f0;
+  --popover: #111c2e;
+  --popover-foreground: #e2e8f0;
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
+  --secondary: #1e293b;
+  --secondary-foreground: #e2e8f0;
+  --muted: #172338;
+  --muted-foreground: #94a3b8;
+  --accent: #1e3a5f;
+  --accent-foreground: #bfdbfe;
+  --destructive: #be123c;
+  --border: #26364b;
+  --input: #334155;
+  --ring: #60a5fa;
+  --chart-1: #60a5fa;
+  --chart-2: #2dd4bf;
+  --chart-3: #fbbf24;
+  --chart-4: #a78bfa;
+  --chart-5: #fb7185;
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; font-family: Arial, Helvetica, sans-serif; }
-
-
 html, body { min-height: 100%; }
-body, body * {
-  transition-property: background-color, border-color, color, box-shadow;
-  transition-duration: 180ms;
-  transition-timing-function: ease;
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+  transition: background-color 180ms ease, color 180ms ease;
 }
-
-html.dark {
-  color-scheme: dark;
-  background: #0b1220;
-  color: #e2e8f0;
+button, input, textarea, select {
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
 }
-html.dark body { background: #0b1220; color: #e2e8f0; }
-
-/* Shared admin surfaces */
-html.dark .bg-white,
-html.dark .bg-white\/95 { background-color: #111c2e !important; }
-html.dark .bg-slate-50,
-html.dark .bg-slate-50\/80 { background-color: #0b1526 !important; }
-html.dark .bg-slate-100 { background-color: #1e293b !important; }
-html.dark .bg-slate-200 { background-color: #334155 !important; }
-
-html.dark .text-slate-950,
-html.dark .text-slate-900 { color: #f1f5f9 !important; }
-html.dark .text-slate-800,
-html.dark .text-slate-700 { color: #dbe5f1 !important; }
-html.dark .text-slate-600 { color: #c0ccda !important; }
-html.dark .text-slate-500,
-html.dark .text-slate-400 { color: #91a2b8 !important; }
-
-html.dark .border-slate-100,
-html.dark .border-slate-200 { border-color: #26364b !important; }
-html.dark .border-slate-300 { border-color: #3b4d64 !important; }
-html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #26364b !important; }
-
-html.dark input,
-html.dark textarea,
-html.dark select {
-  background-color: #0b1526;
-  color: #e2e8f0;
-  border-color: #334155;
-}
-html.dark input::placeholder,
-html.dark textarea::placeholder { color: #71839a; }
-html.dark input:focus,
-html.dark textarea:focus,
-html.dark select:focus { background-color: #111c2e; }
-
-html.dark .hover\\:bg-slate-50:hover,
-html.dark .hover\\:bg-slate-100:hover { background-color: #1e293b !important; }
-
-/* Keep table row hover colors consistent in dark mode. */
-html.dark tr[class*="hover:bg-slate-50/70"]:hover {
-  background-color: #17263a !important;
-}
-
-html.dark .hover\\:text-slate-800:hover { color: #f8fafc !important; }
-html.dark .shadow-xl { --tw-shadow-color: rgb(0 0 0 / 0.35); }
+::selection { background: #bfdbfe; color: #1e3a8a; }
 
 @media (prefers-reduced-motion: reduce) {
-  body, body * { transition-duration: 0.01ms !important; }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
-
-
-/* Dark-mode table separators and semantic badges */
-html.dark table,
-html.dark thead,
-html.dark tbody,
-html.dark tr,
-html.dark th,
-html.dark td {
-  border-color: #26364b !important;
-}
-html.dark tbody > tr {
-  border-top-color: #26364b !important;
-  border-bottom-color: #26364b !important;
-}
-html.dark tbody.divide-y > :not([hidden]) ~ :not([hidden]) {
-  border-top-color: #26364b !important;
-}
-html.dark thead tr { background-color: #111c2e !important; }
-
-/* Discount badge */
-html.dark .bg-rose-50 { background-color: #3b1d2a !important; }
-html.dark .text-rose-600 { color: #fda4af !important; }
-
-/* Product status badges */
-html.dark .bg-emerald-50 { background-color: #12352f !important; }
-html.dark .text-emerald-700 { color: #6ee7b7 !important; }
-html.dark .bg-amber-50 { background-color: #3b2d16 !important; }
-html.dark .text-amber-700 { color: #fcd34d !important; }
-html.dark .bg-slate-100 { background-color: #26364b !important; }
-html.dark .text-slate-500 { color: #a8b8ca !important; }
