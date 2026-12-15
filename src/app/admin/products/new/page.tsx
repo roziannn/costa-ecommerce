@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 type SearchParams = Promise<{ error?: string }>;
 
@@ -74,7 +75,7 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
                 <Textarea id="description" name="description" rows={5} maxLength={10000} placeholder="Describe your product..." className="mt-2 w-full rounded-lg border border-border bg-card text-card-foreground px-3.5 py-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-blue-300 focus:ring-4 focus:ring-blue-50"/>
               </div>
             </div>
-          </section>
+          </Card>
 
           <section className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
             <h2 className="text-sm font-semibold text-foreground">Pricing</h2>
@@ -83,7 +84,7 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
               <Label htmlFor="price" className={labelClass}>Price (IDR) <span className="text-rose-500">*</span></Label>
               <Input id="price" name="price" type="number" min="1" step="1" required placeholder="399000" className={fieldClass}/>
             </div>
-          </section>
+          </Card>
 
           <DiscountFields />
 
@@ -100,7 +101,7 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
                 <Input id="stock" name="stock" type="number" min="0" step="1" required defaultValue="0" className={fieldClass}/>
               </div>
             </div>
-          </section>
+          </Card>
         </div>
 
         <aside className="space-y-5">
@@ -125,13 +126,13 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
               <Button type="submit" className="w-full">Save product</Button>
               <Link href="/admin/products" className="flex h-10 items-center justify-center rounded-xl border border-border text-sm font-medium text-muted-foreground hover:bg-muted">Cancel</Link>
             </div>
-          </section>
+          </Card>
 
           <section className="rounded-2xl border border-dashed border-slate-300 bg-card p-5">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted text-muted-foreground"><ImagePlus size={19}/></div>
             <h2 className="mt-3 text-sm font-semibold text-foreground">Product images</h2>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">Image upload will be added in the next product-management iteration.</p>
-          </section>
+          </Card>
         </aside>
       </form>
     </div>
