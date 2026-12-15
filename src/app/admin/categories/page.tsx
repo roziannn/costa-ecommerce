@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { and, asc, count, desc, eq, ilike, or } from "drizzle-orm";
-import { Boxes, Plus, Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 
