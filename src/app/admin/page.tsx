@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { db } from "@/db/client";
+import { Card } from "@/components/ui/card";
 import {
   customers,
   orderItems,
