@@ -12,7 +12,7 @@ import AdminDataTable, { type AdminTableColumn } from "@/components/admin/admin-
 import EditCategoryModal from "@/components/admin/edit-category-modal";
 import AddCategoryModal from "@/components/admin/add-category-modal";
 
-type SearchParams = Promise<{ q?: string; status?: string; sort?: string; page?: string; created?: string; updated?: string; error?: string }>;
+type SearchParams = Promise<{ q?: string; page?: string; created?: string; updated?: string; error?: string }>;
 type CategoryRow = { id: string; name: string; slug: string; description: string | null; parentId: string | null; isActive: boolean; updatedAt: Date };
 
 async function getStore() {
@@ -29,12 +29,9 @@ export default async function CategoriesPage({ searchParams }: { searchParams: S
   const params = await searchParams;
   const store = await getStore();
   const query = params.q?.trim() ?? "";
-  const status = ["active", "inactive"].includes(params.status ?? "") ? params.status! : "";
-  const sort = ["newest", "oldest", "name_asc", "name_desc"].includes(params.sort ?? "") ? params.sort! : "newest";
   const pageSize = 10;
   const requestedPage = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
   const filters = [eq(categories.storeId, store.id)];
-  if (status) filters.push(eq(categories.isActive, status === "active"));
   if (query) filters.push(or(ilike(categories.name, `%${query}%`), ilike(categories.slug, `%${query}%`))!);
 
   const [totalResult, parentRows] = await Promise.all([
@@ -45,12 +42,6 @@ export default async function CategoriesPage({ searchParams }: { searchParams: S
   const totalCount = totalResult[0].value;
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
   const currentPage = Math.min(requestedPage, totalPages);
-  const orderBy = {
-    newest: [desc(categories.updatedAt)],
-    oldest: [asc(categories.updatedAt)],
-    name_asc: [asc(categories.name)],
-    name_desc: [desc(categories.name)],
-  }[sort];
   const rows = await db.select({
     id: categories.id,
     name: categories.name,
@@ -59,7 +50,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: S
     parentId: categories.parentId,
     isActive: categories.isActive,
     updatedAt: categories.updatedAt,
-  }).from(categories).where(and(...filters)).orderBy(...orderBy)
+  }).from(categories).where(and(...filters)).orderBy(desc(categories.updatedAt), asc(categories.name))
     .limit(pageSize).offset((currentPage - 1) * pageSize);
 
   const columns: AdminTableColumn<CategoryRow>[] = [
@@ -89,10 +80,10 @@ export default async function CategoriesPage({ searchParams }: { searchParams: S
 
       <AdminDataTable
         rows={rows as CategoryRow[]} columns={columns} page={currentPage} totalPages={totalPages} totalCount={totalCount}
-        basePath="/admin/categories" query={query} status={status} sort={sort} minWidth="850px"
-        emptyTitle={query || status ? "No matching categories" : "No categories yet"}
+        basePath="/admin/categories" query={query} minWidth="850px"
+        emptyTitle={query ? "No matching categories" : "No categories yet"}
         emptyDescription="Categories you create will appear in this table."
-        toolbar={<div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><form action="/admin/categories" method="get" className="flex flex-col gap-2 sm:flex-row sm:items-center"><div className="relative w-full sm:w-[260px]"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/><input aria-label="Search categories" name="q" defaultValue={query} placeholder="Search categories..." className="h-9 w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 text-[11px] text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-300 focus:ring-2 focus:ring-blue-50"/></div><label htmlFor="category-status" className="text-[11px] text-slate-500">Status</label><select id="category-status" name="status" defaultValue={status} className="h-9 rounded-md border border-slate-200 bg-white px-2 text-[11px] text-slate-600 outline-none focus:border-blue-300"><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select><label htmlFor="category-order-by" className="text-[11px] text-slate-500">Order by</label><select id="category-order-by" name="sort" defaultValue={sort} className="h-9 rounded-md border border-slate-200 bg-white px-2 text-[11px] text-slate-600 outline-none focus:border-blue-300"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="name_asc">Name: A–Z</option><option value="name_desc">Name: Z–A</option></select><button className="h-9 rounded-md border border-slate-200 px-3 text-[11px] font-medium text-slate-600 hover:bg-slate-50">Apply</button></form><AddCategoryModal parentCategories={parentRows}/></div>}
+        toolbar={<div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><form action="/admin/categories" method="get" className="flex items-center"><div className="relative w-full sm:w-[330px]"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/><input aria-label="Search categories" name="q" defaultValue={query} placeholder="Search categories..." className="h-9 w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 text-[11px] text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-300 focus:ring-2 focus:ring-blue-50"/></div></form><AddCategoryModal parentCategories={parentRows}/></div>}
       />
     </div>
   );
