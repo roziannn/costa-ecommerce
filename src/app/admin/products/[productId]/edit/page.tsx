@@ -82,14 +82,14 @@ export default async function EditProductPage({
       <form action={updateProduct} className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <input type="hidden" name="productId" value={product.id}/>
         <div className="space-y-5">
-          <section className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
+          <Card className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
             <h2 className="text-sm font-semibold text-foreground">General information</h2>
             <div className="mt-5 space-y-4">
               <div><Label htmlFor="name" className={labelClass}>Product name *</Label><Input id="name" name="name" required minLength={2} maxLength={220} defaultValue={product.name} className={fieldClass}/></div>
               <div><Label htmlFor="description" className={labelClass}>Description</Label><Textarea id="description" name="description" rows={5} maxLength={10000} defaultValue={product.description ?? ""} className="mt-2 w-full rounded-lg border border-border bg-card text-card-foreground px-3.5 py-3 text-sm text-foreground outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-50"/></div>
             </div>
           </Card>
-          <section className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
+          <Card className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
             <h2 className="text-sm font-semibold text-foreground">Pricing</h2>
             <div className="mt-5 max-w-sm">
               <Label htmlFor="price" className={labelClass}>Price (IDR) *</Label>
@@ -101,7 +101,7 @@ export default async function EditProductPage({
             defaultPercent={variant?.compareAtPrice && Number(variant.compareAtPrice) > Number(variant.price) ? String(Math.round((1 - Number(variant.price) / Number(variant.compareAtPrice)) * 100)) : ""}
           />
 
-          <section className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
+          <Card className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
             <h2 className="text-sm font-semibold text-foreground">Inventory</h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <div><Label htmlFor="sku" className={labelClass}>SKU *</Label><Input id="sku" name="sku" required minLength={2} maxLength={100} defaultValue={variant?.sku ?? ""} className={fieldClass}/></div>
@@ -110,7 +110,7 @@ export default async function EditProductPage({
           </Card>
         </div>
         <aside>
-          <section className="rounded-lg border border-border bg-card text-card-foreground p-5">
+          <Card className="rounded-lg border border-border bg-card text-card-foreground p-5">
             <h2 className="text-sm font-semibold text-foreground">Publish</h2>
             <div className="mt-4"><Label htmlFor="status" className={labelClass}>Product status</Label><Select id="status" name="status" defaultValue={product.status} className={fieldClass}><option value="draft">Draft</option><option value="active">Active</option><option value="archived">Archived</option></Select></div>
             <div className="mt-4"><Label htmlFor="categoryId" className={labelClass}>Category</Label><Select id="categoryId" name="categoryId" defaultValue={categoryLink?.categoryId ?? ""} className={fieldClass}><option value="">Uncategorized</option>{categoryRows.map((category)=><option key={category.id} value={category.id}>{category.name}</option>)}</Select></div>
