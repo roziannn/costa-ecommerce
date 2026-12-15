@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
@@ -69,7 +67,7 @@ export default function AdminDataTable<T extends { id: string }>({
                 {columns.map((column) => (
                   <th key={column.key} className={column.headerClassName ?? "px-4 py-3.5"}>
                     {column.header}
-                    <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" />
+                    {column.header && <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" />}
                   </th>
                 ))}
               </tr>
