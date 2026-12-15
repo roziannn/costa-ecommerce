@@ -65,7 +65,6 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
     .where(and(...filters)).orderBy(...orderBy).limit(pageSize).offset((currentPage - 1) * pageSize);
 
   const columns: AdminTableColumn<ProductRow>[] = [
-    { key: "number", header: "No.", headerClassName: "w-14 px-4 py-3.5", cellClassName: "px-4 py-4 text-slate-400", render: (_row, index) => index + 1 },
     { key: "name", header: "Product name", render: (row) => <span className="font-semibold text-slate-800">{row.name}</span> },
     { key: "sku", header: "SKU", render: (row) => row.sku ?? "—" },
     { key: "category", header: "Category", render: (row) => row.categoryName ?? "Uncategorized" },
