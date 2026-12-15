@@ -10,7 +10,7 @@ import { Select } from "@/components/ui/select";
 type ParentCategory = { id: string; name: string };
 export default function AddCategoryModal({ parentCategories }: { parentCategories: ParentCategory[] }) {
  const [open,setOpen]=useState(false);
- return <><Button type="button" size="sm" onClick={()=>setOpen(true)}><Plus size={15}/> Add category</Button>
+ return <><Button type="button" size="sm" className="h-9" onClick={()=>setOpen(true)}><Plus size={15}/> Add category</Button>
  {open && <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 p-4 backdrop-blur-sm" onMouseDown={e=>{if(e.target===e.currentTarget)setOpen(false);}}>
  <div role="dialog" aria-modal="true" aria-labelledby="add-category-title" className="w-full max-w-lg rounded-lg border border-border bg-card text-card-foreground shadow-lg">
  <div className="flex items-start justify-between border-b border-border px-6 py-5"><div><h2 id="add-category-title" className="text-base font-semibold">Add category</h2><p className="mt-1 text-sm text-muted-foreground">Create a category or a nested subcategory.</p></div><Button type="button" variant="ghost" size="icon" aria-label="Close" onClick={()=>setOpen(false)}><X size={17}/></Button></div>
