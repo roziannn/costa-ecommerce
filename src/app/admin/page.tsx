@@ -61,7 +61,7 @@ function StatCard({
       <div className="mt-4 flex items-end justify-between gap-2">
         <p className="text-[26px] font-semibold tracking-tight text-foreground">{value}</p>
         {trend && (
-          <span className="mb-1 inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700">
+          <span className="mb-1 inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
             <ArrowUpRight size={12} />{trend}
           </span>
         )}
@@ -154,10 +154,10 @@ export default async function AdminDashboardPage() {
   ]);
 
   const metrics = [
-    { title: "Total products", value: compact(productCount.value), hint: "Products in your catalog", icon: Package, tone: "bg-blue-50 text-blue-600" },
-    { title: "Total orders", value: compact(orderCount.value), hint: "Orders received", icon: ShoppingBag, tone: "bg-violet-50 text-violet-600" },
-    { title: "Customers", value: compact(customerCount.value), hint: "Customer profiles", icon: Users, tone: "bg-amber-50 text-amber-600" },
-    { title: "Total revenue", value: currency(revenue.value, store.defaultCurrency), hint: "All recorded orders", icon: CircleDollarSign, tone: "bg-emerald-50 text-emerald-600" },
+    { title: "Total products", value: compact(productCount.value), hint: "Products in your catalog", icon: Package, tone: "bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-300" },
+    { title: "Total orders", value: compact(orderCount.value), hint: "Orders received", icon: ShoppingBag, tone: "bg-violet-50 text-violet-600 dark:bg-violet-950/40 dark:text-violet-300" },
+    { title: "Customers", value: compact(customerCount.value), hint: "Customer profiles", icon: Users, tone: "bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-300" },
+    { title: "Total revenue", value: currency(revenue.value, store.defaultCurrency), hint: "All recorded orders", icon: CircleDollarSign, tone: "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300" },
   ];
 
   const days = Array.from({ length: 7 }, (_, index) => {
