@@ -150,7 +150,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
               </select>
             </label>
             <input type="hidden" name="date" value={selectedDate} />
-            <button className="hidden">Apply sort</button>
+            <button aria-label="Apply sorting" className="h-10 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-medium text-slate-600 shadow-sm hover:bg-slate-50">Apply</button>
           </form>
 
           <form action="/admin/products" method="get" className="flex items-center gap-2">
@@ -162,7 +162,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
               <CalendarDays size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
               <input type="date" name="date" defaultValue={selectedDate} className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-2 text-xs text-slate-600 shadow-sm outline-none focus:border-blue-300 sm:w-[145px]" />
             </label>
-            <button className="hidden">Apply date</button>
+            <button aria-label="Apply date filter" className="h-10 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-medium text-slate-600 shadow-sm hover:bg-slate-50">Go</button>
           </form>
 
           <Link href="/admin/products/new" className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-600 px-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700">
