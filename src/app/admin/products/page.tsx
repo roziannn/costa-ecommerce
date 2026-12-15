@@ -135,12 +135,12 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                 <tr className="border-b border-slate-200 bg-white text-[11px] font-semibold text-slate-600">
                   <th className="w-14 px-4 py-3.5">No.</th>
                   <th className="px-4 py-3.5">Product name <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
-                  <th className="px-4 py-3.5">SKU <span className="ml-1 text-slate-400">⌄</span></th>
-                  <th className="px-4 py-3.5">Category <span className="ml-1 text-slate-400">⌄</span></th>
-                  <th className="px-4 py-3.5 text-right">Price <span className="ml-1 text-slate-400">⌄</span></th>
-                  <th className="px-4 py-3.5 text-right">Stock <span className="ml-1 text-slate-400">⌄</span></th>
-                  <th className="px-4 py-3.5">Status <span className="ml-1 text-slate-400">⌄</span></th>
-                  <th className="px-4 py-3.5">Added date</th>
+                  <th className="px-4 py-3.5">SKU <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
+                  <th className="px-4 py-3.5">Category <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
+                  <th className="px-4 py-3.5 text-right">Price <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
+                  <th className="px-4 py-3.5 text-right">Stock <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
+                  <th className="px-4 py-3.5">Status <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
+                  <th className="px-4 py-3.5">Added date <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
                   <th className="w-16 px-4 py-3.5"></th>
                 </tr>
               </thead>
