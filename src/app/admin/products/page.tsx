@@ -74,6 +74,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
       name: products.name,
       status: products.status,
       createdAt: products.createdAt,
+      updatedAt: products.updatedAt,
       sku: productVariants.sku,
       price: productVariants.price,
       compareAtPrice: productVariants.compareAtPrice,
@@ -155,7 +156,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
 
         {rows.length ? (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[980px] border-collapse text-left">
+            <table className="w-full min-w-[1080px] border-collapse text-left">
               <thead>
                 <tr className="border-b border-slate-200 bg-white text-[11px] font-semibold text-slate-600">
                   <th className="w-14 px-4 py-3.5">No.</th>
@@ -167,6 +168,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                   <th className="px-4 py-3.5 text-right">Stock <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
                   <th className="px-4 py-3.5">Status <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
                   <th className="px-4 py-3.5">Added date <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
+                  <th className="px-4 py-3.5">Updated at <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
                   <th className="w-16 px-4 py-3.5"></th>
                 </tr>
               </thead>
@@ -199,6 +201,9 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                     </td>
                     <td className="whitespace-nowrap px-4 py-4 text-[11px] text-slate-500">
                       {new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(product.createdAt)}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-4 text-[11px] text-slate-500">
+                      {new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(product.updatedAt)}
                     </td>
                     <td className="px-4 py-4 text-right">
                       <Link href={`/admin/products/${product.id}/edit`} aria-label={`Edit ${product.name}`} className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-400 transition hover:bg-blue-50 hover:text-blue-600">
