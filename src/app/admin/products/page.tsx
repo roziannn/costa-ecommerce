@@ -180,7 +180,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                         <span className="font-semibold text-slate-800">{product.name}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-4 font-mono text-[11px] text-slate-500">{product.sku ?? "—"}</td>
+                    <td className="px-4 py-4 text-xs text-slate-600">{product.sku ?? "—"}</td>
                     <td className="px-4 py-4">{product.categoryName ?? "Uncategorized"}</td>
                     <td className="px-4 py-4 text-right font-medium tabular-nums text-slate-700">{money(product.price)}</td>
                     <td className="px-4 py-4 text-right tabular-nums">{Number(product.stock ?? 0).toLocaleString("id-ID")}</td>
