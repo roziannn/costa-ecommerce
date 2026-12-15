@@ -117,20 +117,20 @@ export default function AdminShell({
       </aside>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-border bg-white/95 px-5 backdrop-blur sm:px-8">
+        <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-border bg-card/95 px-5 backdrop-blur sm:px-8">
           <div className="relative w-full max-w-[280px]">
-            <Search size={16} strokeWidth={1.8} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={16} strokeWidth={1.8} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               type="search"
               placeholder="Search anything..."
               aria-label="Search admin"
               className="h-10 w-full rounded-full border border-input bg-muted pl-10 pr-14 text-xs text-popover-foreground outline-none transition placeholder:text-slate-400 focus:border-ring focus:bg-background focus:ring-2 focus:ring-ring"
             />
-            <kbd className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[9px] font-medium text-slate-400">⌘K</kbd>
+            <kbd className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md border border-border bg-background px-1.5 py-0.5 text-[9px] font-medium text-slate-400">⌘K</kbd>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <button type="button" onClick={toggleTheme} aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"} title={darkMode ? "Light mode" : "Dark mode"} className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-100 bg-white text-muted-foreground transition-colors duration-200 hover:bg-slate-50 hover:text-slate-800">
+            <button type="button" onClick={toggleTheme} aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"} title={darkMode ? "Light mode" : "Dark mode"} className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-accent-foreground">
               {darkMode ? <Sun size={17} strokeWidth={1.8} /> : <Moon size={17} strokeWidth={1.8} />}
             </button>
             <button type="button" aria-label="Notifications" className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-100 bg-white text-muted-foreground transition-colors hover:bg-slate-50 hover:text-slate-800">
