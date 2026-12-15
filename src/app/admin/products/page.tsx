@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { and, count, desc, eq, ilike, or } from "drizzle-orm";
-import { ArrowUpRight, Package, Plus, Search } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Package, Plus, Search } from "lucide-react";
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 
@@ -134,7 +134,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
               <thead>
                 <tr className="border-b border-slate-200 bg-white text-[11px] font-semibold text-slate-600">
                   <th className="w-14 px-4 py-3.5">No.</th>
-                  <th className="px-4 py-3.5">Product name <span className="ml-1 text-slate-400">⌄</span></th>
+                  <th className="px-4 py-3.5">Product name <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
                   <th className="px-4 py-3.5">SKU <span className="ml-1 text-slate-400">⌄</span></th>
                   <th className="px-4 py-3.5">Category <span className="ml-1 text-slate-400">⌄</span></th>
                   <th className="px-4 py-3.5 text-right">Price <span className="ml-1 text-slate-400">⌄</span></th>
