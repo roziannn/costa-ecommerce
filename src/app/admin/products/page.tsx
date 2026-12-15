@@ -50,10 +50,6 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
   const store = await getStore();
   const query = params.q?.trim() ?? "";
   const status = ["draft", "active", "archived"].includes(params.status ?? "") ? params.status! : "";
-  const sort = ["oldest", "name", "price_low", "price_high", "stock"].includes(params.sort ?? "")
-    ? params.sort!
-    : "newest";
-  const selectedDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(params.date ?? "") ? params.date! : "";
 
   const filters = [eq(products.storeId, store.id)];
   if (status) filters.push(eq(products.status, status));
@@ -197,7 +193,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-500"><Package size={21} /></div>
             <h2 className="mt-4 text-sm font-semibold text-slate-800">{query || status ? "No matching products" : "No products yet"}</h2>
             <p className="mt-1 text-xs text-slate-400">Products you add will appear in this table.</p>
-            {!query && !status && !selectedDate && <Link href="/admin/products/new" className="mt-5 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700"><Plus size={14}/> Add first product</Link>}
+            {!query && !status && <Link href="/admin/products/new" className="mt-5 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700"><Plus size={14}/> Add first product</Link>}
           </div>
         )}
         <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-[11px] text-slate-500">
