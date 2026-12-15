@@ -9,6 +9,7 @@ import { categories, stores } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { createProduct } from "../actions";
+import DiscountFields from "@/components/admin/discount-fields";
 
 type SearchParams = Promise<{ error?: string }>;
 
@@ -36,7 +37,7 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
 
   const errors: Record<string, string> = {
     validation: "Please check the required fields and enter valid values.",
-    compare: "Compare-at price must be higher than the selling price.",
+    discount: "Enter a discount percentage between 1 and 99.",
     category: "Selected category is invalid.",
     duplicate: "SKU already exists. Please use a different SKU.",
   };
@@ -72,19 +73,14 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
 
           <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
             <h2 className="text-sm font-semibold text-slate-900">Pricing</h2>
-            <p className="mt-1 text-xs text-slate-400">Set the selling price and optional original price.</p>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="price" className={labelClass}>Selling price (IDR) <span className="text-rose-500">*</span></label>
-                <input id="price" name="price" type="number" min="1" step="1" required placeholder="399000" className={fieldClass}/>
-              </div>
-              <div>
-                <label htmlFor="compareAtPrice" className={labelClass}>Compare-at price (IDR)</label>
-                <input id="compareAtPrice" name="compareAtPrice" type="number" min="1" step="1" placeholder="499000" className={fieldClass}/>
-                <p className="mt-1.5 text-[11px] text-slate-400">Must be higher than selling price.</p>
-              </div>
+            <p className="mt-1 text-xs text-slate-400">Set the current product price.</p>
+            <div className="mt-5 max-w-sm">
+              <label htmlFor="price" className={labelClass}>Price (IDR) <span className="text-rose-500">*</span></label>
+              <input id="price" name="price" type="number" min="1" step="1" required placeholder="399000" className={fieldClass}/>
             </div>
           </section>
+
+          <DiscountFields />
 
           <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
             <h2 className="text-sm font-semibold text-slate-900">Inventory</h2>
