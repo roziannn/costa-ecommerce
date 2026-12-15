@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
 async function getStoreId() {
@@ -71,7 +71,7 @@ export default async function EditProductPage({
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div className="flex items-center gap-3">
-        <Link href="/admin/products" aria-label="Back to products" className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-card-foreground text-muted-foreground hover:bg-muted"><ArrowLeft size={17}/></Link>
+        <Link href="/admin/products" aria-label="Back to products" className={buttonVariants({ variant: "outline", size: "icon", className: "text-muted-foreground" })}><ArrowLeft size={17}/></Link>
         <div>
           <h1 className="text-[25px] font-semibold tracking-tight text-foreground">Edit product</h1>
           <p className="mt-0.5 text-sm text-muted-foreground">Update product information, pricing, and stock.</p>
@@ -86,7 +86,7 @@ export default async function EditProductPage({
             <h2 className="text-sm font-semibold text-foreground">General information</h2>
             <div className="mt-5 space-y-4">
               <div><Label htmlFor="name" className={labelClass}>Product name *</Label><Input id="name" name="name" required minLength={2} maxLength={220} defaultValue={product.name} className={fieldClass}/></div>
-              <div><Label htmlFor="description" className={labelClass}>Description</Label><Textarea id="description" name="description" rows={5} maxLength={10000} defaultValue={product.description ?? ""} className="mt-2 w-full rounded-lg border border-border bg-card text-card-foreground px-3.5 py-3 text-sm text-foreground outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-50"/></div>
+              <div><Label htmlFor="description" className={labelClass}>Description</Label><Textarea id="description" name="description" rows={5} maxLength={10000} defaultValue={product.description ?? ""} className="mt-2 min-h-28"/></div>
             </div>
           </Card>
           <Card className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
@@ -116,7 +116,7 @@ export default async function EditProductPage({
             <div className="mt-4"><Label htmlFor="categoryId" className={labelClass}>Category</Label><Select id="categoryId" name="categoryId" defaultValue={categoryLink?.categoryId ?? ""} className={fieldClass}><option value="">Uncategorized</option>{categoryRows.map((category)=><option key={category.id} value={category.id}>{category.name}</option>)}</Select></div>
             <div className="mt-5 flex flex-col gap-2">
               <Button type="submit" className="w-full">Save changes</Button>
-              <Link href="/admin/products" className="flex h-10 items-center justify-center rounded-xl border border-border text-sm font-medium text-muted-foreground hover:bg-muted">Cancel</Link>
+              <Link href="/admin/products" className={buttonVariants({ variant: "outline", className: "w-full text-muted-foreground" })}>Cancel</Link>
             </div>
           </Card>
         </aside>
