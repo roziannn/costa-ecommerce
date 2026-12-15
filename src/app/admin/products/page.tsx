@@ -22,6 +22,7 @@ type SearchParams = Promise<{
   sort?: string;
   created?: string;
   updated?: string;
+  page?: string;
 }>;
 
 async function getStore() {
@@ -52,6 +53,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
   const query = params.q?.trim() ?? "";
   const status = ["draft", "active", "archived"].includes(params.status ?? "") ? params.status! : "";
   const sort = ["newest", "oldest", "name_asc", "name_desc", "price_asc", "price_desc", "stock_asc", "stock_desc"].includes(params.sort ?? "") ? params.sort! : "newest";
+  const pageSize = 10;
+  const requestedPage = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
 
   const filters = [eq(products.storeId, store.id)];
   if (status) filters.push(eq(products.status, status));
@@ -68,29 +71,43 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
     stock_desc: [desc(inventories.quantityOnHand)],
   }[sort];
 
-  const [rows, [total]] = await Promise.all([
-    db.select({
-      id: products.id,
-      name: products.name,
-      status: products.status,
-      createdAt: products.createdAt,
-      updatedAt: products.updatedAt,
-      sku: productVariants.sku,
-      price: productVariants.price,
-      compareAtPrice: productVariants.compareAtPrice,
-      stock: inventories.quantityOnHand,
-      categoryName: categories.name,
-    })
-      .from(products)
-      .leftJoin(productVariants, and(eq(productVariants.productId, products.id), eq(productVariants.isDefault, true)))
-      .leftJoin(inventories, and(eq(inventories.variantId, productVariants.id), eq(inventories.storeId, store.id)))
-      .leftJoin(productCategories, eq(productCategories.productId, products.id))
-      .leftJoin(categories, and(eq(categories.id, productCategories.categoryId), eq(categories.storeId, store.id)))
-      .where(and(...filters))
-      .orderBy(...orderBy)
-      .limit(100),
-    db.select({ value: count() }).from(products).where(eq(products.storeId, store.id)),
-  ]);
+  const [totalResult] = await db.select({ value: count() })
+    .from(products)
+    .leftJoin(productVariants, and(eq(productVariants.productId, products.id), eq(productVariants.isDefault, true)))
+    .where(and(...filters));
+  const totalCount = totalResult.value;
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+  const currentPage = Math.min(requestedPage, totalPages);
+  const rows = await db.select({
+    id: products.id,
+    name: products.name,
+    status: products.status,
+    createdAt: products.createdAt,
+    updatedAt: products.updatedAt,
+    sku: productVariants.sku,
+    price: productVariants.price,
+    compareAtPrice: productVariants.compareAtPrice,
+    stock: inventories.quantityOnHand,
+    categoryName: categories.name,
+  })
+    .from(products)
+    .leftJoin(productVariants, and(eq(productVariants.productId, products.id), eq(productVariants.isDefault, true)))
+    .leftJoin(inventories, and(eq(inventories.variantId, productVariants.id), eq(inventories.storeId, store.id)))
+    .leftJoin(productCategories, eq(productCategories.productId, products.id))
+    .leftJoin(categories, and(eq(categories.id, productCategories.categoryId), eq(categories.storeId, store.id)))
+    .where(and(...filters))
+    .orderBy(...orderBy)
+    .limit(pageSize)
+    .offset((currentPage - 1) * pageSize);
+
+  const pageHref = (targetPage: number) => {
+    const search = new URLSearchParams();
+    if (query) search.set("q", query);
+    if (status) search.set("status", status);
+    if (sort !== "newest") search.set("sort", sort);
+    search.set("page", String(targetPage));
+    return "/admin/products?" + search.toString();
+  };
 
   return (
     <div className="space-y-5">
@@ -98,7 +115,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
         <div className="flex items-center gap-3">
           <div>
             <h1 className="text-xl font-semibold tracking-tight text-slate-900">All Products</h1>
-            <p className="mt-0.5 text-xs text-slate-500">{total.value.toLocaleString("id-ID")} products in your catalog</p>
+            <p className="mt-0.5 text-xs text-slate-500">{totalCount.toLocaleString("id-ID")} products in your catalog</p>
           </div>
         </div>
 
@@ -175,7 +192,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
               <tbody className="divide-y divide-slate-100">
                 {rows.map((product, index) => (
                   <tr key={product.id} className="text-xs text-slate-600 transition-colors hover:bg-slate-50/70">
-                    <td className="px-4 py-4 text-slate-400">{index + 1}</td>
+                    <td className="px-4 py-4 text-slate-400">{(currentPage - 1) * pageSize + index + 1}</td>
                     <td className="px-4 py-4">
                       <div className="min-w-[190px]">
                         <span className="font-semibold text-slate-800">{product.name}</span>
@@ -223,9 +240,19 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
             {!query && !status && <Link href="/admin/products/new" className="mt-5 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700"><Plus size={14}/> Add first product</Link>}
           </div>
         )}
-        <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-[11px] text-slate-500">
-          <span>Showing {rows.length} of {total.value} products</span>
-          <span>Maximum 100 rows</span>
+        <div className="flex flex-col gap-3 border-t border-slate-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <span className="text-[11px] text-slate-500">
+            Showing {totalCount === 0 ? 0 : (currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, totalCount)} of {totalCount} products
+          </span>
+          <div className="flex items-center justify-end gap-1.5">
+            <Link href={pageHref(Math.max(1, currentPage - 1))} aria-disabled={currentPage === 1} tabIndex={currentPage === 1 ? -1 : 0} className={currentPage === 1 ? "pointer-events-none inline-flex h-8 items-center gap-1 rounded-md border border-slate-100 px-2.5 text-[11px] font-medium text-slate-300" : "inline-flex h-8 items-center gap-1 rounded-md border border-slate-200 px-2.5 text-[11px] font-medium text-slate-600 transition hover:bg-slate-50"}>
+              <ChevronDown size={13} className="rotate-90" /> Previous
+            </Link>
+            <span className="px-2 text-[11px] tabular-nums text-slate-500">{currentPage} / {totalPages}</span>
+            <Link href={pageHref(Math.min(totalPages, currentPage + 1))} aria-disabled={currentPage === totalPages} tabIndex={currentPage === totalPages ? -1 : 0} className={currentPage === totalPages ? "pointer-events-none inline-flex h-8 items-center gap-1 rounded-md border border-slate-100 px-2.5 text-[11px] font-medium text-slate-300" : "inline-flex h-8 items-center gap-1 rounded-md border border-slate-200 px-2.5 text-[11px] font-medium text-slate-600 transition hover:bg-slate-50"}>
+              Next <ChevronDown size={13} className="-rotate-90" />
+            </Link>
+          </div>
         </div>
       </div>
     </div>
