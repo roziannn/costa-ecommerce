@@ -50,10 +50,10 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div className="flex items-center gap-3">
-        <Link href="/admin/products" aria-label="Back to products" className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 hover:bg-slate-50"><ArrowLeft size={17}/></Link>
+        <Link href="/admin/products" aria-label="Back to products" className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-card-foreground text-muted-foreground hover:bg-muted"><ArrowLeft size={17}/></Link>
         <div>
-          <h1 className="text-[25px] font-semibold tracking-tight text-slate-950">Add product</h1>
-          <p className="mt-0.5 text-sm text-slate-500">Create a product in your store catalog.</p>
+          <h1 className="text-[25px] font-semibold tracking-tight text-foreground">Add product</h1>
+          <p className="mt-0.5 text-sm text-muted-foreground">Create a product in your store catalog.</p>
         </div>
       </div>
 
@@ -61,9 +61,9 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
 
       <form action={createProduct} className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="space-y-5">
-          <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
-            <h2 className="text-sm font-semibold text-slate-900">General information</h2>
-            <p className="mt-1 text-xs text-slate-400">Basic information customers will see about this product.</p>
+          <section className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
+            <h2 className="text-sm font-semibold text-foreground">General information</h2>
+            <p className="mt-1 text-xs text-muted-foreground">Basic information customers will see about this product.</p>
             <div className="mt-5 space-y-4">
               <div>
                 <Label htmlFor="name" className={labelClass}>Product name <span className="text-rose-500">*</span></Label>
@@ -71,14 +71,14 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
               </div>
               <div>
                 <Label htmlFor="description" className={labelClass}>Description</Label>
-                <Textarea id="description" name="description" rows={5} maxLength={10000} placeholder="Describe your product..." className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-300 focus:ring-4 focus:ring-blue-50"/>
+                <Textarea id="description" name="description" rows={5} maxLength={10000} placeholder="Describe your product..." className="mt-2 w-full rounded-lg border border-border bg-card text-card-foreground px-3.5 py-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-blue-300 focus:ring-4 focus:ring-blue-50"/>
               </div>
             </div>
           </section>
 
-          <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
-            <h2 className="text-sm font-semibold text-slate-900">Pricing</h2>
-            <p className="mt-1 text-xs text-slate-400">Set the current product price.</p>
+          <section className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
+            <h2 className="text-sm font-semibold text-foreground">Pricing</h2>
+            <p className="mt-1 text-xs text-muted-foreground">Set the current product price.</p>
             <div className="mt-5 max-w-sm">
               <Label htmlFor="price" className={labelClass}>Price (IDR) <span className="text-rose-500">*</span></Label>
               <Input id="price" name="price" type="number" min="1" step="1" required placeholder="399000" className={fieldClass}/>
@@ -87,9 +87,9 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
 
           <DiscountFields />
 
-          <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
-            <h2 className="text-sm font-semibold text-slate-900">Inventory</h2>
-            <p className="mt-1 text-xs text-slate-400">The first version creates one default variant for this product.</p>
+          <section className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
+            <h2 className="text-sm font-semibold text-foreground">Inventory</h2>
+            <p className="mt-1 text-xs text-muted-foreground">The first version creates one default variant for this product.</p>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <div>
                 <Label htmlFor="sku" className={labelClass}>SKU <span className="text-rose-500">*</span></Label>
@@ -104,8 +104,8 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
         </div>
 
         <aside className="space-y-5">
-          <section className="rounded-2xl border border-slate-200/80 bg-white p-5">
-            <h2 className="text-sm font-semibold text-slate-900">Publish</h2>
+          <section className="rounded-lg border border-border bg-card text-card-foreground p-5">
+            <h2 className="text-sm font-semibold text-foreground">Publish</h2>
             <div className="mt-4">
               <Label htmlFor="status" className={labelClass}>Product status</Label>
               <Select id="status" name="status" defaultValue="draft" className={fieldClass}>
@@ -123,14 +123,14 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
             </div>
             <div className="mt-5 flex flex-col gap-2">
               <Button type="submit" className="w-full">Save product</Button>
-              <Link href="/admin/products" className="flex h-10 items-center justify-center rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</Link>
+              <Link href="/admin/products" className="flex h-10 items-center justify-center rounded-xl border border-border text-sm font-medium text-muted-foreground hover:bg-muted">Cancel</Link>
             </div>
           </section>
 
-          <section className="rounded-2xl border border-dashed border-slate-300 bg-white p-5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-500"><ImagePlus size={19}/></div>
-            <h2 className="mt-3 text-sm font-semibold text-slate-800">Product images</h2>
-            <p className="mt-1 text-xs leading-5 text-slate-400">Image upload will be added in the next product-management iteration.</p>
+          <section className="rounded-2xl border border-dashed border-slate-300 bg-card p-5">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted text-muted-foreground"><ImagePlus size={19}/></div>
+            <h2 className="mt-3 text-sm font-semibold text-foreground">Product images</h2>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">Image upload will be added in the next product-management iteration.</p>
           </section>
         </aside>
       </form>
