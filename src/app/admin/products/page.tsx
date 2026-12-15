@@ -76,6 +76,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
       createdAt: products.createdAt,
       sku: productVariants.sku,
       price: productVariants.price,
+      compareAtPrice: productVariants.compareAtPrice,
       stock: inventories.quantityOnHand,
       categoryName: categories.name,
     })
@@ -161,7 +162,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                   <th className="px-4 py-3.5">Product name <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
                   <th className="px-4 py-3.5">SKU <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
                   <th className="px-4 py-3.5">Category <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
-                  <th className="px-4 py-3.5 text-right">Price <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
+                  <th className="px-4 py-3.5 text-right">Price / Discount <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
                   <th className="px-4 py-3.5 text-right">Stock <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
                   <th className="px-4 py-3.5">Status <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
                   <th className="px-4 py-3.5">Added date <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
@@ -182,7 +183,21 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                     </td>
                     <td className="px-4 py-4 text-xs text-slate-600">{product.sku ?? "—"}</td>
                     <td className="px-4 py-4">{product.categoryName ?? "Uncategorized"}</td>
-                    <td className="px-4 py-4 text-right font-medium tabular-nums text-slate-700">{money(product.price)}</td>
+                    <td className="px-4 py-4 text-right">
+                      <div className="flex flex-col items-end gap-1">
+                        <span className="font-semibold tabular-nums text-slate-800">{money(product.price)}</span>
+                        {product.compareAtPrice && Number(product.compareAtPrice) > Number(product.price) ? (
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-[10px] tabular-nums text-slate-400 line-through">{money(product.compareAtPrice)}</span>
+                            <span className="rounded-md bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-600">
+                              -{Math.round((1 - Number(product.price) / Number(product.compareAtPrice)) * 100)}%
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-[10px] text-slate-400">No discount</span>
+                        )}
+                      </div>
+                    </td>
                     <td className="px-4 py-4 text-right tabular-nums">{Number(product.stock ?? 0).toLocaleString("id-ID")}</td>
                     <td className="px-4 py-4">
                       <span className={`inline-flex min-w-[66px] justify-center rounded-md px-2.5 py-1 text-[10px] font-semibold ${product.status === "active" ? "bg-emerald-50 text-emerald-700" : product.status === "draft" ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-500"}`}>
