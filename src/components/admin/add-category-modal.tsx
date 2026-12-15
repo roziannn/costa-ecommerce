@@ -11,7 +11,7 @@ export default function AddCategoryModal({ parentCategories }: { parentCategorie
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-600 px-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700">
+      <button type="button" onClick={() => setOpen(true)} className="inline-flex h-9 shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-blue-600 px-3.5 text-xs font-semibold text-white transition hover:bg-blue-700">
         <Plus size={15} /> Add category
       </button>
       {open && (
