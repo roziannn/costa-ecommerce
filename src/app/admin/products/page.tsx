@@ -11,7 +11,7 @@ import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import AdminDataTable, { type AdminTableColumn } from "@/components/admin/admin-data-table";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 type SearchParams = Promise<{ q?: string; status?: string; sort?: string; created?: string; updated?: string; page?: string }>;
@@ -92,7 +92,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
         basePath="/admin/products" query={query} status={status} sort={sort} minWidth="1080px"
         emptyTitle={query || status ? "No matching products" : "No products yet"}
         emptyDescription="Products you add will appear in this table."
-        emptyAction={!query && !status ? <Link href="/admin/products/new" className="mt-5 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700"><Plus size={14}/> Add first product</Link> : undefined}
+        emptyAction={!query && !status ? <Link href="/admin/products/new" className={buttonVariants({ size: "sm", className: "mt-5" })}><Plus size={14}/> Add first product</Link> : undefined}
         toolbar={
           <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <form action="/admin/products" method="get" className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -128,7 +128,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
             </form>
             <Link
               href="/admin/products/new"
-              className="inline-flex h-9 shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-blue-600 px-3.5 text-xs font-semibold text-white transition hover:bg-blue-700 sm:self-auto"
+              className={buttonVariants({ size: "sm", className: "h-9 self-start sm:self-auto" })}
             >
               <Plus size={15} /> Add product
             </Link>
