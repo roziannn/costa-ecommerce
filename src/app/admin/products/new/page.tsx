@@ -62,7 +62,7 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
 
       <form action={createProduct} className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="space-y-5">
-          <section className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
+          <Card className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
             <h2 className="text-sm font-semibold text-foreground">General information</h2>
             <p className="mt-1 text-xs text-muted-foreground">Basic information customers will see about this product.</p>
             <div className="mt-5 space-y-4">
@@ -77,7 +77,7 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
             </div>
           </Card>
 
-          <section className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
+          <Card className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
             <h2 className="text-sm font-semibold text-foreground">Pricing</h2>
             <p className="mt-1 text-xs text-muted-foreground">Set the current product price.</p>
             <div className="mt-5 max-w-sm">
@@ -88,7 +88,7 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
 
           <DiscountFields />
 
-          <section className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
+          <Card className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
             <h2 className="text-sm font-semibold text-foreground">Inventory</h2>
             <p className="mt-1 text-xs text-muted-foreground">The first version creates one default variant for this product.</p>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -105,7 +105,7 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
         </div>
 
         <aside className="space-y-5">
-          <section className="rounded-lg border border-border bg-card text-card-foreground p-5">
+          <Card className="rounded-lg border border-border bg-card text-card-foreground p-5">
             <h2 className="text-sm font-semibold text-foreground">Publish</h2>
             <div className="mt-4">
               <Label htmlFor="status" className={labelClass}>Product status</Label>
