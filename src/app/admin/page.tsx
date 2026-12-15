@@ -51,7 +51,7 @@ function StatCard({
   tone: string;
 }) {
   return (
-    <section className="rounded-lg border border-border bg-card text-card-foreground p-5 shadow-[0_2px_12px_rgba(15,23,42,0.025)]">
+    <Card className="p-5">
       <div className="flex items-center justify-between">
         <p className="text-[13px] font-medium text-muted-foreground">{title}</p>
         <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${tone}`}>
@@ -67,7 +67,7 @@ function StatCard({
         )}
       </div>
       <p className="mt-1 text-[11px] text-muted-foreground">{hint}</p>
-    </section>
+    </Card>
   );
 }
 
@@ -83,7 +83,7 @@ function Panel({
   className?: string;
 }) {
   return (
-    <section className={`rounded-lg border border-border bg-card text-card-foreground p-5 shadow-[0_2px_12px_rgba(15,23,42,0.025)] sm:p-6 ${className}`}>
+    <Card className={`p-5 sm:p-6 ${className}`}>
       <div className="mb-5 flex items-start justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold text-foreground">{title}</h2>
@@ -92,7 +92,7 @@ function Panel({
         <button type="button" aria-label={`More options for ${title}`} className="rounded-lg px-2 py-1 text-muted-foreground hover:bg-muted">···</button>
       </div>
       {children}
-    </section>
+    </Card>
   );
 }
 
