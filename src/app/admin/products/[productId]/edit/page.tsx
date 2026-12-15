@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 async function getStoreId() {
   const { userId } = await auth();
@@ -87,14 +88,14 @@ export default async function EditProductPage({
               <div><Label htmlFor="name" className={labelClass}>Product name *</Label><Input id="name" name="name" required minLength={2} maxLength={220} defaultValue={product.name} className={fieldClass}/></div>
               <div><Label htmlFor="description" className={labelClass}>Description</Label><Textarea id="description" name="description" rows={5} maxLength={10000} defaultValue={product.description ?? ""} className="mt-2 w-full rounded-lg border border-border bg-card text-card-foreground px-3.5 py-3 text-sm text-foreground outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-50"/></div>
             </div>
-          </section>
+          </Card>
           <section className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
             <h2 className="text-sm font-semibold text-foreground">Pricing</h2>
             <div className="mt-5 max-w-sm">
               <Label htmlFor="price" className={labelClass}>Price (IDR) *</Label>
               <Input id="price" name="price" type="number" min="1" step="1" required defaultValue={variant?.price ?? ""} className={fieldClass}/>
             </div>
-          </section>
+          </Card>
           <DiscountFields
             defaultEnabled={Boolean(variant?.compareAtPrice && Number(variant.compareAtPrice) > Number(variant.price))}
             defaultPercent={variant?.compareAtPrice && Number(variant.compareAtPrice) > Number(variant.price) ? String(Math.round((1 - Number(variant.price) / Number(variant.compareAtPrice)) * 100)) : ""}
@@ -106,7 +107,7 @@ export default async function EditProductPage({
               <div><Label htmlFor="sku" className={labelClass}>SKU *</Label><Input id="sku" name="sku" required minLength={2} maxLength={100} defaultValue={variant?.sku ?? ""} className={fieldClass}/></div>
               <div><Label htmlFor="stock" className={labelClass}>Stock *</Label><Input id="stock" name="stock" type="number" min="0" step="1" required defaultValue={Number(inventory?.stock ?? 0)} className={fieldClass}/></div>
             </div>
-          </section>
+          </Card>
         </div>
         <aside>
           <section className="rounded-lg border border-border bg-card text-card-foreground p-5">
@@ -117,7 +118,7 @@ export default async function EditProductPage({
               <Button type="submit" className="w-full">Save changes</Button>
               <Link href="/admin/products" className="flex h-10 items-center justify-center rounded-xl border border-border text-sm font-medium text-muted-foreground hover:bg-muted">Cancel</Link>
             </div>
-          </section>
+          </Card>
         </aside>
       </form>
     </div>
