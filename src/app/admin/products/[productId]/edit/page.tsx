@@ -10,6 +10,11 @@ import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { updateProduct } from "../../actions";
 import DiscountFields from "@/components/admin/discount-fields";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 
 async function getStoreId() {
   const { userId } = await auth();
@@ -22,8 +27,8 @@ async function getStoreId() {
   return store.id;
 }
 
-const fieldClass = "mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-300 focus:ring-4 focus:ring-blue-50";
-const labelClass = "text-xs font-semibold text-slate-700";
+const fieldClass = "mt-2 h-10 rounded-md";
+const labelClass = "text-sm font-medium";
 
 export default async function EditProductPage({
   params,
@@ -79,15 +84,15 @@ export default async function EditProductPage({
           <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
             <h2 className="text-sm font-semibold text-slate-900">General information</h2>
             <div className="mt-5 space-y-4">
-              <div><label htmlFor="name" className={labelClass}>Product name *</label><input id="name" name="name" required minLength={2} maxLength={220} defaultValue={product.name} className={fieldClass}/></div>
-              <div><label htmlFor="description" className={labelClass}>Description</label><textarea id="description" name="description" rows={5} maxLength={10000} defaultValue={product.description ?? ""} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-700 outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-50"/></div>
+              <div><Label htmlFor="name" className={labelClass}>Product name *</Label><Input id="name" name="name" required minLength={2} maxLength={220} defaultValue={product.name} className={fieldClass}/></div>
+              <div><Label htmlFor="description" className={labelClass}>Description</Label><Textarea id="description" name="description" rows={5} maxLength={10000} defaultValue={product.description ?? ""} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-700 outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-50"/></div>
             </div>
           </section>
           <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
             <h2 className="text-sm font-semibold text-slate-900">Pricing</h2>
             <div className="mt-5 max-w-sm">
-              <label htmlFor="price" className={labelClass}>Price (IDR) *</label>
-              <input id="price" name="price" type="number" min="1" step="1" required defaultValue={variant?.price ?? ""} className={fieldClass}/>
+              <Label htmlFor="price" className={labelClass}>Price (IDR) *</Label>
+              <Input id="price" name="price" type="number" min="1" step="1" required defaultValue={variant?.price ?? ""} className={fieldClass}/>
             </div>
           </section>
           <DiscountFields
@@ -98,18 +103,18 @@ export default async function EditProductPage({
           <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
             <h2 className="text-sm font-semibold text-slate-900">Inventory</h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <div><label htmlFor="sku" className={labelClass}>SKU *</label><input id="sku" name="sku" required minLength={2} maxLength={100} defaultValue={variant?.sku ?? ""} className={fieldClass}/></div>
-              <div><label htmlFor="stock" className={labelClass}>Stock *</label><input id="stock" name="stock" type="number" min="0" step="1" required defaultValue={Number(inventory?.stock ?? 0)} className={fieldClass}/></div>
+              <div><Label htmlFor="sku" className={labelClass}>SKU *</Label><Input id="sku" name="sku" required minLength={2} maxLength={100} defaultValue={variant?.sku ?? ""} className={fieldClass}/></div>
+              <div><Label htmlFor="stock" className={labelClass}>Stock *</Label><Input id="stock" name="stock" type="number" min="0" step="1" required defaultValue={Number(inventory?.stock ?? 0)} className={fieldClass}/></div>
             </div>
           </section>
         </div>
         <aside>
           <section className="rounded-2xl border border-slate-200/80 bg-white p-5">
             <h2 className="text-sm font-semibold text-slate-900">Publish</h2>
-            <div className="mt-4"><label htmlFor="status" className={labelClass}>Product status</label><select id="status" name="status" defaultValue={product.status} className={fieldClass}><option value="draft">Draft</option><option value="active">Active</option><option value="archived">Archived</option></select></div>
-            <div className="mt-4"><label htmlFor="categoryId" className={labelClass}>Category</label><select id="categoryId" name="categoryId" defaultValue={categoryLink?.categoryId ?? ""} className={fieldClass}><option value="">Uncategorized</option>{categoryRows.map((category)=><option key={category.id} value={category.id}>{category.name}</option>)}</select></div>
+            <div className="mt-4"><Label htmlFor="status" className={labelClass}>Product status</Label><Select id="status" name="status" defaultValue={product.status} className={fieldClass}><option value="draft">Draft</option><option value="active">Active</option><option value="archived">Archived</option></Select></div>
+            <div className="mt-4"><Label htmlFor="categoryId" className={labelClass}>Category</Label><Select id="categoryId" name="categoryId" defaultValue={categoryLink?.categoryId ?? ""} className={fieldClass}><option value="">Uncategorized</option>{categoryRows.map((category)=><option key={category.id} value={category.id}>{category.name}</option>)}</Select></div>
             <div className="mt-5 flex flex-col gap-2">
-              <button type="submit" className="h-11 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700">Save changes</button>
+              <Button type="submit" className="w-full">Save changes</Button>
               <Link href="/admin/products" className="flex h-10 items-center justify-center rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</Link>
             </div>
           </section>
