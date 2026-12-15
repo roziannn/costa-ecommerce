@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-
-const fieldClass = "mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-300 focus:ring-4 focus:ring-blue-50";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export default function DiscountFields({
   defaultEnabled = false,
@@ -14,14 +14,14 @@ export default function DiscountFields({
   const [enabled, setEnabled] = useState(defaultEnabled);
 
   return (
-    <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
+    <section className="rounded-lg border border-border bg-card p-5 text-card-foreground sm:p-6">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900">Discount</h2>
-          <p className="mt-1 text-xs text-slate-400">Apply a percentage discount to this product.</p>
+          <h2 className="text-sm font-semibold text-foreground">Discount</h2>
+          <p className="mt-1 text-xs text-muted-foreground">Apply a percentage discount to this product.</p>
         </div>
         <label className="inline-flex cursor-pointer items-center gap-2.5">
-          <span className="text-xs font-medium text-slate-600">{enabled ? "Active" : "Inactive"}</span>
+          <span className="text-xs font-medium text-muted-foreground">{enabled ? "Active" : "Inactive"}</span>
           <input
             type="checkbox"
             name="discountEnabled"
@@ -29,13 +29,13 @@ export default function DiscountFields({
             onChange={(event) => setEnabled(event.target.checked)}
             className="peer sr-only"
           />
-          <span className="relative h-6 w-11 rounded-full bg-slate-200 transition peer-checked:bg-blue-600 after:absolute after:left-1 after:top-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-5" />
+          <span className="relative h-6 w-11 rounded-full bg-muted transition peer-checked:bg-primary after:absolute after:left-1 after:top-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-5" />
         </label>
       </div>
       <div className="mt-4 max-w-xs">
-        <label htmlFor="discountPercent" className="text-xs font-semibold text-slate-700">Discount percentage (%)</label>
+        <Label htmlFor="discountPercent">Discount percentage (%)</Label>
         <div className="relative">
-          <input
+          <Input
             id="discountPercent"
             name="discountPercent"
             type="number"
@@ -46,7 +46,7 @@ export default function DiscountFields({
             disabled={!enabled}
             defaultValue={defaultPercent}
             placeholder="e.g. 15"
-            className={fieldClass + " pr-10 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"}
+            className="mt-2 h-10 pr-10 disabled:cursor-not-allowed disabled:opacity-50"
           />
           <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-400">%</span>
         </div>
