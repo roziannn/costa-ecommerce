@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { and, count, desc, eq, ilike, or } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, or, type SQL } from "drizzle-orm";
 import { ArrowUpRight, ChevronDown, Package, Plus, Search } from "lucide-react";
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
@@ -19,6 +19,7 @@ import { getDemoAdminSession } from "@/lib/auth/demo-session";
 type SearchParams = Promise<{
   q?: string;
   status?: string;
+  sort?: string;
   created?: string;
   updated?: string;
 }>;
@@ -50,10 +51,22 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
   const store = await getStore();
   const query = params.q?.trim() ?? "";
   const status = ["draft", "active", "archived"].includes(params.status ?? "") ? params.status! : "";
+  const sort = ["newest", "oldest", "name_asc", "name_desc", "price_asc", "price_desc", "stock_asc", "stock_desc"].includes(params.sort ?? "") ? params.sort! : "newest";
 
   const filters = [eq(products.storeId, store.id)];
   if (status) filters.push(eq(products.status, status));
-  if (query) filters.push(or(ilike(products.name, `%${query}%`), ilike(products.slug, `%${query}%`))!);
+  if (query) filters.push(or(ilike(products.name, `%${query}%`), ilike(products.slug, `%${query}%`), ilike(productVariants.sku, `%${query}%`))!);
+
+  const orderBy: SQL[] = {
+    newest: [desc(products.createdAt)],
+    oldest: [asc(products.createdAt)],
+    name_asc: [asc(products.name)],
+    name_desc: [desc(products.name)],
+    price_asc: [asc(productVariants.price)],
+    price_desc: [desc(productVariants.price)],
+    stock_asc: [asc(inventories.quantityOnHand)],
+    stock_desc: [desc(inventories.quantityOnHand)],
+  }[sort];
 
   const [rows, [total]] = await Promise.all([
     db.select({
@@ -72,7 +85,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
       .leftJoin(productCategories, eq(productCategories.productId, products.id))
       .leftJoin(categories, and(eq(categories.id, productCategories.categoryId), eq(categories.storeId, store.id)))
       .where(and(...filters))
-      .orderBy(desc(products.createdAt))
+      .orderBy(...orderBy)
       .limit(100),
     db.select({ value: count() }).from(products).where(eq(products.storeId, store.id)),
   ]);
@@ -123,6 +136,17 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
               <option value="active">Normal / Active</option>
               <option value="draft">Draft</option>
               <option value="archived">Archived</option>
+            </select>
+            <label htmlFor="order-by-filter" className="text-[11px] text-slate-500">Order by</label>
+            <select id="order-by-filter" name="sort" defaultValue={sort} className="h-9 rounded-md border border-slate-200 bg-white px-2 text-[11px] text-slate-600 outline-none focus:border-blue-300">
+              <option value="newest">Newest</option>
+              <option value="oldest">Oldest</option>
+              <option value="name_asc">Name: A–Z</option>
+              <option value="name_desc">Name: Z–A</option>
+              <option value="price_asc">Price: Low to high</option>
+              <option value="price_desc">Price: High to low</option>
+              <option value="stock_asc">Stock: Low to high</option>
+              <option value="stock_desc">Stock: High to low</option>
             </select>
             <button className="h-9 rounded-md border border-slate-200 px-3 text-[11px] font-medium text-slate-600 hover:bg-slate-50">Apply</button>
           </form>
