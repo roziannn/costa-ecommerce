@@ -22,7 +22,8 @@ const productSchema = z.object({
   name: z.string().trim().min(2).max(220),
   sku: z.string().trim().min(2).max(100),
   price: z.coerce.number().positive().max(999999999999999),
-  compareAtPrice: z.string().optional(),
+  discountEnabled: z.string().optional(),
+  discountPercent: z.string().optional(),
   stock: z.coerce.number().int().min(0).max(999999999),
   categoryId: z.string().uuid().optional().or(z.literal("")),
   description: z.string().max(10000).optional(),
@@ -61,7 +62,8 @@ export async function createProduct(formData: FormData) {
     name: formData.get("name"),
     sku: formData.get("sku"),
     price: formData.get("price"),
-    compareAtPrice: formData.get("compareAtPrice"),
+    discountEnabled: formData.get("discountEnabled"),
+    discountPercent: formData.get("discountPercent"),
     stock: formData.get("stock"),
     categoryId: formData.get("categoryId"),
     description: formData.get("description"),
@@ -75,13 +77,14 @@ export async function createProduct(formData: FormData) {
   const data = parsed.data;
   const slugBase = slugify(data.name);
   const slug = `${slugBase}-${crypto.randomUUID().slice(0, 8)}`;
-  const compareAtPrice = data.compareAtPrice?.trim()
-    ? Number(data.compareAtPrice)
-    : null;
-
-  if (compareAtPrice !== null && (!Number.isFinite(compareAtPrice) || compareAtPrice <= data.price)) {
-    redirect("/admin/products/new?error=compare");
+  const discountEnabled = data.discountEnabled === "on";
+  const discountPercent = data.discountPercent?.trim() ? Number(data.discountPercent) : 0;
+  if (discountEnabled && (!Number.isFinite(discountPercent) || discountPercent < 1 || discountPercent > 99)) {
+    redirect("/admin/products/new?error=discount");
   }
+  const compareAtPrice = discountEnabled
+    ? (data.price / (1 - discountPercent / 100)).toFixed(2)
+    : null;
 
   if (data.categoryId) {
     const [category] = await db.select({ id: categories.id }).from(categories)
@@ -172,10 +175,14 @@ export async function updateProduct(formData: FormData) {
   }
 
   const data = parsed.data;
-  const compareAtPrice = data.compareAtPrice?.trim() ? Number(data.compareAtPrice) : null;
-  if (compareAtPrice !== null && (!Number.isFinite(compareAtPrice) || compareAtPrice <= data.price)) {
-    redirect(`/admin/products/${productId}/edit?error=compare`);
+  const discountEnabled = data.discountEnabled === "on";
+  const discountPercent = data.discountPercent?.trim() ? Number(data.discountPercent) : 0;
+  if (discountEnabled && (!Number.isFinite(discountPercent) || discountPercent < 1 || discountPercent > 99)) {
+    redirect(`/admin/products/${productId}/edit?error=discount`);
   }
+  const compareAtPrice = discountEnabled
+    ? (data.price / (1 - discountPercent / 100)).toFixed(2)
+    : null;
 
   if (data.categoryId) {
     const [category] = await db.select({ id: categories.id }).from(categories)
