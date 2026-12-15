@@ -125,8 +125,6 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
           </div>
           <form action="/admin/products" method="get" className="flex items-center gap-2">
             <input type="hidden" name="q" value={query} />
-            <input type="hidden" name="sort" value={sort} />
-            <input type="hidden" name="date" value={selectedDate} />
             <label htmlFor="status-filter" className="text-[11px] text-slate-500">Status</label>
             <select id="status-filter" name="status" defaultValue={status} className="h-8 rounded-md border border-slate-200 bg-white px-2 text-[11px] text-slate-600 outline-none focus:border-blue-300">
               <option value="">All statuses</option>
