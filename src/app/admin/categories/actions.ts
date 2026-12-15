@@ -63,12 +63,32 @@ export async function createCategory(formData: FormData) {
   redirect("/admin/categories?created=1");
 }
 
-export async function toggleCategoryStatus(formData: FormData) {
+export async function updateCategory(formData: FormData) {
   const store = await getCategoryStore();
   const id = String(formData.get("categoryId") ?? "");
-  const active = formData.get("active") === "true";
-  if (!z.string().uuid().safeParse(id).success) redirect("/admin/categories?error=validation");
-  await db.update(categories).set({ isActive: active, updatedAt: new Date() })
-    .where(and(eq(categories.id, id), eq(categories.storeId, store.id)));
+  const parsed = z.object({
+    name: z.string().trim().min(2).max(140),
+    description: z.string().max(2000).optional(),
+    parentId: z.string().uuid().optional().or(z.literal("")),
+  }).safeParse({
+    name: formData.get("name"),
+    description: formData.get("description"),
+    parentId: formData.get("parentId") ?? "",
+  });
+  if (!z.string().uuid().safeParse(id).success || !parsed.success) redirect("/admin/categories?error=validation");
+  const { name, description, parentId } = parsed.data;
+  if (parentId === id) redirect("/admin/categories?error=parent");
+  if (parentId) {
+    const [parent] = await db.select({ id: categories.id }).from(categories)
+      .where(and(eq(categories.id, parentId), eq(categories.storeId, store.id))).limit(1);
+    if (!parent) redirect("/admin/categories?error=parent");
+  }
+  await db.update(categories).set({
+    name,
+    description: description?.trim() || null,
+    parentId: parentId || null,
+    isActive: formData.get("isActive") === "on",
+    updatedAt: new Date(),
+  }).where(and(eq(categories.id, id), eq(categories.storeId, store.id)));
   redirect("/admin/categories?updated=1");
 }
