@@ -56,7 +56,6 @@ export default async function CategoriesPage({ searchParams }: { searchParams: S
     .limit(pageSize).offset((currentPage - 1) * pageSize);
 
   const columns: AdminTableColumn<CategoryRow>[] = [
-    { key: "number", header: "No.", headerClassName: "w-14 px-4 py-3.5", cellClassName: "px-4 py-4 text-slate-400", render: (_row, index) => index + 1 },
     { key: "name", header: "Category name", render: (row) => <span className="font-semibold text-slate-800">{row.name}</span> },
     { key: "slug", header: "Slug", render: (row) => <span className="text-slate-500">{row.slug}</span> },
     { key: "parent", header: "Type", render: (row) => row.parentId ? <span className="text-slate-600">Subcategory</span> : <span className="text-slate-400">Parent category</span> },
