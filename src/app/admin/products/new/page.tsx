@@ -10,6 +10,11 @@ import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { createProduct } from "../actions";
 import DiscountFields from "@/components/admin/discount-fields";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 
 type SearchParams = Promise<{ error?: string }>;
 
@@ -27,8 +32,8 @@ async function getStoreId() {
   return store.id;
 }
 
-const fieldClass = "mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-300 focus:ring-4 focus:ring-blue-50";
-const labelClass = "text-xs font-semibold text-slate-700";
+const fieldClass = "mt-2 h-10 rounded-md";
+const labelClass = "text-sm font-medium";
 
 export default async function NewProductPage({ searchParams }: { searchParams: SearchParams }) {
   const [storeId, params] = await Promise.all([getStoreId(), searchParams]);
@@ -61,12 +66,12 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
             <p className="mt-1 text-xs text-slate-400">Basic information customers will see about this product.</p>
             <div className="mt-5 space-y-4">
               <div>
-                <label htmlFor="name" className={labelClass}>Product name <span className="text-rose-500">*</span></label>
-                <input id="name" name="name" required minLength={2} maxLength={220} placeholder="e.g. Wireless Headphones" className={fieldClass}/>
+                <Label htmlFor="name" className={labelClass}>Product name <span className="text-rose-500">*</span></Label>
+                <Input id="name" name="name" required minLength={2} maxLength={220} placeholder="e.g. Wireless Headphones" className={fieldClass}/>
               </div>
               <div>
-                <label htmlFor="description" className={labelClass}>Description</label>
-                <textarea id="description" name="description" rows={5} maxLength={10000} placeholder="Describe your product..." className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-300 focus:ring-4 focus:ring-blue-50"/>
+                <Label htmlFor="description" className={labelClass}>Description</Label>
+                <Textarea id="description" name="description" rows={5} maxLength={10000} placeholder="Describe your product..." className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-300 focus:ring-4 focus:ring-blue-50"/>
               </div>
             </div>
           </section>
@@ -75,8 +80,8 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
             <h2 className="text-sm font-semibold text-slate-900">Pricing</h2>
             <p className="mt-1 text-xs text-slate-400">Set the current product price.</p>
             <div className="mt-5 max-w-sm">
-              <label htmlFor="price" className={labelClass}>Price (IDR) <span className="text-rose-500">*</span></label>
-              <input id="price" name="price" type="number" min="1" step="1" required placeholder="399000" className={fieldClass}/>
+              <Label htmlFor="price" className={labelClass}>Price (IDR) <span className="text-rose-500">*</span></Label>
+              <Input id="price" name="price" type="number" min="1" step="1" required placeholder="399000" className={fieldClass}/>
             </div>
           </section>
 
@@ -87,12 +92,12 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
             <p className="mt-1 text-xs text-slate-400">The first version creates one default variant for this product.</p>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="sku" className={labelClass}>SKU <span className="text-rose-500">*</span></label>
-                <input id="sku" name="sku" required minLength={2} maxLength={100} placeholder="COSTA-PRODUCT-001" className={fieldClass}/>
+                <Label htmlFor="sku" className={labelClass}>SKU <span className="text-rose-500">*</span></Label>
+                <Input id="sku" name="sku" required minLength={2} maxLength={100} placeholder="COSTA-PRODUCT-001" className={fieldClass}/>
               </div>
               <div>
-                <label htmlFor="stock" className={labelClass}>Initial stock <span className="text-rose-500">*</span></label>
-                <input id="stock" name="stock" type="number" min="0" step="1" required defaultValue="0" className={fieldClass}/>
+                <Label htmlFor="stock" className={labelClass}>Initial stock <span className="text-rose-500">*</span></Label>
+                <Input id="stock" name="stock" type="number" min="0" step="1" required defaultValue="0" className={fieldClass}/>
               </div>
             </div>
           </section>
@@ -102,22 +107,22 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
           <section className="rounded-2xl border border-slate-200/80 bg-white p-5">
             <h2 className="text-sm font-semibold text-slate-900">Publish</h2>
             <div className="mt-4">
-              <label htmlFor="status" className={labelClass}>Product status</label>
-              <select id="status" name="status" defaultValue="draft" className={fieldClass}>
+              <Label htmlFor="status" className={labelClass}>Product status</Label>
+              <Select id="status" name="status" defaultValue="draft" className={fieldClass}>
                 <option value="draft">Draft</option>
                 <option value="active">Active</option>
                 <option value="archived">Archived</option>
-              </select>
+              </Select>
             </div>
             <div className="mt-4">
-              <label htmlFor="categoryId" className={labelClass}>Category</label>
-              <select id="categoryId" name="categoryId" defaultValue="" className={fieldClass}>
+              <Label htmlFor="categoryId" className={labelClass}>Category</Label>
+              <Select id="categoryId" name="categoryId" defaultValue="" className={fieldClass}>
                 <option value="">Uncategorized</option>
                 {categoryRows.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
-              </select>
+              </Select>
             </div>
             <div className="mt-5 flex flex-col gap-2">
-              <button type="submit" className="h-11 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white transition hover:bg-blue-700">Save product</button>
+              <Button type="submit" className="w-full">Save product</Button>
               <Link href="/admin/products" className="flex h-10 items-center justify-center rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</Link>
             </div>
           </section>
