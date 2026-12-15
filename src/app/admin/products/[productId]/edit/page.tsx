@@ -9,6 +9,7 @@ import { categories, inventories, productCategories, productVariants, products, 
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { updateProduct } from "../../actions";
+import DiscountFields from "@/components/admin/discount-fields";
 
 async function getStoreId() {
   const { userId } = await auth();
@@ -56,7 +57,7 @@ export default async function EditProductPage({
 
   const errors: Record<string, string> = {
     validation: "Please check the required fields and enter valid values.",
-    compare: "Compare-at price must be higher than the selling price.",
+    discount: "Enter a discount percentage between 1 and 99.",
     category: "Selected category is invalid.",
     duplicate: "SKU already exists. Please use a different SKU.",
   };
@@ -84,11 +85,16 @@ export default async function EditProductPage({
           </section>
           <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
             <h2 className="text-sm font-semibold text-slate-900">Pricing</h2>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <div><label htmlFor="price" className={labelClass}>Selling price (IDR) *</label><input id="price" name="price" type="number" min="1" step="1" required defaultValue={variant?.price ?? ""} className={fieldClass}/></div>
-              <div><label htmlFor="compareAtPrice" className={labelClass}>Compare-at price (IDR)</label><input id="compareAtPrice" name="compareAtPrice" type="number" min="1" step="1" defaultValue={variant?.compareAtPrice ?? ""} className={fieldClass}/></div>
+            <div className="mt-5 max-w-sm">
+              <label htmlFor="price" className={labelClass}>Price (IDR) *</label>
+              <input id="price" name="price" type="number" min="1" step="1" required defaultValue={variant?.price ?? ""} className={fieldClass}/>
             </div>
           </section>
+          <DiscountFields
+            defaultEnabled={Boolean(variant?.compareAtPrice && Number(variant.compareAtPrice) > Number(variant.price))}
+            defaultPercent={variant?.compareAtPrice && Number(variant.compareAtPrice) > Number(variant.price) ? String(Math.round((1 - Number(variant.price) / Number(variant.compareAtPrice)) * 100)) : ""}
+          />
+
           <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
             <h2 className="text-sm font-semibold text-slate-900">Inventory</h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
