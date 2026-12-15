@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { and, asc, count, desc, eq, gte, ilike, lt, or } from "drizzle-orm";
-import { ArrowDownUp, ArrowUpRight, CalendarDays, Package, Plus, Search } from "lucide-react";
+import { and, count, desc, eq, ilike, or } from "drizzle-orm";
+import { ArrowUpRight, Package, Plus, Search } from "lucide-react";
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 
@@ -19,8 +19,6 @@ import { getDemoAdminSession } from "@/lib/auth/demo-session";
 type SearchParams = Promise<{
   q?: string;
   status?: string;
-  sort?: string;
-  date?: string;
   created?: string;
   updated?: string;
 }>;
@@ -60,24 +58,6 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
   const filters = [eq(products.storeId, store.id)];
   if (status) filters.push(eq(products.status, status));
   if (query) filters.push(or(ilike(products.name, `%${query}%`), ilike(products.slug, `%${query}%`))!);
-  if (selectedDate) {
-    const start = new Date(`${selectedDate}T00:00:00`);
-    const end = new Date(start);
-    end.setDate(end.getDate() + 1);
-    filters.push(gte(products.createdAt, start), lt(products.createdAt, end));
-  }
-
-  const orderBy = sort === "oldest"
-    ? [asc(products.createdAt)]
-    : sort === "name"
-      ? [asc(products.name)]
-      : sort === "price_low"
-        ? [asc(productVariants.price)]
-        : sort === "price_high"
-          ? [desc(productVariants.price)]
-          : sort === "stock"
-            ? [desc(inventories.quantityOnHand)]
-            : [desc(products.createdAt)];
 
   const [rows, [total]] = await Promise.all([
     db.select({
@@ -96,7 +76,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
       .leftJoin(productCategories, eq(productCategories.productId, products.id))
       .leftJoin(categories, and(eq(categories.id, productCategories.categoryId), eq(categories.storeId, store.id)))
       .where(and(...filters))
-      .orderBy(...orderBy)
+      .orderBy(desc(products.createdAt))
       .limit(100),
     db.select({ value: count() }).from(products).where(eq(products.storeId, store.id)),
   ]);
@@ -105,9 +85,6 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
     <div className="space-y-5">
       <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-            <Package size={19} />
-          </div>
           <div>
             <h1 className="text-xl font-semibold tracking-tight text-slate-900">All Products</h1>
             <p className="mt-0.5 text-xs text-slate-500">{total.value.toLocaleString("id-ID")} products in your catalog</p>
@@ -127,42 +104,9 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
               />
             </div>
             <input type="hidden" name="status" value={status} />
-            <input type="hidden" name="sort" value={sort} />
-            <input type="hidden" name="date" value={selectedDate} />
             <button aria-label="Search" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-sm hover:bg-slate-50">
               <Search size={15} />
             </button>
-          </form>
-
-          <form action="/admin/products" method="get" className="flex items-center gap-2">
-            <input type="hidden" name="q" value={query} />
-            <input type="hidden" name="status" value={status} />
-            <label className="relative">
-              <span className="sr-only">Sort products</span>
-              <ArrowDownUp size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
-              <select name="sort" defaultValue={sort} onChange={undefined} className="h-10 w-full appearance-none rounded-lg border border-slate-200 bg-white pl-9 pr-8 text-xs text-slate-600 shadow-sm outline-none hover:bg-slate-50 focus:border-blue-300 sm:w-[130px]">
-                <option value="newest">Sort by</option>
-                <option value="oldest">Oldest first</option>
-                <option value="name">Name A–Z</option>
-                <option value="price_low">Price: low to high</option>
-                <option value="price_high">Price: high to low</option>
-                <option value="stock">Stock: highest</option>
-              </select>
-            </label>
-            <input type="hidden" name="date" value={selectedDate} />
-            <button aria-label="Apply sorting" className="h-10 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-medium text-slate-600 shadow-sm hover:bg-slate-50">Apply</button>
-          </form>
-
-          <form action="/admin/products" method="get" className="flex items-center gap-2">
-            <input type="hidden" name="q" value={query} />
-            <input type="hidden" name="status" value={status} />
-            <input type="hidden" name="sort" value={sort} />
-            <label className="relative">
-              <span className="sr-only">Filter by date added</span>
-              <CalendarDays size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
-              <input type="date" name="date" defaultValue={selectedDate} className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-2 text-xs text-slate-600 shadow-sm outline-none focus:border-blue-300 sm:w-[145px]" />
-            </label>
-            <button aria-label="Apply date filter" className="h-10 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-medium text-slate-600 shadow-sm hover:bg-slate-50">Go</button>
           </form>
 
           <Link href="/admin/products/new" className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-600 px-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700">
@@ -251,7 +195,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
         ) : (
           <div className="px-6 py-16 text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-500"><Package size={21} /></div>
-            <h2 className="mt-4 text-sm font-semibold text-slate-800">{query || status || selectedDate ? "No matching products" : "No products yet"}</h2>
+            <h2 className="mt-4 text-sm font-semibold text-slate-800">{query || status ? "No matching products" : "No products yet"}</h2>
             <p className="mt-1 text-xs text-slate-400">Products you add will appear in this table.</p>
             {!query && !status && !selectedDate && <Link href="/admin/products/new" className="mt-5 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700"><Plus size={14}/> Add first product</Link>}
           </div>
