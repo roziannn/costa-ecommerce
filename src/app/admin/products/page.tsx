@@ -155,14 +155,15 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
 
         {rows.length ? (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[900px] border-collapse text-left">
+            <table className="w-full min-w-[980px] border-collapse text-left">
               <thead>
                 <tr className="border-b border-slate-200 bg-white text-[11px] font-semibold text-slate-600">
                   <th className="w-14 px-4 py-3.5">No.</th>
                   <th className="px-4 py-3.5">Product name <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
                   <th className="px-4 py-3.5">SKU <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
                   <th className="px-4 py-3.5">Category <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
-                  <th className="px-4 py-3.5 text-right">Price / Discount <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
+                  <th className="px-4 py-3.5 text-right">Price <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
+                  <th className="px-4 py-3.5 text-center">Discount <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
                   <th className="px-4 py-3.5 text-right">Stock <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
                   <th className="px-4 py-3.5">Status <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
                   <th className="px-4 py-3.5">Added date <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-slate-400" /></th>
@@ -183,20 +184,15 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                     </td>
                     <td className="px-4 py-4 text-xs text-slate-600">{product.sku ?? "—"}</td>
                     <td className="px-4 py-4">{product.categoryName ?? "Uncategorized"}</td>
-                    <td className="px-4 py-4 text-right">
-                      <div className="flex flex-col items-end gap-1">
-                        <span className="font-semibold tabular-nums text-slate-800">{money(product.price)}</span>
-                        {product.compareAtPrice && Number(product.compareAtPrice) > Number(product.price) ? (
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[10px] tabular-nums text-slate-400 line-through">{money(product.compareAtPrice)}</span>
-                            <span className="rounded-md bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-600">
-                              -{Math.round((1 - Number(product.price) / Number(product.compareAtPrice)) * 100)}%
-                            </span>
-                          </div>
-                        ) : (
-                          <span className="text-[10px] text-slate-400">No discount</span>
-                        )}
-                      </div>
+                    <td className="px-4 py-4 text-right font-semibold tabular-nums text-slate-800">{money(product.price)}</td>
+                    <td className="px-4 py-4 text-center">
+                      {product.compareAtPrice && Number(product.compareAtPrice) > Number(product.price) ? (
+                        <span className="inline-flex rounded-md bg-rose-50 px-2 py-1 text-[10px] font-semibold text-rose-600">
+                          -{Math.round((1 - Number(product.price) / Number(product.compareAtPrice)) * 100)}%
+                        </span>
+                      ) : (
+                        <span className="text-[10px] text-slate-400">—</span>
+                      )}
                     </td>
                     <td className="px-4 py-4 text-right tabular-nums">{Number(product.stock ?? 0).toLocaleString("id-ID")}</td>
                     <td className="px-4 py-4">
