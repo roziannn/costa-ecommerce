@@ -68,6 +68,12 @@ html.dark select:focus { background-color: #111c2e; }
 
 html.dark .hover\\:bg-slate-50:hover,
 html.dark .hover\\:bg-slate-100:hover { background-color: #1e293b !important; }
+
+/* Keep table row hover colors consistent in dark mode. */
+html.dark tr[class*="hover:bg-slate-50/70"]:hover {
+  background-color: #17263a !important;
+}
+
 html.dark .hover\\:text-slate-800:hover { color: #f8fafc !important; }
 html.dark .shadow-xl { --tw-shadow-color: rgb(0 0 0 / 0.35); }
 
