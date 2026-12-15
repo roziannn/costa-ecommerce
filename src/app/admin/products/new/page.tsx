@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
 type SearchParams = Promise<{ error?: string }>;
@@ -51,7 +51,7 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div className="flex items-center gap-3">
-        <Link href="/admin/products" aria-label="Back to products" className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-card-foreground text-muted-foreground hover:bg-muted"><ArrowLeft size={17}/></Link>
+        <Link href="/admin/products" aria-label="Back to products" className={buttonVariants({ variant: "outline", size: "icon", className: "text-muted-foreground" })}><ArrowLeft size={17}/></Link>
         <div>
           <h1 className="text-[25px] font-semibold tracking-tight text-foreground">Add product</h1>
           <p className="mt-0.5 text-sm text-muted-foreground">Create a product in your store catalog.</p>
@@ -72,7 +72,7 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
               </div>
               <div>
                 <Label htmlFor="description" className={labelClass}>Description</Label>
-                <Textarea id="description" name="description" rows={5} maxLength={10000} placeholder="Describe your product..." className="mt-2 w-full rounded-lg border border-border bg-card text-card-foreground px-3.5 py-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-blue-300 focus:ring-4 focus:ring-blue-50"/>
+                <Textarea id="description" name="description" rows={5} maxLength={10000} placeholder="Describe your product..." className="mt-2 min-h-28"/>
               </div>
             </div>
           </Card>
@@ -124,7 +124,7 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
             </div>
             <div className="mt-5 flex flex-col gap-2">
               <Button type="submit" className="w-full">Save product</Button>
-              <Link href="/admin/products" className="flex h-10 items-center justify-center rounded-xl border border-border text-sm font-medium text-muted-foreground hover:bg-muted">Cancel</Link>
+              <Link href="/admin/products" className={buttonVariants({ variant: "outline", className: "w-full text-muted-foreground" })}>Cancel</Link>
             </div>
           </Card>
 
