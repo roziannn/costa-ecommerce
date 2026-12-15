@@ -80,7 +80,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
   return (
     <div className="space-y-5">
       <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-        <div><h1 className="text-xl font-semibold tracking-tight text-slate-900">All Products</h1><p className="mt-0.5 text-xs text-slate-500">{totalCount.toLocaleString("id-ID")} products in your catalog</p></div>
+        <div><h1 className="text-xl font-semibold tracking-tight text-slate-900">All Products</h1></div>
       </div>
       {(params.created || params.updated) && <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-700">{params.created ? "Product created successfully." : "Product updated successfully."}</div>}
       <AdminDataTable
