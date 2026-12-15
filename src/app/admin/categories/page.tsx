@@ -58,11 +58,11 @@ export default async function CategoriesPage({ searchParams }: { searchParams: S
     .limit(pageSize).offset((currentPage - 1) * pageSize);
 
   const columns: AdminTableColumn<CategoryRow>[] = [
-    { key: "name", header: "Category name", render: (row) => <span className="font-semibold text-slate-800">{row.name}</span> },
-    { key: "slug", header: "Slug", render: (row) => <span className="text-slate-500">{row.slug}</span> },
-    { key: "parent", header: "Type", render: (row) => row.parentId ? <span className="text-slate-600">Subcategory</span> : <span className="text-slate-400">Parent category</span> },
+    { key: "name", header: "Category name", render: (row) => <span className="font-semibold text-foreground">{row.name}</span> },
+    { key: "slug", header: "Slug", render: (row) => <span className="text-muted-foreground">{row.slug}</span> },
+    { key: "parent", header: "Type", render: (row) => row.parentId ? <span className="text-muted-foreground">Subcategory</span> : <span className="text-muted-foreground">Parent category</span> },
     { key: "status", header: "Status", render: (row) => <Badge variant={row.isActive ? "success" : "secondary"} className="min-w-[66px] justify-center">{row.isActive ? "Active" : "Inactive"}</Badge> },
-    { key: "updated", header: "Updated at", cellClassName: "whitespace-nowrap px-4 py-4 text-[11px] text-slate-500", render: (row) => new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(row.updatedAt) },
+    { key: "updated", header: "Updated at", cellClassName: "whitespace-nowrap px-4 py-4 text-[11px] text-muted-foreground", render: (row) => new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(row.updatedAt) },
     { key: "action", header: "Action", cellClassName: "px-4 py-3 text-right", render: (row) => <EditCategoryModal category={row} parentCategories={parentRows}/> },
   ];
 
@@ -75,7 +75,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: S
   return (
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div><h1 className="text-xl font-semibold tracking-tight text-slate-900">Categories</h1></div>
+        <div><h1 className="text-xl font-semibold tracking-tight text-foreground">Categories</h1></div>
       </div>
 
       {params.created && <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-700">Category created successfully.</div>}
@@ -87,7 +87,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: S
         basePath="/admin/categories" query={query} minWidth="850px"
         emptyTitle={query ? "No matching categories" : "No categories yet"}
         emptyDescription="Categories you create will appear in this table."
-        toolbar={<div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><form action="/admin/categories" method="get" className="flex items-center"><div className="relative w-full sm:w-[330px]"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/><Input aria-label="Search categories" name="q" defaultValue={query} placeholder="Search categories..." className="h-9 w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 text-[11px] text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-300 focus:ring-2 focus:ring-blue-50"/></div></form><AddCategoryModal parentCategories={parentRows}/></div>}
+        toolbar={<div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><form action="/admin/categories" method="get" className="flex items-center"><div className="relative w-full sm:w-[330px]"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/><Input aria-label="Search categories" name="q" defaultValue={query} placeholder="Search categories..." className="h-9 w-full rounded-md border border-border bg-card pl-9 pr-3 text-[11px] text-foreground outline-none placeholder:text-muted-foreground focus:border-blue-300 focus:ring-2 focus:ring-blue-50"/></div></form><AddCategoryModal parentCategories={parentRows}/></div>}
       />
     </div>
   );
