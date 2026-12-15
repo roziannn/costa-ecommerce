@@ -80,3 +80,34 @@ html.dark .shadow-xl { --tw-shadow-color: rgb(0 0 0 / 0.35); }
 @media (prefers-reduced-motion: reduce) {
   body, body * { transition-duration: 0.01ms !important; }
 }
+
+
+/* Dark-mode table separators and semantic badges */
+html.dark table,
+html.dark thead,
+html.dark tbody,
+html.dark tr,
+html.dark th,
+html.dark td {
+  border-color: #26364b !important;
+}
+html.dark tbody > tr {
+  border-top-color: #26364b !important;
+  border-bottom-color: #26364b !important;
+}
+html.dark tbody.divide-y > :not([hidden]) ~ :not([hidden]) {
+  border-top-color: #26364b !important;
+}
+html.dark thead tr { background-color: #111c2e !important; }
+
+/* Discount badge */
+html.dark .bg-rose-50 { background-color: #3b1d2a !important; }
+html.dark .text-rose-600 { color: #fda4af !important; }
+
+/* Product status badges */
+html.dark .bg-emerald-50 { background-color: #12352f !important; }
+html.dark .text-emerald-700 { color: #6ee7b7 !important; }
+html.dark .bg-amber-50 { background-color: #3b2d16 !important; }
+html.dark .text-amber-700 { color: #fcd34d !important; }
+html.dark .bg-slate-100 { background-color: #26364b !important; }
+html.dark .text-slate-500 { color: #a8b8ca !important; }
