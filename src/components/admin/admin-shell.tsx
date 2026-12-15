@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
@@ -9,6 +9,7 @@ import {
   CreditCard,
   Search,
   Sun,
+  Moon,
   Bell,
   UserRound,
   LayoutDashboard,
@@ -42,7 +43,19 @@ export default function AdminShell({
 }) {
   const [collapsed, setCollapsed] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(false);
   const pathname = usePathname();
+
+  useEffect(() => {
+    setDarkMode(document.documentElement.classList.contains("dark"));
+  }, []);
+
+  const toggleTheme = () => {
+    const next = !document.documentElement.classList.contains("dark");
+    document.documentElement.classList.toggle("dark", next);
+    window.localStorage.setItem("costa-theme", next ? "dark" : "light");
+    setDarkMode(next);
+  };
 
   return (
     <div
@@ -117,8 +130,8 @@ export default function AdminShell({
           </div>
 
           <div className="flex items-center gap-2.5">
-            <button type="button" aria-label="Appearance" className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-100 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-800">
-              <Sun size={17} strokeWidth={1.8} />
+            <button type="button" onClick={toggleTheme} aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"} title={darkMode ? "Light mode" : "Dark mode"} className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-100 bg-white text-slate-500 transition-colors duration-200 hover:bg-slate-50 hover:text-slate-800">
+              {darkMode ? <Sun size={17} strokeWidth={1.8} /> : <Moon size={17} strokeWidth={1.8} />}
             </button>
             <button type="button" aria-label="Notifications" className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-100 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-800">
               <Bell size={17} strokeWidth={1.8} />
