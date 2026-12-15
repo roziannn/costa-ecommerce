@@ -9,11 +9,11 @@ import { categories, stores } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import AdminDataTable, { type AdminTableColumn } from "@/components/admin/admin-data-table";
-import { toggleCategoryStatus } from "./actions";
+import EditCategoryModal from "@/components/admin/edit-category-modal";
 import AddCategoryModal from "@/components/admin/add-category-modal";
 
 type SearchParams = Promise<{ q?: string; status?: string; page?: string; created?: string; updated?: string; error?: string }>;
-type CategoryRow = { id: string; name: string; slug: string; parentId: string | null; isActive: boolean; updatedAt: Date };
+type CategoryRow = { id: string; name: string; slug: string; description: string | null; parentId: string | null; isActive: boolean; updatedAt: Date };
 
 async function getStore() {
   const { userId } = await auth();
@@ -48,6 +48,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: S
     id: categories.id,
     name: categories.name,
     slug: categories.slug,
+    description: categories.description,
     parentId: categories.parentId,
     isActive: categories.isActive,
     updatedAt: categories.updatedAt,
@@ -61,7 +62,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: S
     { key: "parent", header: "Type", render: (row) => row.parentId ? <span className="text-slate-600">Subcategory</span> : <span className="text-slate-400">Parent category</span> },
     { key: "status", header: "Status", render: (row) => <span className={`inline-flex min-w-[66px] justify-center rounded-md px-2.5 py-1 text-[10px] font-semibold ${row.isActive ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{row.isActive ? "Active" : "Inactive"}</span> },
     { key: "updated", header: "Updated at", cellClassName: "whitespace-nowrap px-4 py-4 text-[11px] text-slate-500", render: (row) => new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(row.updatedAt) },
-    { key: "action", header: "Action", cellClassName: "px-4 py-3 text-right", render: (row) => <form action={toggleCategoryStatus}><input type="hidden" name="categoryId" value={row.id}/><input type="hidden" name="active" value={String(!row.isActive)}/><button className={row.isActive ? "rounded-md px-2.5 py-1.5 text-[10px] font-semibold text-rose-600 hover:bg-rose-50" : "rounded-md px-2.5 py-1.5 text-[10px] font-semibold text-emerald-700 hover:bg-emerald-50"}>{row.isActive ? "Deactivate" : "Activate"}</button></form> },
+    { key: "action", header: "Action", cellClassName: "px-4 py-3 text-right", render: (row) => <EditCategoryModal category={row} parentCategories={parentRows}/> },
   ];
 
   const errors: Record<string, string> = {
