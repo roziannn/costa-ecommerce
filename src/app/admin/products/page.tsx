@@ -88,23 +88,6 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
         </div>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <form action="/admin/products" method="get" className="flex min-w-0 flex-1 items-center gap-2">
-            <div className="relative min-w-0 flex-1 sm:w-[290px] sm:flex-none">
-              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
-                aria-label="Search products"
-                name="q"
-                defaultValue={query}
-                placeholder="Search for product name or SKU..."
-                className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-xs text-slate-700 shadow-sm outline-none placeholder:text-slate-400 focus:border-blue-300 focus:ring-2 focus:ring-blue-50"
-              />
-            </div>
-            <input type="hidden" name="status" value={status} />
-            <button aria-label="Search" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-sm hover:bg-slate-50">
-              <Search size={15} />
-            </button>
-          </form>
-
           <Link href="/admin/products/new" className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-600 px-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700">
             <Plus size={15} /> Add product
           </Link>
@@ -123,16 +106,25 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
             Product list
             <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-500">{rows.length} shown</span>
           </div>
-          <form action="/admin/products" method="get" className="flex items-center gap-2">
-            <input type="hidden" name="q" value={query} />
+          <form action="/admin/products" method="get" className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="relative w-full sm:w-[260px]">
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                aria-label="Search products"
+                name="q"
+                defaultValue={query}
+                placeholder="Search products..."
+                className="h-9 w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 text-[11px] text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-300 focus:ring-2 focus:ring-blue-50"
+              />
+            </div>
             <label htmlFor="status-filter" className="text-[11px] text-slate-500">Status</label>
-            <select id="status-filter" name="status" defaultValue={status} className="h-8 rounded-md border border-slate-200 bg-white px-2 text-[11px] text-slate-600 outline-none focus:border-blue-300">
+            <select id="status-filter" name="status" defaultValue={status} className="h-9 rounded-md border border-slate-200 bg-white px-2 text-[11px] text-slate-600 outline-none focus:border-blue-300">
               <option value="">All statuses</option>
               <option value="active">Normal / Active</option>
               <option value="draft">Draft</option>
               <option value="archived">Archived</option>
             </select>
-            <button className="h-8 rounded-md border border-slate-200 px-3 text-[11px] font-medium text-slate-600 hover:bg-slate-50">Apply</button>
+            <button className="h-9 rounded-md border border-slate-200 px-3 text-[11px] font-medium text-slate-600 hover:bg-slate-50">Apply</button>
           </form>
         </div>
 
