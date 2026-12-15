@@ -50,22 +50,22 @@ function StatCard({
   tone: string;
 }) {
   return (
-    <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_12px_rgba(15,23,42,0.025)]">
+    <section className="rounded-lg border border-border bg-card text-card-foreground p-5 shadow-[0_2px_12px_rgba(15,23,42,0.025)]">
       <div className="flex items-center justify-between">
-        <p className="text-[13px] font-medium text-slate-500">{title}</p>
+        <p className="text-[13px] font-medium text-muted-foreground">{title}</p>
         <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${tone}`}>
           <Icon size={18} strokeWidth={1.9} />
         </span>
       </div>
       <div className="mt-4 flex items-end justify-between gap-2">
-        <p className="text-[26px] font-semibold tracking-tight text-slate-950">{value}</p>
+        <p className="text-[26px] font-semibold tracking-tight text-foreground">{value}</p>
         {trend && (
           <span className="mb-1 inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700">
             <ArrowUpRight size={12} />{trend}
           </span>
         )}
       </div>
-      <p className="mt-1 text-[11px] text-slate-400">{hint}</p>
+      <p className="mt-1 text-[11px] text-muted-foreground">{hint}</p>
     </section>
   );
 }
@@ -82,13 +82,13 @@ function Panel({
   className?: string;
 }) {
   return (
-    <section className={`rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_12px_rgba(15,23,42,0.025)] sm:p-6 ${className}`}>
+    <section className={`rounded-lg border border-border bg-card text-card-foreground p-5 shadow-[0_2px_12px_rgba(15,23,42,0.025)] sm:p-6 ${className}`}>
       <div className="mb-5 flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
-          {subtitle && <p className="mt-1 text-[11px] text-slate-400">{subtitle}</p>}
+          <h2 className="text-sm font-semibold text-foreground">{title}</h2>
+          {subtitle && <p className="mt-1 text-[11px] text-muted-foreground">{subtitle}</p>}
         </div>
-        <button type="button" aria-label={`More options for ${title}`} className="rounded-lg px-2 py-1 text-slate-400 hover:bg-slate-50">···</button>
+        <button type="button" aria-label={`More options for ${title}`} className="rounded-lg px-2 py-1 text-muted-foreground hover:bg-muted">···</button>
       </div>
       {children}
     </section>
@@ -212,14 +212,14 @@ export default async function AdminDashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-[26px] font-semibold tracking-tight text-slate-950">Dashboard</h1>
-          <p className="mt-1 text-sm text-slate-500">Welcome back! Here’s what’s happening with {store.name}.</p>
+          <h1 className="text-[26px] font-semibold tracking-tight text-foreground">Dashboard</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Welcome back! Here’s what’s happening with {store.name}.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600">
-            <CalendarDays size={14} className="text-slate-400" />
+          <div className="inline-flex items-center gap-2 rounded-lg border border-border bg-card text-card-foreground px-3 py-2 text-xs text-muted-foreground">
+            <CalendarDays size={14} className="text-muted-foreground" />
             {dateLabel(sevenDaysAgo)} – {dateLabel(today)}
-            <ChevronDown size={13} className="text-slate-400" />
+            <ChevronDown size={13} className="text-muted-foreground" />
           </div>
           <button type="button" className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-blue-200 hover:bg-blue-700">
             <Plus size={14} /> Add widget
@@ -235,17 +235,17 @@ export default async function AdminDashboardPage() {
         <Panel title="Revenue overview" subtitle="Daily revenue from orders · Last 7 days" className="min-w-0">
           <div className="mb-2 flex items-end justify-between">
             <div>
-              <p className="text-[28px] font-semibold tracking-tight text-slate-950">{currency(days.reduce((total, day) => total + day.revenue, 0), store.defaultCurrency)}</p>
-              <p className="mt-1 text-[11px] text-slate-400">Revenue recorded this week</p>
+              <p className="text-[28px] font-semibold tracking-tight text-foreground">{currency(days.reduce((total, day) => total + day.revenue, 0), store.defaultCurrency)}</p>
+              <p className="mt-1 text-[11px] text-muted-foreground">Revenue recorded this week</p>
             </div>
             <span className="rounded-lg bg-blue-50 px-2.5 py-1.5 text-[10px] font-semibold text-blue-700">7 days</span>
           </div>
           <div className="relative mt-3 h-[190px] w-full">
-            <div className="absolute inset-0 flex flex-col justify-between text-[10px] text-slate-400">
+            <div className="absolute inset-0 flex flex-col justify-between text-[10px] text-muted-foreground">
               {[1, 0.66, 0.33, 0].map((tick) => (
                 <div key={tick} className="flex items-center gap-3">
                   <span className="w-10 text-right">{compact(maxRevenue * tick)}</span>
-                  <div className="h-px flex-1 border-t border-dashed border-slate-100" />
+                  <div className="h-px flex-1 border-t border-dashed border-border" />
                 </div>
               ))}
             </div>
@@ -262,7 +262,7 @@ export default async function AdminDashboardPage() {
                 <circle key={index} cx={point.x} cy={point.y} r="3.5" fill="#ffffff" stroke="#3b82f6" strokeWidth="2" />
               ))}
             </svg>
-            <div className="absolute bottom-0 left-12 right-0 flex justify-between text-[10px] text-slate-400">
+            <div className="absolute bottom-0 left-12 right-0 flex justify-between text-[10px] text-muted-foreground">
               {days.map((day) => <span key={day.label + day.date.toISOString()}>{day.label}</span>)}
             </div>
           </div>
@@ -272,21 +272,21 @@ export default async function AdminDashboardPage() {
           <Panel title="Order status" subtitle="Distribution of all orders" className="flex flex-col">
             <div className="flex flex-1 items-center gap-5">
               <div className="relative h-32 w-32 shrink-0 rounded-full" style={{ background: `conic-gradient(${statusGradient})` }}>
-                <div className="absolute inset-[15px] flex flex-col items-center justify-center rounded-full bg-white">
-                  <span className="text-2xl font-semibold text-slate-900">{totalStatus}</span>
-                  <span className="text-[10px] text-slate-400">Total orders</span>
+                <div className="absolute inset-[15px] flex flex-col items-center justify-center rounded-full bg-card">
+                  <span className="text-2xl font-semibold text-foreground">{totalStatus}</span>
+                  <span className="text-[10px] text-muted-foreground">Total orders</span>
                 </div>
               </div>
               <div className="min-w-0 flex-1 space-y-2">
                 {statusRows.length ? statusRows.slice(0, 5).map((row) => (
                   <div key={row.status} className="flex items-center justify-between gap-2 text-[11px]">
-                    <span className="flex min-w-0 items-center gap-2 capitalize text-slate-500">
+                    <span className="flex min-w-0 items-center gap-2 capitalize text-muted-foreground">
                       <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: statusColors[row.status] ?? "#64748b" }} />
                       <span className="truncate">{row.status.replaceAll("_", " ")}</span>
                     </span>
-                    <span className="font-semibold text-slate-700">{row.value}</span>
+                    <span className="font-semibold text-foreground">{row.value}</span>
                   </div>
-                )) : <p className="text-xs text-slate-400">No order data yet.</p>}
+                )) : <p className="text-xs text-muted-foreground">No order data yet.</p>}
               </div>
             </div>
           </Panel>
@@ -296,9 +296,9 @@ export default async function AdminDashboardPage() {
               {days.map((day) => (
                 <div key={day.label + day.date.toISOString()} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
                   <div className="flex h-[86px] w-full items-end justify-center">
-                    <div className={`w-full max-w-7 rounded-t-md ${day.date.toDateString() === peakDay.date.toDateString() && day.orders > 0 ? "bg-blue-600" : "bg-slate-100"}`} style={{ height: `${Math.max(day.orders ? (day.orders / maxDayOrders) * 100 : 5, 5)}%` }} />
+                    <div className={`w-full max-w-7 rounded-t-md ${day.date.toDateString() === peakDay.date.toDateString() && day.orders > 0 ? "bg-blue-600" : "bg-muted"}`} style={{ height: `${Math.max(day.orders ? (day.orders / maxDayOrders) * 100 : 5, 5)}%` }} />
                   </div>
-                  <span className="text-[10px] text-slate-400">{day.label}</span>
+                  <span className="text-[10px] text-muted-foreground">{day.label}</span>
                 </div>
               ))}
             </div>
@@ -312,7 +312,7 @@ export default async function AdminDashboardPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[520px] text-left">
                 <thead>
-                  <tr className="border-b border-slate-100 text-[10px] uppercase tracking-wide text-slate-400">
+                  <tr className="border-b border-border text-[10px] uppercase tracking-wide text-muted-foreground">
                     <th className="pb-3 font-medium">Product</th>
                     <th className="pb-3 font-medium">SKU</th>
                     <th className="pb-3 text-right font-medium">Sold</th>
@@ -322,10 +322,10 @@ export default async function AdminDashboardPage() {
                 <tbody className="divide-y divide-slate-50">
                   {topItems.map((item) => (
                     <tr key={item.sku}>
-                      <td className="py-3 pr-3 text-xs font-semibold text-slate-800">{item.name}</td>
-                      <td className="py-3 text-[11px] text-slate-400">{item.sku}</td>
-                      <td className="py-3 text-right text-xs text-slate-600">{Number(item.quantity ?? 0).toLocaleString("id-ID")}</td>
-                      <td className="py-3 text-right text-xs font-semibold text-slate-800">{currency(item.revenue, store.defaultCurrency)}</td>
+                      <td className="py-3 pr-3 text-xs font-semibold text-foreground">{item.name}</td>
+                      <td className="py-3 text-[11px] text-muted-foreground">{item.sku}</td>
+                      <td className="py-3 text-right text-xs text-muted-foreground">{Number(item.quantity ?? 0).toLocaleString("id-ID")}</td>
+                      <td className="py-3 text-right text-xs font-semibold text-foreground">{currency(item.revenue, store.defaultCurrency)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -334,8 +334,8 @@ export default async function AdminDashboardPage() {
           ) : (
             <div className="py-10 text-center">
               <Package size={24} className="mx-auto text-slate-300" strokeWidth={1.7} />
-              <p className="mt-3 text-xs font-medium text-slate-600">No product sales yet</p>
-              <p className="mt-1 text-[11px] text-slate-400">Products will appear here after orders are placed.</p>
+              <p className="mt-3 text-xs font-medium text-muted-foreground">No product sales yet</p>
+              <p className="mt-1 text-[11px] text-muted-foreground">Products will appear here after orders are placed.</p>
             </div>
           )}
         </Panel>
@@ -346,12 +346,12 @@ export default async function AdminDashboardPage() {
               {recentOrders.slice(0, 5).map((order) => (
                 <div key={order.id} className="flex items-center justify-between gap-3 border-b border-slate-50 pb-3 last:border-0 last:pb-0">
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-slate-800">{order.orderNumber}</p>
-                    <p className="mt-1 truncate text-[10px] text-slate-400">{order.customerEmail}</p>
+                    <p className="truncate text-xs font-semibold text-foreground">{order.orderNumber}</p>
+                    <p className="mt-1 truncate text-[10px] text-muted-foreground">{order.customerEmail}</p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="text-xs font-semibold text-slate-800">{currency(order.grandTotal, order.currencyCode)}</p>
-                    <p className="mt-1 text-[10px] capitalize text-slate-400">{order.status.replaceAll("_", " ")}</p>
+                    <p className="text-xs font-semibold text-foreground">{currency(order.grandTotal, order.currencyCode)}</p>
+                    <p className="mt-1 text-[10px] capitalize text-muted-foreground">{order.status.replaceAll("_", " ")}</p>
                   </div>
                 </div>
               ))}
@@ -359,8 +359,8 @@ export default async function AdminDashboardPage() {
           ) : (
             <div className="py-10 text-center">
               <ShoppingCart size={24} className="mx-auto text-slate-300" strokeWidth={1.7} />
-              <p className="mt-3 text-xs font-medium text-slate-600">No orders yet</p>
-              <p className="mt-1 text-[11px] text-slate-400">New orders will appear here.</p>
+              <p className="mt-3 text-xs font-medium text-muted-foreground">No orders yet</p>
+              <p className="mt-1 text-[11px] text-muted-foreground">New orders will appear here.</p>
             </div>
           )}
         </Panel>
