@@ -109,7 +109,7 @@ export async function createProduct(formData: FormData) {
         sku: data.sku,
         name: "Default",
         price: data.price.toFixed(2),
-        compareAtPrice: compareAtPrice?.toFixed(2) ?? null,
+        compareAtPrice: compareAtPrice,
         currencyCode: "IDR",
         isDefault: true,
         isActive: data.status !== "archived",
@@ -212,7 +212,7 @@ export async function updateProduct(formData: FormData) {
           sku: data.sku,
           name: "Default",
           price: data.price.toFixed(2),
-          compareAtPrice: compareAtPrice?.toFixed(2) ?? null,
+          compareAtPrice: compareAtPrice,
           isActive: data.status !== "archived",
           updatedAt: new Date(),
         }).where(eq(productVariants.id, variant.id));
