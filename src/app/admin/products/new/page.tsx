@@ -128,7 +128,7 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
             </div>
           </Card>
 
-          <section className="rounded-2xl border border-dashed border-slate-300 bg-card p-5">
+          <Card className="rounded-lg border-dashed p-5">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted text-muted-foreground"><ImagePlus size={19}/></div>
             <h2 className="mt-3 text-sm font-semibold text-foreground">Product images</h2>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">Image upload will be added in the next product-management iteration.</p>
