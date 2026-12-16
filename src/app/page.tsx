@@ -51,7 +51,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
             <h1 className="max-w-lg text-5xl font-semibold leading-[1.06] tracking-[-0.055em] text-slate-950 sm:text-6xl lg:text-[68px]">Thoughtful finds for <span className="font-serif font-normal italic">everyday living.</span></h1>
             <p className="mt-7 max-w-md text-sm leading-7 text-slate-600">Temukan pilihan produk yang dikurasi dengan cermat. Desain yang timeless, fungsi yang terasa, dan detail yang membuat hari lebih baik.</p>
             <div className="mt-9 flex flex-wrap items-center gap-4"><Link href="#products" className="inline-flex h-12 items-center gap-3 rounded-full bg-slate-950 px-6 text-xs font-semibold text-white transition hover:bg-slate-700">Belanja sekarang <ArrowUpRight size={16}/></Link><Link href="#about" className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-slate-950">Kenali Costa <ArrowRight size={15}/></Link></div>
-            <div className="mt-14 flex items-center gap-7 border-t border-slate-300/70 pt-6"><div><p className="text-xl font-semibold tracking-tight">Curated</p><p className="mt-1 text-[10px] uppercase tracking-widest text-slate-500">with intention</p></div><div className="h-9 w-px bg-slate-300"/><div><p className="text-xl font-semibold tracking-tight">Everyday</p><p className="mt-1 text-[10px] uppercase tracking-widest text-slate-500">made better</p></div></div>
+            <div className="mt-14 grid grid-cols-2 gap-5 border-t border-slate-300/70 pt-6"><div className="flex items-start gap-3"><Truck size={19} strokeWidth={1.5} className="mt-0.5 shrink-0 text-slate-700"/><div><p className="text-sm font-semibold tracking-tight text-slate-900">Pengiriman praktis</p><p className="mt-1 text-xs leading-5 text-slate-500">Informasi pesanan yang jelas</p></div></div><div className="flex items-start gap-3"><ShieldCheck size={19} strokeWidth={1.5} className="mt-0.5 shrink-0 text-slate-700"/><div><p className="text-sm font-semibold tracking-tight text-slate-900">Belanja nyaman</p><p className="mt-1 text-xs leading-5 text-slate-500">Pengalaman belanja yang sederhana</p></div></div></div>
           </div>
           <div className="relative mx-auto w-full max-w-[680px]">
             <div className="hidden"/><div className="relative grid grid-cols-[1.08fr_0.82fr] items-center gap-3 sm:gap-5">
@@ -64,7 +64,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
       </section>
 
 
-      <section className="border-b border-slate-100 bg-white"><div className="mx-auto grid max-w-[1100px] gap-8 px-5 py-7 sm:grid-cols-2 sm:px-8 lg:px-12"><div className="flex items-center justify-center gap-3"><Truck size={19} strokeWidth={1.5}/><div><p className="text-xs font-semibold">Pengiriman praktis</p><p className="mt-1 text-[10px] text-slate-500">Informasi pesanan yang jelas</p></div></div><div className="flex items-center justify-center gap-3"><ShieldCheck size={19} strokeWidth={1.5}/><div><p className="text-xs font-semibold">Belanja nyaman</p><p className="mt-1 text-[10px] text-slate-500">Pengalaman belanja yang sederhana</p></div></div></div></section>
+      
 
       <section id="flash-sale" className="relative isolate overflow-hidden bg-[#f7f8f6] py-16 sm:py-20">
         <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
