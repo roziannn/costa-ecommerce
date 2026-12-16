@@ -66,6 +66,7 @@ export async function createProduct(formData: FormData) {
     discountEnabled: formData.get("discountEnabled") ?? "",
     discountPercent: formData.get("discountPercent") ?? "",
     stock: formData.get("stock"),
+    weightGram: formData.get("weightGram"),
     categoryId: formData.get("categoryId"),
     description: formData.get("description"),
     status: formData.get("status"),
@@ -101,6 +102,7 @@ export async function createProduct(formData: FormData) {
         slug,
         productType: "physical",
         description: data.description?.trim() || null,
+        weightGram: String(data.weightGram),
         status: data.status,
       }).returning({ id: products.id });
 
