@@ -44,7 +44,7 @@ async function getOrCreateCart(storeId: string) {
 }
 
 export type CartSnapshot = {
-  items: Array<{ id: string; variantId: string; productId: string; name: string; imageUrl: string | null; sku: string; price: number; quantity: number; stock: number }>;
+  items: Array<{ id: string; variantId: string; productId: string; name: string; imageUrl: string | null; sku: string; price: number; quantity: number; stock: number; weightGram: number }>;
   count: number;
   subtotal: number;
 };
@@ -60,7 +60,7 @@ export async function getCartSnapshot(): Promise<CartSnapshot> {
 
   const rows = await db.select({
     id: cartItems.id, variantId: productVariants.id, productId: products.id,
-    name: products.name, sku: productVariants.sku, price: productVariants.price,
+    name: products.name, sku: productVariants.sku, price: productVariants.price, weightGram: products.weightGram,
     quantity: cartItems.quantity, stock: inventories.quantityOnHand, imageUrl: productImages.url,
   }).from(cartItems)
     .innerJoin(productVariants, eq(productVariants.id, cartItems.variantId))
@@ -69,7 +69,7 @@ export async function getCartSnapshot(): Promise<CartSnapshot> {
     .leftJoin(productImages, and(eq(productImages.productId, products.id), eq(productImages.storeId, store.id), eq(productImages.sortOrder, 0)))
     .where(eq(cartItems.cartId, cart.id));
 
-  const items = rows.map((row) => ({ ...row, price: Number(row.price), quantity: Number(row.quantity), stock: Number(row.stock ?? 0) }));
+  const items = rows.map((row) => ({ ...row, price: Number(row.price), quantity: Number(row.quantity), stock: Number(row.stock ?? 0), weightGram: Number(row.weightGram ?? 1000) }));
   return { items, count: items.reduce((sum, item) => sum + item.quantity, 0), subtotal: items.reduce((sum, item) => sum + item.price * item.quantity, 0) };
 }
 
