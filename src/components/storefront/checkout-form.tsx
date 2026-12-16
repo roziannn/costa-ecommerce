@@ -1,32 +1,152 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Check, ChevronDown, LoaderCircle, Search } from "lucide-react";
+
+type Region = { code: string; name: string };
+type RegionResponse = { data?: Region[] };
+
+const API = "https://wilayah.id/api";
+
+function RegionSelect({
+  label,
+  placeholder,
+  options,
+  value,
+  onChange,
+  disabled = false,
+  loading = false,
+}: {
+  label: string;
+  placeholder: string;
+  options: Region[];
+  value: Region | null;
+  onChange: (option: Region | null) => void;
+  disabled?: boolean;
+  loading?: boolean;
+}) {
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const filtered = useMemo(() => {
+    const normalized = query.trim().toLocaleLowerCase("id");
+    return options.filter((option) => option.name.toLocaleLowerCase("id").includes(normalized));
+  }, [options, query]);
+
+  useEffect(() => {
+    const close = (event: MouseEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+        setQuery("");
+      }
+    };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, []);
+
+  return (
+    <div ref={rootRef} className="relative">
+      <label className="mb-2 block text-[11px] font-medium text-slate-700">{label}<span className="ml-1 text-rose-500">*</span></label>
+      <div className="relative">
+        <input
+          value={open ? query : value?.name ?? ""}
+          disabled={disabled || loading}
+          onFocus={() => { setOpen(true); setQuery(""); }}
+          onChange={(event) => { setQuery(event.target.value); setOpen(true); if (value) onChange(null); }}
+          onKeyDown={(event) => { if (event.key === "Escape") setOpen(false); if (event.key === "ArrowDown") setOpen(true); }}
+          placeholder={loading ? "Memuat data..." : disabled ? "Pilih wilayah sebelumnya" : placeholder}
+          className="h-11 w-full border border-slate-200 bg-white px-3 pr-9 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-500 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
+          role="combobox"
+          aria-expanded={open}
+          aria-autocomplete="list"
+        />
+        <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-400">
+          {loading ? <LoaderCircle size={14} className="animate-spin"/> : open ? <Search size={14}/> : <ChevronDown size={14}/>}
+        </span>
+      </div>
+      {open && !disabled && (
+        <div className="absolute z-30 mt-1 max-h-60 w-full overflow-y-auto border border-slate-200 bg-white py-1 shadow-xl">
+          {filtered.length ? filtered.map((option) => (
+            <button
+              key={option.code}
+              type="button"
+              role="option"
+              aria-selected={value?.code === option.code}
+              onClick={() => { onChange(option); setOpen(false); setQuery(""); }}
+              className="flex w-full items-center justify-between px-3 py-2.5 text-left text-xs text-slate-700 transition hover:bg-slate-50"
+            >
+              <span>{option.name}</span>
+              {value?.code === option.code && <Check size={14} className="text-slate-900"/>}
+            </button>
+          )) : <p className="px-3 py-3 text-xs text-slate-400">Wilayah tidak ditemukan.</p>}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function CheckoutForm() {
-  const [form, setForm] = useState({ name: "", email: "", phone: "", address: "", city: "", province: "", postalCode: "", notes: "" });
-  const fields = [
-    { key: "name", label: "Nama penerima", placeholder: "Nama lengkap", required: true },
-    { key: "email", label: "Email", placeholder: "nama@email.com", required: true, type: "email" },
-    { key: "phone", label: "Nomor WhatsApp", placeholder: "08xxxxxxxxxx", required: true },
-    { key: "address", label: "Alamat lengkap", placeholder: "Nama jalan, nomor rumah, gedung, RT/RW", required: true, wide: true },
-    { key: "province", label: "Provinsi", placeholder: "Contoh: Jawa Barat", required: true },
-    { key: "city", label: "Kota / Kabupaten", placeholder: "Contoh: Bekasi", required: true },
-    { key: "postalCode", label: "Kode pos", placeholder: "Kode pos", required: true },
-  ] as const;
+  const [form, setForm] = useState({ name: "", email: "", phone: "", address: "", postalCode: "", notes: "" });
+  const [provinces, setProvinces] = useState<Region[]>([]);
+  const [regencies, setRegencies] = useState<Region[]>([]);
+  const [districts, setDistricts] = useState<Region[]>([]);
+  const [province, setProvince] = useState<Region | null>(null);
+  const [regency, setRegency] = useState<Region | null>(null);
+  const [district, setDistrict] = useState<Region | null>(null);
+  const [loading, setLoading] = useState({ provinces: true, regencies: false, districts: false });
+  const [apiError, setApiError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(`${API}/provinces.json`, { signal: controller.signal })
+      .then(async (response) => { if (!response.ok) throw new Error("Gagal memuat provinsi."); return response.json() as Promise<RegionResponse>; })
+      .then((result) => setProvinces(result.data ?? []))
+      .catch((error: unknown) => { if (error instanceof Error && error.name !== "AbortError") setApiError("Data wilayah belum dapat dimuat. Silakan muat ulang halaman."); })
+      .finally(() => setLoading((current) => ({ ...current, provinces: false })));
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    if (!province) { setRegencies([]); setRegency(null); setDistricts([]); setDistrict(null); return; }
+    const controller = new AbortController();
+    setLoading((current) => ({ ...current, regencies: true }));
+    fetch(`${API}/regencies/${province.code}.json`, { signal: controller.signal })
+      .then(async (response) => { if (!response.ok) throw new Error("Gagal memuat kabupaten/kota."); return response.json() as Promise<RegionResponse>; })
+      .then((result) => setRegencies(result.data ?? []))
+      .catch((error: unknown) => { if (error instanceof Error && error.name !== "AbortError") setApiError("Kabupaten/kota gagal dimuat. Coba pilih ulang provinsi."); })
+      .finally(() => setLoading((current) => ({ ...current, regencies: false })));
+    return () => controller.abort();
+  }, [province]);
+
+  useEffect(() => {
+    if (!regency) { setDistricts([]); setDistrict(null); return; }
+    const controller = new AbortController();
+    setLoading((current) => ({ ...current, districts: true }));
+    fetch(`${API}/districts/${regency.code}.json`, { signal: controller.signal })
+      .then(async (response) => { if (!response.ok) throw new Error("Gagal memuat kecamatan."); return response.json() as Promise<RegionResponse>; })
+      .then((result) => setDistricts(result.data ?? []))
+      .catch((error: unknown) => { if (error instanceof Error && error.name !== "AbortError") setApiError("Kecamatan gagal dimuat. Coba pilih ulang kabupaten/kota."); })
+      .finally(() => setLoading((current) => ({ ...current, districts: false })));
+    return () => controller.abort();
+  }, [regency]);
+
+  const update = (key: keyof typeof form, value: string) => setForm((current) => ({ ...current, [key]: value }));
 
   return (
     <form className="mt-6" onSubmit={(event) => event.preventDefault()}>
       <div className="grid gap-4 sm:grid-cols-2">
-        {fields.map((field) => <label key={field.key} className={`block ${"wide" in field && field.wide ? "sm:col-span-2" : ""}`}>
-          <span className="mb-2 block text-[11px] font-medium text-slate-700">{field.label}{field.required && <span className="ml-1 text-rose-500">*</span>}</span>
-          {field.key === "address" ? <textarea required rows={3} value={form[field.key]} onChange={(event) => setForm((current) => ({ ...current, [field.key]: event.target.value }))} placeholder={field.placeholder} className="w-full resize-y border border-slate-200 bg-white px-3 py-3 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-500"/> : <input required type={"type" in field ? field.type : "text"} value={form[field.key]} onChange={(event) => setForm((current) => ({ ...current, [field.key]: event.target.value }))} placeholder={field.placeholder} className="h-11 w-full border border-slate-200 bg-white px-3 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-500"/>}
-        </label>)}
-        <label className="block sm:col-span-2">
-          <span className="mb-2 block text-[11px] font-medium text-slate-700">Catatan pesanan <span className="font-normal text-slate-400">(opsional)</span></span>
-          <textarea rows={2} value={form.notes} onChange={(event) => setForm((current) => ({ ...current, notes: event.target.value }))} placeholder="Catatan untuk penjual atau kurir" className="w-full resize-y border border-slate-200 bg-white px-3 py-3 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-500"/>
-        </label>
+        <label className="block"><span className="mb-2 block text-[11px] font-medium text-slate-700">Nama penerima<span className="ml-1 text-rose-500">*</span></span><input required autoComplete="name" value={form.name} onChange={(event) => update("name", event.target.value)} placeholder="Nama lengkap" className="h-11 w-full border border-slate-200 bg-white px-3 text-xs outline-none transition placeholder:text-slate-400 focus:border-slate-500"/></label>
+        <label className="block"><span className="mb-2 block text-[11px] font-medium text-slate-700">Email<span className="ml-1 text-rose-500">*</span></span><input required type="email" autoComplete="email" value={form.email} onChange={(event) => update("email", event.target.value)} placeholder="nama@email.com" className="h-11 w-full border border-slate-200 bg-white px-3 text-xs outline-none transition placeholder:text-slate-400 focus:border-slate-500"/></label>
+        <label className="block sm:col-span-2"><span className="mb-2 block text-[11px] font-medium text-slate-700">Nomor WhatsApp<span className="ml-1 text-rose-500">*</span></span><input required type="tel" autoComplete="tel" value={form.phone} onChange={(event) => update("phone", event.target.value)} placeholder="08xxxxxxxxxx" className="h-11 w-full border border-slate-200 bg-white px-3 text-xs outline-none transition placeholder:text-slate-400 focus:border-slate-500"/></label>
+        <label className="block sm:col-span-2"><span className="mb-2 block text-[11px] font-medium text-slate-700">Alamat lengkap<span className="ml-1 text-rose-500">*</span></span><textarea required rows={3} autoComplete="street-address" value={form.address} onChange={(event) => update("address", event.target.value)} placeholder="Nama jalan, nomor rumah, gedung, RT/RW" className="w-full resize-y border border-slate-200 bg-white px-3 py-3 text-xs outline-none transition placeholder:text-slate-400 focus:border-slate-500"/></label>
+        <RegionSelect label="Provinsi" placeholder="Cari provinsi..." options={provinces} value={province} loading={loading.provinces} onChange={(option) => { setProvince(option); setRegency(null); setDistrict(null); setApiError(""); }}/>
+        <RegionSelect label="Kabupaten / Kota" placeholder="Cari kabupaten atau kota..." options={regencies} value={regency} disabled={!province} loading={loading.regencies} onChange={(option) => { setRegency(option); setDistrict(null); setApiError(""); }}/>
+        <RegionSelect label="Kecamatan" placeholder="Cari kecamatan..." options={districts} value={district} disabled={!regency} loading={loading.districts} onChange={(option) => { setDistrict(option); setApiError(""); }}/>
+        <label className="block"><span className="mb-2 block text-[11px] font-medium text-slate-700">Kode pos<span className="ml-1 text-rose-500">*</span></span><input required inputMode="numeric" maxLength={5} pattern="[0-9]{5}" autoComplete="postal-code" value={form.postalCode} onChange={(event) => update("postalCode", event.target.value.replace(/\\D/g, "").slice(0, 5))} placeholder="Contoh: 17530" className="h-11 w-full border border-slate-200 bg-white px-3 text-xs outline-none transition placeholder:text-slate-400 focus:border-slate-500"/></label>
+        <label className="block sm:col-span-2"><span className="mb-2 block text-[11px] font-medium text-slate-700">Catatan pesanan <span className="font-normal text-slate-400">(opsional)</span></span><textarea rows={2} value={form.notes} onChange={(event) => update("notes", event.target.value)} placeholder="Catatan untuk penjual atau kurir" className="w-full resize-y border border-slate-200 bg-white px-3 py-3 text-xs outline-none transition placeholder:text-slate-400 focus:border-slate-500"/></label>
       </div>
-      <p className="mt-5 text-[10px] leading-5 text-slate-400">Formulir ini menyiapkan detail penerima. Penyimpanan alamat dan pembuatan pesanan akan diaktifkan bersama integrasi checkout.</p>
+      {apiError && <p role="alert" className="mt-4 text-[11px] text-rose-600">{apiError}</p>}
+      <p className="mt-5 text-[10px] leading-5 text-slate-400">Data wilayah mengikuti referensi administrasi Indonesia. Pilih provinsi terlebih dahulu, kemudian kabupaten/kota dan kecamatan.</p>
     </form>
   );
 }
