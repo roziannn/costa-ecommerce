@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { and, desc, eq, ilike, or } from "drizzle-orm";
-import { ArrowRight, ArrowUpRight, BadgeCheck, Box, ChevronRight, Heart, Instagram, PackageCheck, ShieldCheck, Sparkles, Truck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BadgeCheck, Box, ChevronRight, Heart, Instagram, PackageCheck, ShieldCheck, Truck } from "lucide-react";
 
 import { db } from "@/db/client";
 import { categories, inventories, productCategories, productImages, productVariants, products, stores } from "@/db/schema";
@@ -47,8 +47,6 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
       <section id="home" className="relative overflow-hidden bg-[#f4f5f2]">
         <div className="mx-auto grid min-h-[590px] max-w-[1440px] items-center gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[0.92fr_1.08fr] lg:px-12 lg:py-20">
           <div className="relative z-10 max-w-xl py-5">
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-slate-300/70 bg-white/70 px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-600"><Sparkles size={13}/> Curated essentials, everyday</div>
-            <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.28em] text-slate-500">A little better, every day.</p>
             <h1 className="max-w-lg text-5xl font-semibold leading-[1.06] tracking-[-0.055em] text-slate-950 sm:text-6xl lg:text-[68px]">Thoughtful finds for <span className="font-serif font-normal italic">everyday living.</span></h1>
             <p className="mt-7 max-w-md text-sm leading-7 text-slate-600">Temukan pilihan produk yang dikurasi dengan cermat. Desain yang timeless, fungsi yang terasa, dan detail yang membuat hari lebih baik.</p>
             <div className="mt-9 flex flex-wrap items-center gap-4"><Link href="#products" className="inline-flex h-12 items-center gap-3 rounded-full bg-slate-950 px-6 text-xs font-semibold text-white transition hover:bg-slate-700">Belanja sekarang <ArrowUpRight size={16}/></Link><Link href="#about" className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-slate-950">Kenali Costa <ArrowRight size={15}/></Link></div>
