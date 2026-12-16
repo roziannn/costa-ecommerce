@@ -40,6 +40,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
   const uniqueProducts = productRows.filter((product, index, all) => all.findIndex((item) => item.id === product.id) === index);
   const featured = uniqueProducts.filter((product) => product.isFeatured).slice(0, 1)[0] ?? uniqueProducts[0];
   const otherProducts = uniqueProducts.filter((product) => product.id !== featured?.id);
+  const flashSaleProducts = uniqueProducts.filter((product) => product.compareAtPrice && Number(product.compareAtPrice) > Number(product.price)).slice(0, 4);
 
   return (
     <main className="min-h-screen bg-white text-slate-900">
@@ -89,6 +90,51 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
               <div className="absolute -bottom-5 left-4 rounded-sm bg-white px-5 py-4 shadow-sm sm:left-8"><p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-slate-400">The Costa edit</p><p className="mt-1 font-serif text-xl italic text-slate-900">Made to be lived in.</p></div>
             </div>
           </div>
+        </div>
+      </section>
+
+
+      <section id="flash-sale" className="bg-[#f1f2ef] py-16 sm:py-20">
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+          <div className="mb-9 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-400">Penawaran terbatas</p>
+              <div className="mt-3 flex items-center gap-3">
+                <h2 className="font-serif text-4xl italic tracking-tight text-slate-900">Flash Sale.</h2>
+                <span className="rounded-full bg-slate-950 px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-white">Promo pilihan</span>
+              </div>
+              <p className="mt-2 text-xs text-slate-500">Nikmati harga spesial untuk produk pilihan Costa.</p>
+            </div>
+            <Link href="#products" className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 transition hover:text-slate-500">Lihat semua produk <ArrowRight size={14}/></Link>
+          </div>
+          {flashSaleProducts.length ? (
+            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-4">
+              {flashSaleProducts.map((product, index) => {
+                const discount = Math.round((1 - Number(product.price) / Number(product.compareAtPrice)) * 100);
+                return (
+                  <article key={product.id} className="group">
+                    <div className="relative aspect-[4/5] overflow-hidden bg-[#e5e7e2]">
+                      <Image unoptimized src={product.imageUrl || fallbackImages[index % fallbackImages.length]} alt={product.name} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" className="object-cover transition duration-700 group-hover:scale-[1.04]"/>
+                      <span className="absolute left-3 top-3 bg-slate-950 px-2.5 py-1.5 text-[10px] font-semibold text-white">-{discount}%</span>
+                    </div>
+                    <div className="pt-4">
+                      <p className="text-[9px] font-semibold uppercase tracking-[0.17em] text-slate-400">{product.categoryName || "Costa collection"}</p>
+                      <h3 className="mt-2 line-clamp-1 text-sm font-medium text-slate-900">{product.name}</h3>
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-semibold text-slate-900">{money(product.price)}</span>
+                        <span className="text-[11px] text-slate-400 line-through">{money(product.compareAtPrice)}</span>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="border border-dashed border-slate-300 bg-white/70 px-6 py-10 text-center">
+              <p className="text-sm font-medium text-slate-800">Promo spesial segera hadir.</p>
+              <p className="mt-2 text-xs text-slate-500">Produk dengan diskon aktif akan otomatis ditampilkan di sini.</p>
+            </div>
+          )}
         </div>
       </section>
 
