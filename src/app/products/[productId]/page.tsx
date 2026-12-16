@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, notInArray, sql } from "drizzle-orm";
 import { ArrowLeft, ArrowRight, Check, Heart, ShoppingBag } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { db } from "@/db/client";
-import { categories, inventories, productCategories, productImages, productVariants, products, stores } from "@/db/schema";
+import { categories, inventories, orderItems, orders, productCategories, productImages, productVariants, products, stores } from "@/db/schema";
 import StorefrontNavbar from "@/components/storefront/storefront-navbar";
 
 const money = (value: string | null) =>
@@ -51,6 +51,17 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     .where(and(eq(productImages.productId, product.id), eq(productImages.storeId, store.id)))
     .orderBy(asc(productImages.sortOrder), asc(productImages.createdAt));
 
+  const [sales] = await db.select({
+    quantity: sql<string>`coalesce(sum(${orderItems.quantity}), 0)`,
+  })
+    .from(orderItems)
+    .innerJoin(orders, eq(orders.id, orderItems.orderId))
+    .where(and(
+      eq(orderItems.productId, product.id),
+      eq(orders.storeId, store.id),
+      notInArray(orders.status, ["pending", "cancelled", "canceled", "failed", "refunded"]),
+    ));
+
   const imageUrl = images[0]?.url || fallbackImage;
   const discounted = product.compareAtPrice && Number(product.compareAtPrice) > Number(product.price);
   const discount = discounted ? Math.round((1 - Number(product.price) / Number(product.compareAtPrice)) * 100) : 0;
@@ -93,7 +104,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               <h2 className="text-xs font-semibold text-slate-900">Deskripsi produk</h2>
               <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600">{product.description || "Produk pilihan Costa untuk menemani keseharianmu."}</p>
             </div>
-            <div className="mt-7 flex items-center gap-2 text-xs">
+            <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs"><span className="font-medium text-slate-600">{Number(sales?.quantity ?? 0).toLocaleString("id-ID")} terjual</span><span className="h-3 w-px bg-slate-200" /><span className="text-slate-500">SKU: {product.sku}</span></div>
+            <div className="mt-4 flex items-center gap-2 text-xs">
               {inStock ? <><span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-50 text-emerald-700"><Check size={12}/></span><span className="font-medium text-slate-700">Tersedia</span><span className="text-slate-400">· Stok {Number(product.stock)}</span></> : <span className="font-medium text-rose-600">Stok habis</span>}
             </div>
             <div className="mt-8 grid gap-3 sm:grid-cols-[1fr_auto]">
@@ -104,7 +116,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 <Heart size={17} strokeWidth={1.6}/>
               </button>
             </div>
-            <p className="mt-5 text-[11px] leading-6 text-slate-400">SKU: {product.sku}</p>
             <Link href="/#products" className="mt-10 inline-flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-black">Lanjut jelajahi produk <ArrowRight size={14}/></Link>
           </div>
         </div>
