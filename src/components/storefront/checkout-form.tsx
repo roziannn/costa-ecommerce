@@ -6,7 +6,7 @@ import { Check, ChevronDown, LoaderCircle, Search } from "lucide-react";
 type Region = { code: string; name: string };
 type RegionResponse = { data?: Region[] };
 
-const API = "https://wilayah.id/api";
+const API = "/api/regions";
 
 function RegionSelect({
   label,
