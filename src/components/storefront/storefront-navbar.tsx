@@ -17,15 +17,15 @@ export default function StorefrontNavbar() {
   const { isSignedIn, isLoaded } = useUser();
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-white/60 bg-white/65 shadow-[0_8px_30px_rgba(15,23,42,0.04)] backdrop-blur-2xl backdrop-saturate-150">
       <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
         <Link href="/" className="group flex items-center gap-3" aria-label="Costa home">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-950 text-white"><ShoppingBag size={19} strokeWidth={1.8} /></span>
-          <span className="leading-none"><span className="block text-[17px] font-bold tracking-[0.18em] text-slate-950">COSTA</span><span className="mt-1 block text-[9px] font-medium tracking-[0.24em] text-slate-400">GOODS & LIVING</span></span>
+          <span className="leading-none"><span className="block text-[18px] font-extrabold tracking-[0.2em] text-slate-950">COSTA</span><span className="mt-1 block text-[9px] font-semibold tracking-[0.26em] text-slate-500">GOODS & LIVING</span></span>
         </Link>
 
         <nav className="hidden items-center gap-9 md:flex">
-          {links.map((link) => <Link key={link.href} href={link.href} className="text-[13px] font-medium text-slate-600 transition hover:text-slate-950">{link.label}</Link>)}
+          {links.map((link) => <Link key={link.href} href={link.href} className="text-[13px] font-semibold text-slate-700 transition hover:text-slate-950">{link.label}</Link>)}
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
