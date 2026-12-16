@@ -168,6 +168,7 @@ export async function updateProduct(formData: FormData) {
     price: formData.get("price"),
     compareAtPrice: formData.get("compareAtPrice"),
     stock: formData.get("stock"),
+    weightGram: formData.get("weightGram"),
     categoryId: formData.get("categoryId"),
     description: formData.get("description"),
     status: formData.get("status"),
@@ -203,6 +204,7 @@ export async function updateProduct(formData: FormData) {
         name: data.name,
         slug: `${slugify(data.name)}-${productId.slice(0, 8)}`,
         description: data.description?.trim() || null,
+        weightGram: String(data.weightGram),
         status: data.status,
         updatedAt: new Date(),
       }).where(and(eq(products.id, productId), eq(products.storeId, store.id)));
