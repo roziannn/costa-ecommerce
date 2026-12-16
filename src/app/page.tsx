@@ -96,8 +96,14 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
 
       <section className="border-b border-slate-100 bg-white"><div className="mx-auto grid max-w-[1440px] gap-6 px-5 py-7 sm:grid-cols-3 sm:px-8 lg:px-12"><div className="flex items-center gap-3"><PackageCheck size={19} strokeWidth={1.5}/><div><p className="text-xs font-semibold">Pilihan terkurasi</p><p className="mt-1 text-[10px] text-slate-500">Produk pilihan untuk keseharian</p></div></div><div className="flex items-center gap-3"><Truck size={19} strokeWidth={1.5}/><div><p className="text-xs font-semibold">Pengiriman praktis</p><p className="mt-1 text-[10px] text-slate-500">Informasi pesanan yang jelas</p></div></div><div className="flex items-center gap-3"><ShieldCheck size={19} strokeWidth={1.5}/><div><p className="text-xs font-semibold">Belanja nyaman</p><p className="mt-1 text-[10px] text-slate-500">Pengalaman belanja yang sederhana</p></div></div></div></section>
 
-      <section id="flash-sale" className="bg-[#f1f2ef] py-16 sm:py-20">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+      <section id="flash-sale" className="relative isolate overflow-hidden bg-[#f1f2ef] py-16 sm:py-20">
+        <svg aria-hidden="true" viewBox="0 0 1440 620" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 -z-0 h-full w-full opacity-[0.22]" fill="none">
+          <g stroke="#87958a" strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M-35 250 C55 170 88 90 82 -25 M18 180 C-4 145 2 110 28 82 C58 112 60 148 37 178 C25 162 20 143 23 124 M40 130 C69 98 108 88 145 101 C124 139 88 155 51 146 M68 79 C95 48 133 34 171 43 C153 81 119 101 81 94 M-25 340 C65 300 130 260 190 198 M91 279 C77 244 88 210 117 187 C144 220 143 257 116 286 C104 267 100 247 105 227 M143 238 C174 210 212 202 249 216 C224 250 187 262 151 250" />
+            <path d="M1475 370 C1370 300 1330 210 1345 105 M1400 300 C1428 267 1432 229 1412 195 C1378 222 1369 259 1386 292 C1400 276 1407 257 1404 237 M1370 225 C1338 196 1299 187 1262 202 C1285 237 1322 248 1358 235 M1360 143 C1334 110 1297 94 1258 101 C1275 140 1310 159 1348 151 M1460 510 C1382 475 1320 430 1270 370 M1365 455 C1381 419 1371 383 1340 360 C1316 394 1320 432 1348 459 C1358 440 1360 420 1353 401 M1310 402 C1274 380 1235 380 1201 401 C1232 430 1270 436 1304 416" />
+          </g>
+        </svg>
+        <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
           <div className="mb-9 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-400">Penawaran terbatas</p>
