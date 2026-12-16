@@ -45,24 +45,34 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
     <main className="min-h-screen bg-white text-slate-900">
       <StorefrontNavbar />
       <section id="home" className="relative isolate overflow-hidden bg-[#f4f1eb]">
-        <svg aria-hidden="true" className="pointer-events-none absolute inset-0 -z-0 h-full w-full opacity-[0.22]" viewBox="0 0 1440 700" preserveAspectRatio="xMidYMid slice" fill="none">
-          <defs>
-            <pattern id="costa-batik" width="180" height="180" patternUnits="userSpaceOnUse">
-              <g stroke="#b99a72" strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M90 22 C108 38 108 56 90 72 C72 56 72 38 90 22Z M90 22 C72 38 72 56 90 72 M90 22 C108 38 108 56 90 72" />
-                <path d="M90 72 C108 88 108 106 90 122 C72 106 72 88 90 72Z M90 72 C72 88 72 106 90 122 M90 72 C108 88 108 106 90 122" />
-                <path d="M22 90 C38 72 56 72 72 90 C56 108 38 108 22 90Z M22 90 C38 108 56 108 72 90 M22 90 C38 72 56 72 72 90" />
-                <path d="M108 90 C124 72 142 72 158 90 C142 108 124 108 108 90Z M108 90 C124 108 142 108 158 90 M108 90 C124 72 142 72 158 90" />
-                <circle cx="90" cy="90" r="5" />
-                <path d="M12 18 Q30 30 34 48 Q18 44 12 18Z M34 48 Q48 34 64 38 Q56 54 34 48Z" />
-                <path d="M146 132 Q162 144 166 162 Q150 158 146 132Z M146 132 Q132 148 116 152 Q122 136 146 132Z" />
-              </g>
-            </pattern>
-          </defs>
-          <rect width="1440" height="700" fill="url(#costa-batik)" />
-          <g stroke="#b99a72" strokeWidth="1.2" opacity="0.75" strokeLinecap="round">
-            <path d="M-35 170 C35 115 60 80 42 28 M-5 138 C28 132 44 112 48 88 M20 110 C-4 98 -12 78 -6 58 M35 78 C64 82 82 68 91 44 M1390 520 C1450 470 1472 414 1442 354 M1414 482 C1380 478 1360 454 1358 426 M1388 446 C1412 426 1418 402 1408 378" />
-            <path d="M-5 138 Q20 112 46 122 Q28 148 -5 138Z M20 110 Q0 82 10 60 Q34 82 20 110Z M35 78 Q60 58 84 68 Q66 92 35 78Z M1414 482 Q1380 454 1358 426 Q1394 428 1414 482Z M1388 446 Q1400 414 1408 378 Q1428 414 1388 446Z" />
+        <svg aria-hidden="true" className="pointer-events-none absolute inset-0 -z-0 h-full w-full opacity-[0.19]" viewBox="0 0 1440 700" preserveAspectRatio="xMidYMid slice" fill="none">
+          <g stroke="#c5a77f" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M-34 690 C45 570 62 452 84 332 C105 215 112 105 72 -24" />
+            <path d="M18 555 C-2 514 -4 474 10 435 C48 448 65 488 58 526 C43 521 29 506 18 485" />
+            <path d="M29 493 C58 469 93 463 124 477 C104 510 69 523 38 510" />
+            <path d="M48 409 C21 369 18 331 35 294 C72 316 89 352 79 390 C61 379 48 359 40 338" />
+            <path d="M65 344 C94 310 132 296 171 305 C151 347 113 368 76 359" />
+            <path d="M78 260 C57 221 59 182 81 148 C114 176 124 215 107 250 C91 234 82 213 80 191" />
+            <path d="M91 197 C119 158 158 139 198 143 C183 187 148 214 108 211" />
+            <path d="M88 118 C72 78 80 39 106 8 C135 41 140 81 119 113 C105 96 99 74 101 52" />
+            <path d="M99 61 C127 24 164 3 204 4 C190 47 156 74 116 76" />
+            <path d="M84 332 C133 292 183 265 235 246 C292 225 341 202 385 160" />
+            <path d="M184 271 C165 234 172 197 198 169 C228 202 233 240 211 272 C197 256 190 236 190 215" />
+            <path d="M240 246 C238 207 258 174 294 157 C309 197 296 234 264 257 C257 237 259 216 270 196" />
+            <path d="M302 207 C304 170 329 139 366 128 C375 169 357 205 323 222 C319 202 324 181 338 164" />
+            <path d="M365 166 C377 130 408 105 447 102 C446 144 422 177 384 188 C385 167 394 147 411 133" />
+            <path d="M-20 686 C43 633 94 604 147 583 C201 562 250 530 286 483" />
+            <path d="M103 604 C85 568 91 531 117 504 C148 536 153 574 131 606 C116 589 109 570 110 549" />
+            <path d="M167 568 C168 531 190 500 226 487 C237 527 222 563 190 580 C184 560 188 539 201 522" />
+          </g>
+          <g stroke="#c5a77f" strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round" opacity="0.75">
+            <path d="M1460 700 C1380 588 1360 473 1345 355 C1330 240 1337 126 1394 16" />
+            <path d="M1405 565 C1430 525 1437 486 1424 447 C1387 462 1372 500 1382 537 C1397 529 1408 513 1416 491" />
+            <path d="M1374 489 C1345 465 1310 459 1278 473 C1297 505 1332 518 1364 505" />
+            <path d="M1362 374 C1389 335 1390 296 1372 260 C1336 284 1321 320 1332 357 C1350 345 1362 325 1369 303" />
+            <path d="M1343 310 C1314 276 1276 263 1237 273 C1258 314 1296 334 1333 324" />
+            <path d="M1340 210 C1362 170 1359 131 1336 97 C1303 126 1295 165 1313 199 C1329 182 1338 161 1337 140" />
+            <path d="M1326 148 C1297 110 1260 91 1220 96 C1235 138 1270 164 1310 160" />
           </g>
         </svg>
         <div className="relative z-10 mx-auto grid min-h-[590px] max-w-[1440px] items-center gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[0.92fr_1.08fr] lg:px-12 lg:py-20">
