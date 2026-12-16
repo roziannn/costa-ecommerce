@@ -65,7 +65,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
             <path d="M-5 138 Q20 112 46 122 Q28 148 -5 138Z M20 110 Q0 82 10 60 Q34 82 20 110Z M35 78 Q60 58 84 68 Q66 92 35 78Z M1414 482 Q1380 454 1358 426 Q1394 428 1414 482Z M1388 446 Q1400 414 1408 378 Q1428 414 1388 446Z" />
           </g>
         </svg>
-        <div className="relative z-10 mx-auto grid min-h-[590px] max-w-[1440px] items-center gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[0.92fr_1.08fr] lg:px-12 lg:py-20"> max-w-[1440px] items-center gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[0.92fr_1.08fr] lg:px-12 lg:py-20">
+        <div className="relative z-10 mx-auto grid min-h-[590px] max-w-[1440px] items-center gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[0.92fr_1.08fr] lg:px-12 lg:py-20">
           <div className="relative z-10 max-w-xl py-5">
             <h1 className="max-w-lg text-5xl font-semibold leading-[1.06] tracking-[-0.055em] text-slate-950 sm:text-6xl lg:text-[68px]">Thoughtful finds for <span className="font-serif font-normal italic">everyday living.</span></h1>
             <p className="mt-7 max-w-md text-sm leading-7 text-slate-600">Temukan pilihan produk yang dikurasi dengan cermat. Desain yang timeless, fungsi yang terasa, dan detail yang membuat hari lebih baik.</p>
