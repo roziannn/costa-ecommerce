@@ -119,7 +119,6 @@ export default function CartDrawer() {
                 <div className="flex items-center justify-between text-sm"><span className="text-slate-500">Subtotal</span><span className="font-semibold text-slate-950">{money(cart.subtotal)}</span></div>
                 <p className="mt-2 text-[10px] leading-5 text-slate-400">Ongkir dan biaya lainnya dihitung saat checkout.</p>
                 <Link href="/checkout" onClick={() => setOpen(false)} className="mt-5 flex h-12 w-full items-center justify-center bg-slate-950 text-xs font-semibold text-white transition hover:bg-slate-700">Lanjut ke checkout</Link>
-                <button type="button" onClick={() => setOpen(false)} className="mt-3 w-full py-2 text-xs font-medium text-slate-500 hover:text-slate-900">Lanjut belanja</button>
               </div>
             </>
           )}
