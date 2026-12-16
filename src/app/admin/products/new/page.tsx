@@ -89,6 +89,15 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
           <DiscountFields />
 
           <Card className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
+            <h2 className="text-sm font-semibold text-foreground">Shipping weight</h2>
+            <p className="mt-1 text-xs text-muted-foreground">Berat satu produk untuk perhitungan ongkos kirim.</p>
+            <div className="mt-5 max-w-sm">
+              <Label htmlFor="weightGram" className={labelClass}>Product weight (gram) <span className="text-rose-500">*</span></Label>
+              <Input id="weightGram" name="weightGram" type="number" min="1" max="50000" step="1" required defaultValue="1000" className={fieldClass}/>
+            </div>
+          </Card>
+
+          <Card className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
             <h2 className="text-sm font-semibold text-foreground">Inventory</h2>
             <p className="mt-1 text-xs text-muted-foreground">The first version creates one default variant for this product.</p>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
