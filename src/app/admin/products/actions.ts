@@ -24,7 +24,7 @@ const productSchema = z.object({
   price: z.coerce.number().positive().max(999999999999999),
   discountEnabled: z.string().optional(),
   discountPercent: z.string().optional(),
-  stock: z.coerce.number().int().min(0).max(999999999),
+  stock: z.coerce.number().int().min(0).max(999999999),\n  weightGram: z.coerce.number().int().min(1).max(50000),
   categoryId: z.string().uuid().optional().or(z.literal("")),
   description: z.string().max(10000).optional(),
   status: z.enum(["draft", "active", "archived"]),
