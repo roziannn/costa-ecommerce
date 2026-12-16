@@ -13,7 +13,7 @@ type Destination = {
   subdistrict_name?: string; zip_code?: string; postal_code?: string;
 };
 type ApiResponse<T> = { data?: T[]; message?: string };
-const couriers = ["jne", "jnt", "sicepat", "pos", "tiki", "anteraja", "ninja", "lion", "ide", "sap", "sentral", "rex", "rpx", "ncs", "star", "wahana", "dse"];
+const couriers = ["jne", "sicepat", "ide", "sap", "jnt", "ninja", "tiki", "lion", "anteraja", "pos", "ncs", "rex", "rpx", "sentral", "star", "wahana", "spx"];
 const money = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
 
 function destinationLabel(item: Destination) {
