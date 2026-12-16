@@ -7,6 +7,8 @@ import type { CheckoutVoucher } from "@/app/checkout/voucher-actions";
 import CheckoutForm, { type ShippingDestination } from "@/components/storefront/checkout-form";
 import CheckoutOrderSummary, { type ShippingRate } from "@/components/storefront/checkout-order-summary";
 
+type ApiResponse<T> = { data?: T[]; message?: string };
+
 const couriers = ["jne", "sicepat", "ide", "sap", "jnt", "ninja", "tiki", "lion", "anteraja", "pos", "ncs", "rex", "rpx", "sentral", "star", "wahana", "spx"];
 const money = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
 
