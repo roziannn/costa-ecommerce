@@ -51,7 +51,20 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
             <h1 className="max-w-lg text-5xl font-semibold leading-[1.06] tracking-[-0.055em] text-slate-950 sm:text-6xl lg:text-[68px]">Thoughtful finds for <span className="font-serif font-normal italic">everyday living.</span></h1>
             <p className="mt-7 max-w-md text-sm leading-7 text-slate-600">Temukan pilihan produk yang dikurasi dengan cermat. Desain yang timeless, fungsi yang terasa, dan detail yang membuat hari lebih baik.</p>
             <div className="mt-9 flex flex-wrap items-center gap-4"><Link href="#products" className="inline-flex h-12 items-center gap-3 rounded-full bg-slate-950 px-6 text-xs font-semibold text-white transition hover:bg-slate-700">Belanja sekarang <ArrowUpRight size={16}/></Link><Link href="#about" className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-slate-950">Kenali Costa <ArrowRight size={15}/></Link></div>
-            <div className="mt-14 grid grid-cols-2 gap-5 border-t border-slate-300/70 pt-6"><div className="flex items-start gap-3"><Truck size={19} strokeWidth={1.5} className="mt-0.5 shrink-0 text-slate-700"/><div><p className="text-sm font-semibold tracking-tight text-slate-900">Pengiriman praktis</p><p className="mt-1 text-xs leading-5 text-slate-500">Informasi pesanan yang jelas</p></div></div><div className="flex items-start gap-3"><ShieldCheck size={19} strokeWidth={1.5} className="mt-0.5 shrink-0 text-slate-700"/><div><p className="text-sm font-semibold tracking-tight text-slate-900">Belanja nyaman</p><p className="mt-1 text-xs leading-5 text-slate-500">Pengalaman belanja yang sederhana</p></div></div></div>
+            <div className="mt-14 grid grid-cols-2 gap-5 border-t border-slate-300/70 pt-6">
+              <div className="flex items-start gap-3">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="mt-0.5 h-5 w-5 shrink-0 text-slate-950" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M2.75 6.5h11.5v10.25H2.75z"/><path d="M14.25 10h4.1l3 3.45v3.3h-7.1z"/><circle cx="7" cy="18.25" r="1.8"/><circle cx="18.25" cy="18.25" r="1.8"/><path d="M14.25 13.45h7.1"/>
+                </svg>
+                <div><p className="text-sm font-semibold tracking-tight text-slate-900">Pengiriman praktis</p><p className="mt-1 text-xs leading-5 text-slate-500">Informasi pesanan yang jelas</p></div>
+              </div>
+              <div className="flex items-start gap-3">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="mt-0.5 h-5 w-5 shrink-0 text-slate-950" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M5.25 8.25h13.5l1.1 12H4.15z"/><path d="M8.25 8.25V6.5a3.75 3.75 0 0 1 7.5 0v1.75"/><path d="m9.1 14 2 2 4-4"/>
+                </svg>
+                <div><p className="text-sm font-semibold tracking-tight text-slate-900">Belanja nyaman</p><p className="mt-1 text-xs leading-5 text-slate-500">Pengalaman belanja yang sederhana</p></div>
+              </div>
+            </div>
           </div>
           <div className="relative mx-auto w-full max-w-[680px]">
             <div className="hidden"/><div className="relative grid grid-cols-[1.08fr_0.82fr] items-center gap-3 sm:gap-5">
