@@ -15,21 +15,21 @@ function getDescription(voucher: CheckoutVoucher) {
   return type.includes("percent") || type.includes("percentage") || type.includes("persen") ? "Diskon " + voucher.value + "% untuk pesananmu" : "Potongan " + money(voucher.value) + " untuk pesananmu";
 }
 
-export default function VoucherSelector({ vouchers, subtotal }: { vouchers: CheckoutVoucher[]; subtotal: number }) {
+export default function VoucherSelector({ vouchers, subtotal, onSelect }: { vouchers: CheckoutVoucher[]; subtotal: number; onSelect: (voucher: CheckoutVoucher | null) => void }) {
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<CheckoutVoucher | null>(null);
   const [input, setInput] = useState("");
   const [message, setMessage] = useState("");
   const discount = useMemo(() => selected ? getDiscount(selected, subtotal) : 0, [selected, subtotal]);
   const chooseVoucher = (voucher: CheckoutVoucher) => {
-    setSelected(voucher); setInput(voucher.code); setMessage("Voucher berhasil dipilih."); setOpen(false);
+    setSelected(voucher); onSelect(voucher); setInput(voucher.code); setMessage("Voucher berhasil dipilih."); setOpen(false);
   };
   const applyCode = () => {
     const match = vouchers.find((v) => v.code.toLowerCase() === input.trim().toLowerCase());
-    if (!match) { setSelected(null); setMessage("Kode voucher tidak tersedia atau sudah tidak berlaku."); return; }
+    if (!match) { setSelected(null); onSelect(null); setMessage("Kode voucher tidak tersedia atau sudah tidak berlaku."); return; }
     chooseVoucher(match);
   };
-  const removeVoucher = () => { setSelected(null); setInput(""); setMessage(""); };
+  const removeVoucher = () => { setSelected(null); onSelect(null); setInput(""); setMessage(""); };
 
   return (
     <div className="mt-5 border-y border-slate-100 py-4">
