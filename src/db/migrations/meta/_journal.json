@@ -15,6 +15,13 @@
       "when": 1796981447513,
       "tag": "0001_brown_morbius",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797400000000,
+      "tag": "0002_product_shipping_weight",
+      "breakpoints": true
     }
   ]
-}
+}\n
