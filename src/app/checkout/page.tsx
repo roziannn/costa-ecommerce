@@ -28,14 +28,6 @@ export default async function CheckoutPage() {
         </div>
         <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_390px] lg:items-start">
           <CheckoutExperience cart={cart} vouchers={vouchers} defaultItemWeightGram={defaultItemWeightGram}/>
-          <section className="border border-slate-200 bg-white p-5 sm:p-7">
-            <h2 className="text-sm font-semibold text-slate-950">Metode pembayaran</h2>
-            <p className="mt-1 text-[11px] text-slate-500">Metode pembayaran akan tersedia setelah konfigurasi toko diaktifkan.</p>
-            <div className="mt-6 flex items-start gap-3 border border-dashed border-slate-200 bg-slate-50 p-4">
-              <LockKeyhole size={16} className="mt-0.5 text-slate-400"/>
-              <p className="text-[11px] leading-5 text-slate-500">Pembayaran belum dikonfigurasi. Pesanan belum dapat dikirim atau dibayar dari halaman ini.</p>
-            </div>
-          </section>
         </div>
       </div>
     </main>
