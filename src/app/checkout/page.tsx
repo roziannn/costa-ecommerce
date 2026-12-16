@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import { ArrowLeft, Check, LockKeyhole, MapPin, Package, ShieldCheck, Truck } from "lucide-react";
+import { ArrowLeft, LockKeyhole, MapPin, Package, ShieldCheck, Truck } from "lucide-react";
 
 import { getCartSnapshot } from "@/app/cart/actions";
 import StorefrontNavbar from "@/components/storefront/storefront-navbar";
