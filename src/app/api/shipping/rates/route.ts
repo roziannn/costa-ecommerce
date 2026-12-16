@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
   const couriers = Array.isArray(body.couriers) ? body.couriers.map((value) => String(value).toLowerCase()) : [];
   if (!Number.isInteger(destinationId) || destinationId <= 0) return NextResponse.json({ message: "Pilih alamat tujuan yang valid." }, { status: 400 });
   if (!Number.isInteger(weight) || weight < 1 || weight > 50000) return NextResponse.json({ message: "Berat paket harus 1–50.000 gram." }, { status: 400 });
-  if (!couriers.length || couriers.length > 10 || couriers.some((courier) => !ALLOWED_COURIERS.has(courier))) {
+  if (!couriers.length || couriers.length > 20 || couriers.some((courier) => !ALLOWED_COURIERS.has(courier))) {
     return NextResponse.json({ message: "Pilihan kurir tidak valid." }, { status: 400 });
   }
 
