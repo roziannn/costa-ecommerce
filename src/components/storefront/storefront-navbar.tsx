@@ -15,8 +15,19 @@ const links = [
 
 export default function StorefrontNavbar() {
   const [open, setOpen] = useState(false);
-  const [language, setLanguage] = useState("id");
+  const [language, setLanguage] = useState<"id" | "en">("id");
+  const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
   const { isSignedIn, isLoaded } = useUser();
+
+  const Flag = ({ code }: { code: "id" | "en" }) => code === "id" ? (
+    <svg aria-label="Bendera Indonesia" role="img" viewBox="0 0 24 16" className="h-3.5 w-5 overflow-hidden rounded-[2px] shadow-[0_0_0_1px_rgba(0,0,0,0.12)]">
+      <rect width="24" height="8" fill="#E31B23"/><rect y="8" width="24" height="8" fill="#fff"/>
+    </svg>
+  ) : (
+    <svg aria-label="Bendera Inggris" role="img" viewBox="0 0 60 30" className="h-3.5 w-5 overflow-hidden rounded-[2px] shadow-[0_0_0_1px_rgba(0,0,0,0.12)]">
+      <rect width="60" height="30" fill="#012169"/><path d="M0 0 60 30M60 0 0 30" stroke="#fff" strokeWidth="6"/><path d="M0 0 60 30M60 0 0 30" stroke="#C8102E" strokeWidth="2.4"/><path d="M30 0v30M0 15h60" stroke="#fff" strokeWidth="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" strokeWidth="6"/>
+    </svg>
+  );
 
   return (
     <header className="sticky top-0 z-50">
@@ -25,18 +36,15 @@ export default function StorefrontNavbar() {
           <Truck size={15} strokeWidth={1.7} />
           <span>Temukan pilihan favoritmu dan nikmati pengalaman belanja yang nyaman bersama Costa.</span>
         </div>
-        <label className="absolute right-3 top-1/2 hidden -translate-y-1/2 items-center gap-1.5 sm:flex">
-          <span className="sr-only">Pilih bahasa</span>
-          <select
-            aria-label="Pilih bahasa"
-            value={language}
-            onChange={(event) => setLanguage(event.target.value)}
-            className="cursor-pointer appearance-none border-0 bg-transparent py-1 pl-1 pr-1 text-[11px] font-semibold text-white outline-none"
-          >
-            <option value="id" className="text-slate-900">🇮🇩 ID</option>
-            <option value="en" className="text-slate-900">🇬🇧 EN</option>
-          </select>
-        </label>
+        <div className="absolute right-3 top-1/2 hidden -translate-y-1/2 sm:block">
+          <button type="button" aria-label="Pilih bahasa" aria-expanded={languageMenuOpen} onClick={() => setLanguageMenuOpen(!languageMenuOpen)} className="flex items-center gap-2 rounded-full px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-white/10">
+            <Flag code={language}/><span>{language.toUpperCase()}</span><span className="text-[9px] opacity-70">▾</span>
+          </button>
+          {languageMenuOpen && <div className="absolute right-0 top-full z-50 mt-2 min-w-36 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 text-slate-800 shadow-lg">
+            <button type="button" onClick={() => { setLanguage("id"); setLanguageMenuOpen(false); }} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-xs hover:bg-slate-50"><Flag code="id"/> Indonesia {language === "id" && <span className="ml-auto">✓</span>}</button>
+            <button type="button" onClick={() => { setLanguage("en"); setLanguageMenuOpen(false); }} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-xs hover:bg-slate-50"><Flag code="en"/> English {language === "en" && <span className="ml-auto">✓</span>}</button>
+          </div>}
+        </div>
       </div>
 
       <div className="border-b border-white/60 bg-white/65 shadow-[0_8px_30px_rgba(15,23,42,0.04)] backdrop-blur-2xl backdrop-saturate-150">
@@ -69,7 +77,7 @@ export default function StorefrontNavbar() {
         <div className="mt-4 flex items-center justify-between">
           <label className="flex items-center gap-2 text-xs font-medium text-slate-600">Bahasa
             <select aria-label="Pilih bahasa" value={language} onChange={(event) => setLanguage(event.target.value)} className="rounded-md border border-slate-200 bg-white px-2 py-2 text-xs font-semibold text-slate-800">
-              <option value="id">🇮🇩 Indonesia</option><option value="en">🇬🇧 English</option>
+              <option value="id">Indonesia</option><option value="en">English</option>
             </select>
           </label>
           {isSignedIn ? <div className="flex items-center gap-3"><UserButton afterSignOutUrl="/"/><span className="text-xs text-slate-500">Akun saya</span></div> : <Link href="/sign-in" className="flex items-center justify-center gap-2 rounded-full bg-slate-950 px-5 py-3 text-sm font-semibold text-white">Masuk <ArrowRight size={15}/></Link>}
