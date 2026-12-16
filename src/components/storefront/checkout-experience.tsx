@@ -52,7 +52,13 @@ export default function CheckoutExperience({ cart, vouchers, defaultItemWeightGr
       });
       const result = await response.json() as ApiResponse<ShippingRate>;
       if (!response.ok) throw new Error(result.message || "Ongkos kirim gagal dihitung.");
-      setRates(result.data ?? []);
+      const cheapestByCourier = new Map<string, ShippingRate>();
+      for (const rate of result.data ?? []) {
+        const code = rate.courierCode.toLowerCase();
+        const current = cheapestByCourier.get(code);
+        if (!current || rate.cost < current.cost) cheapestByCourier.set(code, rate);
+      }
+      setRates([...cheapestByCourier.values()].sort((a, b) => a.cost - b.cost).slice(0, 5));
       if (!result.data?.length) setRateError("Tidak ada layanan kurir yang tersedia untuk alamat ini.");
     } catch (error) {
       setRateError(error instanceof Error ? error.message : "Terjadi kesalahan saat menghitung ongkir.");
