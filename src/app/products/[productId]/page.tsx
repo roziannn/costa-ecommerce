@@ -1,0 +1,114 @@
+import Image from "next/image";
+import Link from "next/link";
+import { and, asc, eq } from "drizzle-orm";
+import { ArrowLeft, ArrowRight, Check, Heart, ShoppingBag } from "lucide-react";
+import { notFound } from "next/navigation";
+
+import { db } from "@/db/client";
+import { categories, inventories, productCategories, productImages, productVariants, products, stores } from "@/db/schema";
+import StorefrontNavbar from "@/components/storefront/storefront-navbar";
+
+const money = (value: string | null) =>
+  new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value ?? 0));
+
+const fallbackImage = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=85";
+
+export default async function ProductDetailPage({ params }: { params: Promise<{ productId: string }> }) {
+  const { productId } = await params;
+  const [store] = await db.select({ id: stores.id }).from(stores)
+    .where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
+
+  if (!store) notFound();
+
+  const [product] = await db.select({
+    id: products.id,
+    name: products.name,
+    slug: products.slug,
+    description: products.description,
+    price: productVariants.price,
+    compareAtPrice: productVariants.compareAtPrice,
+    sku: productVariants.sku,
+    stock: inventories.quantityOnHand,
+    categoryName: categories.name,
+  })
+    .from(products)
+    .innerJoin(productVariants, and(
+      eq(productVariants.productId, products.id),
+      eq(productVariants.storeId, store.id),
+      eq(productVariants.isDefault, true),
+      eq(productVariants.isActive, true),
+    ))
+    .leftJoin(inventories, and(eq(inventories.variantId, productVariants.id), eq(inventories.storeId, store.id)))
+    .leftJoin(productCategories, eq(productCategories.productId, products.id))
+    .leftJoin(categories, and(eq(categories.id, productCategories.categoryId), eq(categories.storeId, store.id)))
+    .where(and(eq(products.id, productId), eq(products.storeId, store.id), eq(products.status, "active")))
+    .limit(1);
+
+  if (!product) notFound();
+
+  const images = await db.select({ url: productImages.url, altText: productImages.altText })
+    .from(productImages)
+    .where(and(eq(productImages.productId, product.id), eq(productImages.storeId, store.id)))
+    .orderBy(asc(productImages.sortOrder), asc(productImages.createdAt));
+
+  const imageUrl = images[0]?.url || fallbackImage;
+  const discounted = product.compareAtPrice && Number(product.compareAtPrice) > Number(product.price);
+  const discount = discounted ? Math.round((1 - Number(product.price) / Number(product.compareAtPrice)) * 100) : 0;
+  const inStock = Number(product.stock ?? 0) > 0;
+
+  return (
+    <main className="min-h-screen bg-white text-slate-900">
+      <StorefrontNavbar />
+      <div className="mx-auto max-w-[1280px] px-5 py-8 sm:px-8 lg:px-12">
+        <Link href="/#products" className="inline-flex items-center gap-2 text-xs font-medium text-slate-500 transition hover:text-black">
+          <ArrowLeft size={15} /> Kembali ke produk
+        </Link>
+
+        <div className="mt-8 grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_104px]">
+            <div className="relative aspect-[4/5] overflow-hidden bg-[#f5f5f2]">
+              <Image unoptimized src={imageUrl} alt={images[0]?.altText || product.name} fill priority sizes="(max-width: 640px) 100vw, (max-width: 1024px) 65vw, 55vw" className="object-cover" />
+              {discounted && <span className="absolute left-4 top-4 bg-black px-3 py-1.5 text-[10px] font-semibold text-white">-{discount}%</span>}
+            </div>
+            {images.length > 1 && (
+              <div className="grid grid-cols-4 gap-2 sm:grid-cols-1">
+                {images.slice(1, 5).map((image, index) => (
+                  <div key={image.url + index} className="relative aspect-square overflow-hidden bg-[#f5f5f2]">
+                    <Image unoptimized src={image.url} alt={image.altText || product.name} fill sizes="104px" className="object-cover" />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-col pt-1 lg:py-8">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">{product.categoryName || "Costa collection"}</p>
+            <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">{product.name}</h1>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <span className="text-xl font-semibold text-slate-950">{money(product.price)}</span>
+              {discounted && <><span className="text-sm text-slate-400 line-through">{money(product.compareAtPrice)}</span><span className="bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-700">Hemat {discount}%</span></>}
+            </div>
+            <div className="mt-7 h-px bg-slate-200" />
+            <div className="mt-7">
+              <h2 className="text-xs font-semibold text-slate-900">Deskripsi produk</h2>
+              <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600">{product.description || "Produk pilihan Costa untuk menemani keseharianmu."}</p>
+            </div>
+            <div className="mt-7 flex items-center gap-2 text-xs">
+              {inStock ? <><span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-50 text-emerald-700"><Check size={12}/></span><span className="font-medium text-slate-700">Tersedia</span><span className="text-slate-400">· Stok {Number(product.stock)}</span></> : <span className="font-medium text-rose-600">Stok habis</span>}
+            </div>
+            <div className="mt-8 grid gap-3 sm:grid-cols-[1fr_auto]">
+              <button type="button" disabled={!inStock} className="inline-flex h-12 items-center justify-center gap-2 bg-slate-950 px-6 text-xs font-semibold text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:bg-slate-300">
+                <ShoppingBag size={16}/> Tambahkan ke keranjang
+              </button>
+              <button type="button" aria-label="Simpan produk" className="inline-flex h-12 w-12 items-center justify-center border border-slate-200 text-slate-700 transition hover:border-slate-400 hover:text-black">
+                <Heart size={17} strokeWidth={1.6}/>
+              </button>
+            </div>
+            <p className="mt-5 text-[11px] leading-6 text-slate-400">SKU: {product.sku}</p>
+            <Link href="/#products" className="mt-10 inline-flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-black">Lanjut jelajahi produk <ArrowRight size={14}/></Link>
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}
