@@ -11,6 +11,25 @@ type ApiResponse<T> = { data?: T[]; message?: string };
 
 const couriers = ["jne", "sicepat", "ide", "sap", "jnt", "ninja", "tiki", "lion", "anteraja", "pos", "ncs", "rex", "rpx", "sentral", "star", "wahana", "spx"];
 const money = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
+const courierBrand: Record<string, { label: string; color: string; background: string }> = {
+  jne: { label: "JNE", color: "#07549b", background: "#eaf3fc" },
+  sicepat: { label: "SiCepat", color: "#d9272e", background: "#fff0f0" },
+  ide: { label: "IDE", color: "#e44b32", background: "#fff1ed" },
+  sap: { label: "SAP", color: "#dc2626", background: "#fff1f2" },
+  jnt: { label: "J&T", color: "#d71920", background: "#fff0f0" },
+  ninja: { label: "ninja", color: "#d71920", background: "#fff0f0" },
+  tiki: { label: "TIKI", color: "#07549b", background: "#edf4ff" },
+  lion: { label: "LION", color: "#d97706", background: "#fff7e6" },
+  anteraja: { label: "anteraja", color: "#e34b35", background: "#fff1ed" },
+  pos: { label: "POS", color: "#e87524", background: "#fff4e9" },
+  ncs: { label: "NCS", color: "#1d4ed8", background: "#eff6ff" },
+  rex: { label: "REX", color: "#dc2626", background: "#fff1f2" },
+  rpx: { label: "RPX", color: "#1d4ed8", background: "#eff6ff" },
+  sentral: { label: "SENTRAL", color: "#b45309", background: "#fffbeb" },
+  star: { label: "STAR", color: "#2563eb", background: "#eff6ff" },
+  wahana: { label: "WAHANA", color: "#15803d", background: "#f0fdf4" },
+  spx: { label: "SPX", color: "#ee4d2d", background: "#fff1ed" },
+};
 
 export default function CheckoutExperience({ cart, vouchers, defaultItemWeightGram }: {
   cart: CartSnapshot; vouchers: CheckoutVoucher[]; defaultItemWeightGram: number;
@@ -68,12 +87,17 @@ export default function CheckoutExperience({ cart, vouchers, defaultItemWeightGr
             <p className="mt-2 text-[10px] leading-5 text-slate-400">Berat saat ini memakai estimasi {defaultItemWeightGram.toLocaleString("id-ID")} gram per item karena berat produk belum diatur di katalog. Tarif akhir dapat berubah mengikuti berat paket aktual.</p>
             {rateError && <p role="alert" className="mt-3 text-[11px] text-rose-600">{rateError}</p>}
             {rates.length > 0 && <div className="mt-5 space-y-2">
-              <p className="text-[11px] font-semibold text-slate-800">Pilih layanan pengiriman</p>
+              <p className="text-[11px] font-semibold text-slate-800">5 pilihan ongkir termurah</p>
               {rates.map((rate, index) => {
                 const active = selectedRate === rate;
                 return <button key={`${rate.courierCode}-${rate.service}-${index}`} type="button" onClick={() => setSelectedRate(rate)}
                   className={`flex w-full items-center justify-between gap-3 border p-3 text-left transition ${active ? "border-slate-950 bg-slate-50" : "border-slate-200 hover:border-slate-400"}`}>
-                  <span className="min-w-0"><span className="block text-xs font-semibold text-slate-900">{rate.courierName} · {rate.service}</span><span className="mt-1 block text-[10px] text-slate-500">{rate.description}{rate.etd ? ` · Estimasi ${rate.etd}` : ""}</span></span>
+                  <span className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-12 w-[76px] shrink-0 items-center justify-center rounded-md px-1 text-[11px] font-extrabold tracking-tight" style={{ color: courierBrand[rate.courierCode.toLowerCase()]?.color ?? "#334155", backgroundColor: courierBrand[rate.courierCode.toLowerCase()]?.background ?? "#f1f5f9" }}>
+                      {courierBrand[rate.courierCode.toLowerCase()]?.label ?? rate.courierName}
+                    </span>
+                    <span className="min-w-0"><span className="block text-xs font-semibold text-slate-900">{rate.courierName} · {rate.service}</span><span className="mt-1 block text-[10px] text-slate-500">{rate.description}{rate.etd ? ` · Estimasi ${rate.etd}` : ""}</span></span>
+                  </span>
                   <span className="shrink-0 text-xs font-semibold text-slate-950">{money(rate.cost)}</span>
                 </button>;
               })}
