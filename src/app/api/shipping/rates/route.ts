@@ -7,7 +7,7 @@ export async function POST(request: NextRequest) {
   const apiKey = process.env.RAJAONGKIR_API_KEY;
   const origin = process.env.RAJAONGKIR_ORIGIN_ID;
   if (!apiKey) return NextResponse.json({ message: "RAJAONGKIR_API_KEY belum dikonfigurasi di server." }, { status: 503 });
-  if (!origin || !/^\\d+$/.test(origin)) {
+  if (!origin || !/^\d+$/.test(origin)) {
     return NextResponse.json({ message: "ID asal gudang Tamansari belum diverifikasi. Atur RAJAONGKIR_ORIGIN_ID di .env.local." }, { status: 503 });
   }
 
