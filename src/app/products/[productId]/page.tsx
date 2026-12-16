@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, Check, Heart, ShoppingBag, Star } from "lucide-r
 import { notFound } from "next/navigation";
 
 import { db } from "@/db/client";
-import { categories, inventories, orderItems, orders, productCategories, productImages, productVariants, products, reviews, stores } from "@/db/schema";
+import { categories, customers, inventories, orderItems, orders, productCategories, productImages, productVariants, products, reviews, stores } from "@/db/schema";
 import StorefrontNavbar from "@/components/storefront/storefront-navbar";
 
 const money = (value: string | null) =>
@@ -72,6 +72,24 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       eq(reviews.storeId, store.id),
       eq(reviews.status, "approved"),
     ));
+
+  const reviewRows = await db.select({
+    id: reviews.id,
+    rating: reviews.rating,
+    title: reviews.title,
+    body: reviews.body,
+    createdAt: reviews.createdAt,
+    customerName: customers.fullName,
+  })
+    .from(reviews)
+    .innerJoin(customers, eq(customers.id, reviews.customerId))
+    .where(and(
+      eq(reviews.productId, product.id),
+      eq(reviews.storeId, store.id),
+      eq(reviews.status, "approved"),
+    ))
+    .orderBy(asc(reviews.createdAt))
+    .limit(12);
 
   const imageUrl = images[0]?.url || fallbackImage;
   const discounted = product.compareAtPrice && Number(product.compareAtPrice) > Number(product.price);
@@ -140,6 +158,49 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <Link href="/#products" className="mt-10 inline-flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-black">Lanjut jelajahi produk <ArrowRight size={14}/></Link>
           </div>
         </div>
+
+        <section id="reviews" className="mt-20 border-t border-slate-200 pt-12">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">Customer feedback</p>
+              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">Ulasan pelanggan</h2>
+              <p className="mt-2 text-sm text-slate-500">Cerita dan pengalaman pelanggan setelah menggunakan produk ini.</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <Star size={22} className="text-amber-500" fill="currentColor" strokeWidth={1.5}/>
+              <div>
+                <p className="text-xl font-semibold leading-none text-slate-950">{Number(ratingSummary?.count ?? 0) > 0 ? Number(ratingSummary.average).toFixed(1) : "—"}<span className="ml-1 text-xs font-normal text-slate-500">/ 5</span></p>
+                <p className="mt-1 text-[11px] text-slate-500">{Number(ratingSummary?.count ?? 0).toLocaleString("id-ID")} penilaian</p>
+              </div>
+            </div>
+          </div>
+
+          {reviewRows.length > 0 ? (
+            <div className="mt-8 divide-y divide-slate-200 border-y border-slate-200">
+              {reviewRows.map((review) => (
+                <article key={review.id} className="grid gap-3 py-6 sm:grid-cols-[190px_1fr] sm:gap-8">
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900">{review.customerName}</p>
+                    <p className="mt-1 text-[11px] text-slate-400">{new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric" }).format(review.createdAt)}</p>
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-1" aria-label={`Rating ${review.rating} dari 5`}>
+                      {Array.from({ length: 5 }, (_, index) => <Star key={index} size={13} strokeWidth={1.5} className={index < Number(review.rating) ? "fill-amber-400 text-amber-400" : "text-slate-300"}/>)}
+                    </div>
+                    {review.title && <h3 className="mt-2 text-sm font-semibold text-slate-900">{review.title}</h3>}
+                    {review.body && <p className="mt-1 whitespace-pre-line text-sm leading-6 text-slate-600">{review.body}</p>}
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-8 border border-dashed border-slate-200 px-6 py-12 text-center">
+              <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-slate-50"><Star size={17} className="text-slate-400"/></div>
+              <h3 className="mt-4 text-sm font-semibold text-slate-800">Belum ada ulasan</h3>
+              <p className="mt-1 text-xs text-slate-500">Jadilah pelanggan pertama yang membagikan pengalamanmu.</p>
+            </div>
+          )}
+        </section>
       </div>
     </main>
   );
