@@ -18,7 +18,7 @@ export const products = pgTable("CORE_Products", {
   id: uuid("id").defaultRandom().primaryKey(), storeId: uuid("store_id").notNull().references(() => stores.id, { onDelete: "cascade" }),
   brandId: uuid("brand_id").references(() => brands.id, { onDelete: "set null" }), name: varchar("name", { length: 220 }).notNull(),
   slug: varchar("slug", { length: 240 }).notNull(), productType: varchar("product_type", { length: 20 }).default("physical").notNull(),
-  description: text("description"), status: varchar("status", { length: 24 }).default("draft").notNull(),
+  description: text("description"), weightGram: numeric("weight_gram", { precision: 10, scale: 0 }).default("1000").notNull(), status: varchar("status", { length: 24 }).default("draft").notNull(),
   isFeatured: boolean("is_featured").default(false).notNull(), ...ts,
 }, (t) => [uniqueIndex("CORE_Products_store_slug_uq").on(t.storeId, t.slug), index("CORE_Products_store_status_idx").on(t.storeId, t.status), index("CORE_Products_store_brand_idx").on(t.storeId, t.brandId)]);
 
