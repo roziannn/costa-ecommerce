@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { and, asc, eq, notInArray, sql } from "drizzle-orm";
-import { ArrowLeft, ArrowRight, Check, Heart, ShoppingBag } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Heart, ShoppingBag, Star } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { db } from "@/db/client";
-import { categories, inventories, orderItems, orders, productCategories, productImages, productVariants, products, stores } from "@/db/schema";
+import { categories, inventories, orderItems, orders, productCategories, productImages, productVariants, products, reviews, stores } from "@/db/schema";
 import StorefrontNavbar from "@/components/storefront/storefront-navbar";
 
 const money = (value: string | null) =>
@@ -62,6 +62,17 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       notInArray(orders.status, ["pending", "cancelled", "canceled", "failed", "refunded"]),
     ));
 
+  const [ratingSummary] = await db.select({
+    average: sql<string>`coalesce(avg(${reviews.rating}::numeric), 0)`,
+    count: sql<string>`count(${reviews.id})`,
+  })
+    .from(reviews)
+    .where(and(
+      eq(reviews.productId, product.id),
+      eq(reviews.storeId, store.id),
+      eq(reviews.status, "approved"),
+    ));
+
   const imageUrl = images[0]?.url || fallbackImage;
   const discounted = product.compareAtPrice && Number(product.compareAtPrice) > Number(product.price);
   const discount = discounted ? Math.round((1 - Number(product.price) / Number(product.compareAtPrice)) * 100) : 0;
@@ -104,7 +115,17 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               <h2 className="text-xs font-semibold text-slate-900">Deskripsi produk</h2>
               <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600">{product.description || "Produk pilihan Costa untuk menemani keseharianmu."}</p>
             </div>
-            <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs"><span className="font-medium text-slate-600">{Number(sales?.quantity ?? 0).toLocaleString("id-ID")} terjual</span><span className="h-3 w-px bg-slate-200" /><span className="text-slate-500">SKU: {product.sku}</span></div>
+            <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
+              <span className="inline-flex items-center gap-1.5 text-slate-700">
+                <Star size={14} fill={Number(ratingSummary?.count ?? 0) > 0 ? "currentColor" : "none"} strokeWidth={1.7} className="text-amber-500"/>
+                <span className="font-semibold">{Number(ratingSummary?.count ?? 0) > 0 ? Number(ratingSummary.average).toFixed(1) : "—"}</span>
+                <span className="text-slate-500">({Number(ratingSummary?.count ?? 0).toLocaleString("id-ID")} penilaian)</span>
+              </span>
+              <span className="h-3 w-px bg-slate-200" />
+              <span className="font-medium text-slate-600">{Number(sales?.quantity ?? 0).toLocaleString("id-ID")} terjual</span>
+              <span className="h-3 w-px bg-slate-200" />
+              <span className="text-slate-500">SKU: {product.sku}</span>
+            </div>
             <div className="mt-4 flex items-center gap-2 text-xs">
               {inStock ? <><span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-50 text-emerald-700"><Check size={12}/></span><span className="font-medium text-slate-700">Tersedia</span><span className="text-slate-400">· Stok {Number(product.stock)}</span></> : <span className="font-medium text-rose-600">Stok habis</span>}
             </div>
