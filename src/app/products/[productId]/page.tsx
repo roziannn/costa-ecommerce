@@ -1,12 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { and, asc, eq, notInArray, sql } from "drizzle-orm";
-import { ArrowLeft, ArrowRight, Check, Heart, ShoppingBag, Star } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Heart, Star } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { db } from "@/db/client";
 import { categories, customers, inventories, orderItems, orders, productCategories, productImages, productVariants, products, reviews, stores } from "@/db/schema";
 import StorefrontNavbar from "@/components/storefront/storefront-navbar";
+import AddToCartButton from "@/components/storefront/add-to-cart-button";
 
 const money = (value: string | null) =>
   new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value ?? 0));
@@ -22,6 +23,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   const [product] = await db.select({
     id: products.id,
+    variantId: productVariants.id,
     name: products.name,
     slug: products.slug,
     description: products.description,
@@ -148,9 +150,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               {inStock ? <><span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-50 text-emerald-700"><Check size={12}/></span><span className="font-medium text-slate-700">Tersedia</span><span className="text-slate-400">· Stok {Number(product.stock)}</span></> : <span className="font-medium text-rose-600">Stok habis</span>}
             </div>
             <div className="mt-8 grid gap-3 sm:grid-cols-[1fr_auto]">
-              <button type="button" disabled={!inStock} className="inline-flex h-12 items-center justify-center gap-2 bg-slate-950 px-6 text-xs font-semibold text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:bg-slate-300">
-                <ShoppingBag size={16}/> Tambahkan ke keranjang
-              </button>
+              <AddToCartButton variantId={product.variantId} disabled={!inStock}/>
               <button type="button" aria-label="Simpan produk" className="inline-flex h-12 w-12 items-center justify-center border border-slate-200 text-slate-700 transition hover:border-slate-400 hover:text-black">
                 <Heart size={17} strokeWidth={1.6}/>
               </button>
