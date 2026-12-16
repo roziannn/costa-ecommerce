@@ -169,7 +169,7 @@ export default function CheckoutForm({ onShippingDestinationChange }: { onShippi
       })
       .finally(() => { if (!controller.signal.aborted) setLoadingShippingDestinations(false); });
     return () => controller.abort();
-  }, [district, regency, province, onShippingDestinationChange]);
+  }, [district, regency, province]);
 
   const update = (key: keyof typeof form, value: string) => setForm((current) => ({ ...current, [key]: value }));
 
