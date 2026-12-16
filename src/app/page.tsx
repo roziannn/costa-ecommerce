@@ -117,7 +117,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
               {flashSaleProducts.map((product, index) => {
                 const discount = Math.round((1 - Number(product.price) / Number(product.compareAtPrice)) * 100);
                 return (
-                  <article key={product.id} className="group">
+                  <Link key={product.id} href={`/products/${product.id}`} className="group block">
                     <div className="relative aspect-[4/5] overflow-hidden bg-[#e5e7e2]">
                       <Image unoptimized src={product.imageUrl || fallbackImages[index % fallbackImages.length]} alt={product.name} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" className="object-cover transition duration-700 group-hover:scale-[1.04]"/>
                       <span className="absolute left-3 top-3 bg-slate-950 px-2.5 py-1.5 text-[10px] font-semibold text-white">-{discount}%</span>
@@ -130,7 +130,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
                         <span className="text-[11px] text-slate-400 line-through">{money(product.compareAtPrice)}</span>
                       </div>
                     </div>
-                  </article>
+                  </Link>
                 );
               })}
             </div>
