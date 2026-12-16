@@ -143,7 +143,7 @@ export default function CheckoutForm({ onShippingDestinationChange }: { onShippi
     setShippingDestination(null);
     setShippingDestinations([]);
     onShippingDestinationChange?.(null);
-    if (!district || !regency || !province) return;
+    if (!district || !regency || !province) { setLoadingShippingDestinations(false); return; }
     const controller = new AbortController();
     setLoadingShippingDestinations(true);
     const keyword = `${district.name} ${regency.name}`;
@@ -162,7 +162,9 @@ export default function CheckoutForm({ onShippingDestinationChange }: { onShippi
           return (!city || city.includes(normalizedCity) || normalizedCity.includes(city))
             && (!kecamatan || kecamatan.includes(normalizedDistrict) || normalizedDistrict.includes(kecamatan));
         });
-        setShippingDestinations(matches.length ? matches : items);
+        setShippingDestinations(matches);
+        if (!matches.length) setApiError("Kelurahan tujuan tidak ditemukan di RajaOngkir. Periksa kecamatan dan kabupaten/kota yang dipilih.");
+        else setApiError("");
       })
       .catch((error: unknown) => {
         if (error instanceof Error && error.name !== "AbortError") setApiError("Tujuan pengiriman RajaOngkir gagal dimuat. Coba pilih ulang kecamatan.");
