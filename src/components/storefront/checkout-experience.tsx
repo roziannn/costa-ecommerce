@@ -39,7 +39,7 @@ export default function CheckoutExperience({ cart, vouchers, defaultItemWeightGr
   const [selectedRate, setSelectedRate] = useState<ShippingRate | null>(null);
   const [calculating, setCalculating] = useState(false);
   const [rateError, setRateError] = useState("");
-  const weight = useMemo(() => Math.max(1, Math.ceil(cart.items.reduce((sum, item) => sum + item.quantity, 0) * defaultItemWeightGram)), [cart.items, defaultItemWeightGram]);
+  const weight = useMemo(() => Math.max(1, Math.ceil(cart.items.reduce((sum, item) => sum + item.quantity * (item.weightGram || defaultItemWeightGram), 0))), [cart.items, defaultItemWeightGram]);
 
   async function calculateRates() {
     const destinationId = Number(destination?.id ?? destination?.destination_id);
@@ -90,7 +90,7 @@ export default function CheckoutExperience({ cart, vouchers, defaultItemWeightGr
                 {calculating && <LoaderCircle size={13} className="animate-spin"/>} Hitung ongkir
               </button>
             </div>
-            <p className="mt-2 text-[10px] leading-5 text-slate-400">Berat saat ini memakai estimasi {defaultItemWeightGram.toLocaleString("id-ID")} gram per item karena berat produk belum diatur di katalog. Tarif akhir dapat berubah mengikuti berat paket aktual.</p>
+            <p className="mt-2 text-[10px] leading-5 text-slate-400">Berat paket dihitung dari berat masing-masing produk di katalog dikalikan jumlah item. Tarif akhir dapat berubah mengikuti berat paket aktual.</p>
             {rateError && <p role="alert" className="mt-3 text-[11px] text-rose-600">{rateError}</p>}
             {rates.length > 0 && <div className="mt-5 space-y-2">
               <p className="text-[11px] font-semibold text-slate-800">5 pilihan ongkir termurah</p>
