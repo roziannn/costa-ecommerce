@@ -15,32 +15,66 @@ const links = [
 
 export default function StorefrontNavbar() {
   const [open, setOpen] = useState(false);
+  const [language, setLanguage] = useState("id");
   const { isSignedIn, isLoaded } = useUser();
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/60 bg-white/65 shadow-[0_8px_30px_rgba(15,23,42,0.04)] backdrop-blur-2xl backdrop-saturate-150">
-      <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
-        <Link href="/" className="group flex items-center gap-3" aria-label="Costa home">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-950 text-white"><ShoppingBag size={19} strokeWidth={1.8} /></span>
-          <span className="leading-none"><span className="block text-[18px] font-extrabold tracking-[0.2em] text-slate-950">COSTA</span><span className="mt-1 block text-[9px] font-medium tracking-normal text-slate-500">goods & living</span></span>
-        </Link>
-
-        <nav className="hidden items-center gap-9 md:flex">
-          {links.map((link) => <Link key={link.href} href={link.href} className="text-[13px] font-bold uppercase tracking-[0.04em] text-slate-700 transition hover:text-slate-950">{link.label}</Link>)}
-        </nav>
-
-        <div className="hidden items-center gap-3 md:flex">
-          <form action="/" method="get" className="relative mr-1">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input name="q" aria-label="Cari produk" placeholder="Cari produk..." className="h-10 w-40 rounded-full border border-slate-200 bg-slate-50 pl-9 pr-4 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:bg-white lg:w-48" />
-          </form>
-          <Link href="/sign-in" aria-label="Keranjang" className="relative flex h-10 w-10 items-center justify-center rounded-full text-slate-700 transition hover:bg-slate-100"><ShoppingBag size={18} strokeWidth={1.7} /></Link>
-          {isLoaded && (isSignedIn ? <UserButton afterSignOutUrl="/" /> : <Link href="/sign-in" className="rounded-full bg-slate-950 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-700">Masuk</Link>)}
+    <header className="sticky top-0 z-50">
+      <div className="relative flex min-h-10 items-center justify-center bg-[#111111] px-3 py-2 text-center text-[10px] font-medium tracking-wide text-white sm:px-5 sm:text-xs">
+        <div className="flex items-center gap-2">
+          <Truck size={15} strokeWidth={1.7} />
+          <span>Temukan pilihan favoritmu dan nikmati pengalaman belanja yang nyaman bersama Costa.</span>
         </div>
-
-        <button type="button" onClick={() => setOpen(!open)} aria-label={open ? "Tutup menu" : "Buka menu"} className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-700 md:hidden">{open ? <X size={19}/> : <Menu size={19}/>}</button>
+        <label className="absolute right-3 top-1/2 hidden -translate-y-1/2 items-center gap-1.5 sm:flex">
+          <span className="sr-only">Pilih bahasa</span>
+          <select
+            aria-label="Pilih bahasa"
+            value={language}
+            onChange={(event) => setLanguage(event.target.value)}
+            className="cursor-pointer appearance-none border-0 bg-transparent py-1 pl-1 pr-1 text-[11px] font-semibold text-white outline-none"
+          >
+            <option value="id" className="text-slate-900">🇮🇩 ID</option>
+            <option value="en" className="text-slate-900">🇬🇧 EN</option>
+          </select>
+        </label>
       </div>
-      <div className="flex min-h-10 items-center justify-center gap-2 bg-[#111111] px-4 py-2 text-center text-[10px] font-medium tracking-wide text-white sm:text-xs"><Truck size={15} strokeWidth={1.7} /><span>Temukan pilihan favoritmu dan nikmati pengalaman belanja yang nyaman bersama Costa.</span></div>\n      {open && <div className="border-t border-slate-100 bg-white px-5 pb-5 pt-3 md:hidden"><nav className="flex flex-col">{links.map((link) => <Link key={link.href} href={link.href} onClick={() => setOpen(false)} className="border-b border-slate-100 py-3 text-sm font-bold uppercase tracking-[0.04em] text-slate-700">{link.label}</Link>)}</nav><form action="/" method="get" className="relative mt-4"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/><input name="q" placeholder="Cari produk..." className="h-11 w-full rounded-full border border-slate-200 bg-slate-50 pl-9 pr-4 text-sm outline-none focus:border-slate-400"/></form><div className="mt-4">{isSignedIn ? <div className="flex items-center gap-3"><UserButton afterSignOutUrl="/"/><span className="text-xs text-slate-500">Akun saya</span></div> : <Link href="/sign-in" className="flex items-center justify-center gap-2 rounded-full bg-slate-950 px-5 py-3 text-sm font-semibold text-white">Masuk <ArrowRight size={15}/></Link>}</div></div>}
+
+      <div className="border-b border-white/60 bg-white/65 shadow-[0_8px_30px_rgba(15,23,42,0.04)] backdrop-blur-2xl backdrop-saturate-150">
+        <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
+          <Link href="/" className="group flex items-center gap-3" aria-label="Costa home">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-950 text-white"><ShoppingBag size={19} strokeWidth={1.8} /></span>
+            <span className="leading-none"><span className="block text-[18px] font-extrabold tracking-[0.2em] text-slate-950">COSTA</span><span className="mt-1 block text-[9px] font-medium tracking-normal text-slate-500">goods & living</span></span>
+          </Link>
+
+          <nav className="hidden items-center gap-9 md:flex">
+            {links.map((link) => <Link key={link.label} href={link.href} className="text-[13px] font-bold uppercase tracking-[0.04em] text-slate-700 transition hover:text-slate-950">{link.label}</Link>)}
+          </nav>
+
+          <div className="hidden items-center gap-3 md:flex">
+            <form action="/" method="get" className="relative mr-1">
+              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input name="q" aria-label="Cari produk" placeholder="Cari produk..." className="h-10 w-40 rounded-full border border-slate-200 bg-slate-50 pl-9 pr-4 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:bg-white lg:w-48" />
+            </form>
+            <Link href="/sign-in" aria-label="Keranjang" className="relative flex h-10 w-10 items-center justify-center rounded-full text-slate-700 transition hover:bg-slate-100"><ShoppingBag size={18} strokeWidth={1.7} /></Link>
+            {isLoaded && (isSignedIn ? <UserButton afterSignOutUrl="/" /> : <Link href="/sign-in" className="rounded-full bg-slate-950 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-700">Masuk</Link>)}
+          </div>
+
+          <button type="button" onClick={() => setOpen(!open)} aria-label={open ? "Tutup menu" : "Buka menu"} className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-700 md:hidden">{open ? <X size={19}/> : <Menu size={19}/>}</button>
+        </div>
+      </div>
+
+      {open && <div className="border-t border-slate-100 bg-white px-5 pb-5 pt-3 md:hidden">
+        <nav className="flex flex-col">{links.map((link) => <Link key={link.label} href={link.href} onClick={() => setOpen(false)} className="border-b border-slate-100 py-3 text-sm font-bold uppercase tracking-[0.04em] text-slate-700">{link.label}</Link>)}</nav>
+        <form action="/" method="get" className="relative mt-4"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/><input name="q" placeholder="Cari produk..." className="h-11 w-full rounded-full border border-slate-200 bg-slate-50 pl-9 pr-4 text-sm outline-none focus:border-slate-400"/></form>
+        <div className="mt-4 flex items-center justify-between">
+          <label className="flex items-center gap-2 text-xs font-medium text-slate-600">Bahasa
+            <select aria-label="Pilih bahasa" value={language} onChange={(event) => setLanguage(event.target.value)} className="rounded-md border border-slate-200 bg-white px-2 py-2 text-xs font-semibold text-slate-800">
+              <option value="id">🇮🇩 Indonesia</option><option value="en">🇬🇧 English</option>
+            </select>
+          </label>
+          {isSignedIn ? <div className="flex items-center gap-3"><UserButton afterSignOutUrl="/"/><span className="text-xs text-slate-500">Akun saya</span></div> : <Link href="/sign-in" className="flex items-center justify-center gap-2 rounded-full bg-slate-950 px-5 py-3 text-sm font-semibold text-white">Masuk <ArrowRight size={15}/></Link>}
+        </div>
+      </div>}
     </header>
   );
 }
