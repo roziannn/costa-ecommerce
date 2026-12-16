@@ -5,6 +5,12 @@ import { Check, ChevronDown, LoaderCircle, Search } from "lucide-react";
 
 type Region = { code: string; name: string };
 type RegionResponse = { data?: Region[] };
+export type ShippingDestination = {
+  id?: number; destination_id?: number; label?: string; name?: string;
+  province_name?: string; city_name?: string; district_name?: string;
+  subdistrict_name?: string; zip_code?: string; postal_code?: string;
+};
+type DestinationResponse = { data?: ShippingDestination[]; message?: string };
 
 const API = "/api/regions";
 
@@ -85,7 +91,7 @@ function RegionSelect({
   );
 }
 
-export default function CheckoutForm() {
+export default function CheckoutForm({ onShippingDestinationChange }: { onShippingDestinationChange?: (destination: ShippingDestination | null) => void }) {
   const [form, setForm] = useState({ name: "", email: "", phone: "", address: "", postalCode: "", notes: "" });
   const [provinces, setProvinces] = useState<Region[]>([]);
   const [regencies, setRegencies] = useState<Region[]>([]);
@@ -93,6 +99,9 @@ export default function CheckoutForm() {
   const [province, setProvince] = useState<Region | null>(null);
   const [regency, setRegency] = useState<Region | null>(null);
   const [district, setDistrict] = useState<Region | null>(null);
+  const [shippingDestinations, setShippingDestinations] = useState<ShippingDestination[]>([]);
+  const [shippingDestination, setShippingDestination] = useState<ShippingDestination | null>(null);
+  const [loadingShippingDestinations, setLoadingShippingDestinations] = useState(false);
   const [loading, setLoading] = useState({ provinces: true, regencies: false, districts: false });
   const [apiError, setApiError] = useState("");
 
@@ -130,6 +139,38 @@ export default function CheckoutForm() {
     return () => controller.abort();
   }, [regency]);
 
+  useEffect(() => {
+    setShippingDestination(null);
+    setShippingDestinations([]);
+    onShippingDestinationChange?.(null);
+    if (!district || !regency || !province) return;
+    const controller = new AbortController();
+    setLoadingShippingDestinations(true);
+    const keyword = `${district.name} ${regency.name}`;
+    fetch(`/api/shipping/destinations?search=${encodeURIComponent(keyword)}`, { signal: controller.signal })
+      .then(async (response) => {
+        const result = await response.json() as DestinationResponse;
+        if (!response.ok) throw new Error(result.message || "Tujuan pengiriman gagal dimuat.");
+        return result.data ?? [];
+      })
+      .then((items) => {
+        const normalizedCity = regency.name.toLocaleLowerCase("id");
+        const normalizedDistrict = district.name.toLocaleLowerCase("id");
+        const matches = items.filter((item) => {
+          const city = (item.city_name ?? "").toLocaleLowerCase("id");
+          const kecamatan = (item.district_name ?? "").toLocaleLowerCase("id");
+          return (!city || city.includes(normalizedCity) || normalizedCity.includes(city))
+            && (!kecamatan || kecamatan.includes(normalizedDistrict) || normalizedDistrict.includes(kecamatan));
+        });
+        setShippingDestinations(matches.length ? matches : items);
+      })
+      .catch((error: unknown) => {
+        if (error instanceof Error && error.name !== "AbortError") setApiError("Tujuan pengiriman RajaOngkir gagal dimuat. Coba pilih ulang kecamatan.");
+      })
+      .finally(() => { if (!controller.signal.aborted) setLoadingShippingDestinations(false); });
+    return () => controller.abort();
+  }, [district, regency, province, onShippingDestinationChange]);
+
   const update = (key: keyof typeof form, value: string) => setForm((current) => ({ ...current, [key]: value }));
 
   return (
@@ -142,6 +183,7 @@ export default function CheckoutForm() {
         <RegionSelect label="Provinsi" placeholder="Cari provinsi..." options={provinces} value={province} loading={loading.provinces} onChange={(option) => { setProvince(option); setRegency(null); setDistrict(null); setApiError(""); }}/>
         <RegionSelect label="Kabupaten / Kota" placeholder="Cari kabupaten atau kota..." options={regencies} value={regency} disabled={!province} loading={loading.regencies} onChange={(option) => { setRegency(option); setDistrict(null); setApiError(""); }}/>
         <RegionSelect label="Kecamatan" placeholder="Cari kecamatan..." options={districts} value={district} disabled={!regency} loading={loading.districts} onChange={(option) => { setDistrict(option); setApiError(""); }}/>
+        {district && <label className="block sm:col-span-2"><span className="mb-2 block text-[11px] font-medium text-slate-700">Kelurahan / tujuan pengiriman<span className="ml-1 text-rose-500">*</span></span><select required value={String(shippingDestination?.id ?? shippingDestination?.destination_id ?? "")} disabled={loadingShippingDestinations || shippingDestinations.length === 0} onChange={(event) => { const selected = shippingDestinations.find((item) => String(item.id ?? item.destination_id) === event.target.value) ?? null; setShippingDestination(selected); onShippingDestinationChange?.(selected); if (selected?.zip_code || selected?.postal_code) update("postalCode", String(selected.zip_code ?? selected.postal_code)); }} className="h-11 w-full border border-slate-200 bg-white px-3 text-xs outline-none focus:border-slate-500 disabled:bg-slate-50"><option value="">{loadingShippingDestinations ? "Memuat tujuan RajaOngkir..." : shippingDestinations.length ? "Pilih kelurahan / tujuan pengiriman" : "Tujuan pengiriman tidak ditemukan"}</option>{shippingDestinations.map((item, index) => <option key={item.id ?? item.destination_id ?? index} value={String(item.id ?? item.destination_id ?? "")}>{item.subdistrict_name ?? item.label ?? item.name ?? "Tujuan"}{item.zip_code ? ` · ${item.zip_code}` : ""}</option>)}</select><p className="mt-1 text-[10px] text-slate-400">Tujuan ini digunakan untuk menghitung tarif kurir RajaOngkir.</p></label>}
         <label className="block"><span className="mb-2 block text-[11px] font-medium text-slate-700">Kode pos<span className="ml-1 text-rose-500">*</span></span><input required inputMode="numeric" maxLength={5} pattern="[0-9]{5}" autoComplete="postal-code" value={form.postalCode} onChange={(event) => update("postalCode", event.target.value.replace(/\\D/g, "").slice(0, 5))} placeholder="Contoh: 17530" className="h-11 w-full border border-slate-200 bg-white px-3 text-xs outline-none transition placeholder:text-slate-400 focus:border-slate-500"/></label>
         <label className="block sm:col-span-2"><span className="mb-2 block text-[11px] font-medium text-slate-700">Catatan pesanan <span className="font-normal text-slate-400">(opsional)</span></span><textarea rows={2} value={form.notes} onChange={(event) => update("notes", event.target.value)} placeholder="Catatan untuk penjual atau kurir" className="w-full resize-y border border-slate-200 bg-white px-3 py-3 text-xs outline-none transition placeholder:text-slate-400 focus:border-slate-500"/></label>
       </div>
