@@ -130,6 +130,14 @@ export default function CheckoutExperience({ cart, vouchers, defaultItemWeightGr
             </div>}
           </div>
         </section>
+
+        <section className="border border-slate-200 bg-white p-5 sm:p-7">
+          <h2 className="text-sm font-semibold text-slate-950">Metode pembayaran</h2>
+          <p className="mt-1 text-[11px] text-slate-500">Metode pembayaran akan tersedia setelah konfigurasi toko diaktifkan.</p>
+          <div className="mt-6 flex items-start gap-3 border border-dashed border-slate-200 bg-slate-50 p-4">
+            <span className="text-[11px] leading-5 text-slate-500">Pembayaran belum dikonfigurasi. Pesanan belum dapat dikirim atau dibayar dari halaman ini.</span>
+          </div>
+        </section>
       </div>
       <CheckoutOrderSummary cart={cart} vouchers={vouchers} shippingRate={selectedRate}/>
     </>
