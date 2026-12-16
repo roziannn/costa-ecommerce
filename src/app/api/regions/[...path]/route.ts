@@ -8,7 +8,10 @@ export async function GET(
   { params }: { params: Promise<{ path: string[] }> },
 ) {
   const { path } = await params;
-  const segments = (path ?? []).map((segment, index) =>\n    index === (path?.length ?? 0) - 1 ? segment.replace(/\\.json$/i, "") : segment,\n  );\n  const [level, code] = segments;
+  const segments = (path ?? []).map((segment, index) =>
+    index === (path?.length ?? 0) - 1 ? segment.replace(/\.json$/i, "") : segment,
+  );
+  const [level, code] = segments;
 
   if (!level || !allowedLevels.has(level)) {
     return NextResponse.json({ message: "Level wilayah tidak valid." }, { status: 400 });
