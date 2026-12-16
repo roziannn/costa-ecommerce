@@ -109,7 +109,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
               <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-400">Penawaran terbatas</p>
               <div className="mt-3 flex items-center gap-3">
                 <h2 className="font-serif text-4xl italic tracking-tight text-slate-900">Flash Sale.</h2>
-                <span className="rounded-full bg-slate-950 px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-white">Promo pilihan</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 px-3 py-1.5 text-[10px] font-semibold tabular-nums text-white"><Clock3 size={12} strokeWidth={2}/><span>00 : 00 : 00</span></span>
               </div>
               <p className="mt-2 text-xs text-slate-500">Nikmati harga spesial untuk produk pilihan Costa.</p>
             </div>
