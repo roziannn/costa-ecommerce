@@ -94,6 +94,8 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
       </section>
 
 
+      <section className="border-b border-slate-100 bg-white"><div className="mx-auto grid max-w-[1440px] gap-6 px-5 py-7 sm:grid-cols-3 sm:px-8 lg:px-12"><div className="flex items-center gap-3"><PackageCheck size={19} strokeWidth={1.5}/><div><p className="text-xs font-semibold">Pilihan terkurasi</p><p className="mt-1 text-[10px] text-slate-500">Produk pilihan untuk keseharian</p></div></div><div className="flex items-center gap-3"><Truck size={19} strokeWidth={1.5}/><div><p className="text-xs font-semibold">Pengiriman praktis</p><p className="mt-1 text-[10px] text-slate-500">Informasi pesanan yang jelas</p></div></div><div className="flex items-center gap-3"><ShieldCheck size={19} strokeWidth={1.5}/><div><p className="text-xs font-semibold">Belanja nyaman</p><p className="mt-1 text-[10px] text-slate-500">Pengalaman belanja yang sederhana</p></div></div></div></section>
+
       <section id="flash-sale" className="bg-[#f1f2ef] py-16 sm:py-20">
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
           <div className="mb-9 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -137,8 +139,6 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
           )}
         </div>
       </section>
-
-      <section className="border-b border-slate-100 bg-white"><div className="mx-auto grid max-w-[1440px] gap-6 px-5 py-7 sm:grid-cols-3 sm:px-8 lg:px-12"><div className="flex items-center gap-3"><PackageCheck size={19} strokeWidth={1.5}/><div><p className="text-xs font-semibold">Pilihan terkurasi</p><p className="mt-1 text-[10px] text-slate-500">Produk pilihan untuk keseharian</p></div></div><div className="flex items-center gap-3"><Truck size={19} strokeWidth={1.5}/><div><p className="text-xs font-semibold">Pengiriman praktis</p><p className="mt-1 text-[10px] text-slate-500">Informasi pesanan yang jelas</p></div></div><div className="flex items-center gap-3"><ShieldCheck size={19} strokeWidth={1.5}/><div><p className="text-xs font-semibold">Belanja nyaman</p><p className="mt-1 text-[10px] text-slate-500">Pengalaman belanja yang sederhana</p></div></div></div></section>
 
       <section id="categories" className="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12"><div className="mb-9 flex items-end justify-between"><div><p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-400">Explore the edit</p><h2 className="mt-3 font-serif text-3xl italic tracking-tight text-slate-900">Browse by category</h2></div><span className="hidden text-xs text-slate-400 sm:block">Discover something you’ll love</span></div>{categoryRows.length ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">{categoryRows.map((category, index) => <Link key={category.id} href="#products" className="group flex min-h-28 flex-col justify-between border border-slate-200 bg-[#fafaf8] p-4 transition hover:border-slate-400 hover:bg-white"><span className="text-[10px] text-slate-400">0{index + 1}</span><span className="flex items-center justify-between text-sm font-medium text-slate-800">{category.name}<ChevronRight size={15} className="text-slate-400 transition group-hover:translate-x-1"/></span></Link>)}</div> : <p className="text-sm text-slate-500">Kategori produk akan tampil di sini setelah ditambahkan dari dashboard admin.</p>}</section>
 
