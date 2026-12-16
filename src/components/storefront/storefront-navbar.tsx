@@ -47,7 +47,7 @@ export default function StorefrontNavbar() {
           </Link>
 
           <nav className="hidden items-center gap-9 md:flex">
-            {links.map((link) => <Link key={link.label} href={link.href} className="text-[13px] font-bold uppercase tracking-[0.04em] text-slate-700 transition hover:text-slate-950">{link.label}</Link>)}
+            {links.map((link) => <Link key={link.label} href={link.href} className="text-[13px] font-semibold tracking-normal text-slate-700 transition hover:text-slate-950">{link.label}</Link>)}
           </nav>
 
           <div className="hidden items-center gap-3 md:flex">
@@ -64,7 +64,7 @@ export default function StorefrontNavbar() {
       </div>
 
       {open && <div className="border-t border-slate-100 bg-white px-5 pb-5 pt-3 md:hidden">
-        <nav className="flex flex-col">{links.map((link) => <Link key={link.label} href={link.href} onClick={() => setOpen(false)} className="border-b border-slate-100 py-3 text-sm font-bold uppercase tracking-[0.04em] text-slate-700">{link.label}</Link>)}</nav>
+        <nav className="flex flex-col">{links.map((link) => <Link key={link.label} href={link.href} onClick={() => setOpen(false)} className="border-b border-slate-100 py-3 text-sm font-semibold tracking-normal text-slate-700">{link.label}</Link>)}</nav>
         <form action="/" method="get" className="relative mt-4"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/><input name="q" placeholder="Cari produk..." className="h-11 w-full rounded-full border border-slate-200 bg-slate-50 pl-9 pr-4 text-sm outline-none focus:border-slate-400"/></form>
         <div className="mt-4 flex items-center justify-between">
           <label className="flex items-center gap-2 text-xs font-medium text-slate-600">Bahasa
