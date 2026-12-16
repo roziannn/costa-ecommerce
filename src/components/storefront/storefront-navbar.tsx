@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Menu, Search, ShoppingBag, Truck, X } from "lucide-react";
+import { ArrowRight, Menu, Search, Truck, X } from "lucide-react";
+import CartDrawer from "@/components/storefront/cart-drawer";
 import { UserButton, useUser } from "@clerk/nextjs";
 
 const links = [
@@ -63,7 +64,7 @@ export default function StorefrontNavbar() {
               <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input name="q" aria-label="Cari produk" placeholder="Cari produk..." className="h-10 w-40 rounded-full border border-slate-200 bg-slate-50 pl-9 pr-4 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:bg-white lg:w-48" />
             </form>
-            <Link href="/sign-in" aria-label="Keranjang" className="relative flex h-10 w-10 items-center justify-center rounded-full text-slate-700 transition hover:bg-slate-100"><ShoppingBag size={18} strokeWidth={1.7} /></Link>
+            <CartDrawer />
             {isLoaded && (isSignedIn ? <UserButton afterSignOutUrl="/" /> : <Link href="/sign-in" className="rounded-full bg-slate-950 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-700">Masuk</Link>)}
           </div>
 
