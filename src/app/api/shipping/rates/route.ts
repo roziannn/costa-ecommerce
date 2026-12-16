@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 const BASE_URL = "https://rajaongkir.komerce.id/api/v1";
-const ALLOWED_COURIERS = new Set(["jne", "jnt", "sicepat", "pos", "tiki", "anteraja", "ninja", "lion", "ide", "sap", "sentral", "rex", "rpx", "ncs", "star", "wahana", "dse"]);
+const ALLOWED_COURIERS = new Set(["jne", "sicepat", "ide", "sap", "jnt", "ninja", "tiki", "lion", "anteraja", "pos", "ncs", "rex", "rpx", "sentral", "star", "wahana", "spx"]);
 
 export async function POST(request: NextRequest) {
   const apiKey = process.env.RAJAONGKIR_API_KEY;
