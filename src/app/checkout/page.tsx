@@ -65,7 +65,7 @@ export default async function CheckoutPage() {
             </section>
           </div>
 
-          <CheckoutOrderSummary cart={cart} vouchers={vouchers}/>  </aside>
+          <CheckoutOrderSummary cart={cart} vouchers={vouchers}/>
         </div>
       </div>
     </main>
