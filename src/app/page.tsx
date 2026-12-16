@@ -44,8 +44,28 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
   return (
     <main className="min-h-screen bg-white text-slate-900">
       <StorefrontNavbar />
-      <section id="home" className="relative overflow-hidden bg-[#f4f5f2]">
-        <div className="mx-auto grid min-h-[590px] max-w-[1440px] items-center gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[0.92fr_1.08fr] lg:px-12 lg:py-20">
+      <section id="home" className="relative isolate overflow-hidden bg-[#f4f1eb]">
+        <svg aria-hidden="true" className="pointer-events-none absolute inset-0 -z-0 h-full w-full opacity-[0.22]" viewBox="0 0 1440 700" preserveAspectRatio="xMidYMid slice" fill="none">
+          <defs>
+            <pattern id="costa-batik" width="180" height="180" patternUnits="userSpaceOnUse">
+              <g stroke="#b99a72" strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M90 22 C108 38 108 56 90 72 C72 56 72 38 90 22Z M90 22 C72 38 72 56 90 72 M90 22 C108 38 108 56 90 72" />
+                <path d="M90 72 C108 88 108 106 90 122 C72 106 72 88 90 72Z M90 72 C72 88 72 106 90 122 M90 72 C108 88 108 106 90 122" />
+                <path d="M22 90 C38 72 56 72 72 90 C56 108 38 108 22 90Z M22 90 C38 108 56 108 72 90 M22 90 C38 72 56 72 72 90" />
+                <path d="M108 90 C124 72 142 72 158 90 C142 108 124 108 108 90Z M108 90 C124 108 142 108 158 90 M108 90 C124 72 142 72 158 90" />
+                <circle cx="90" cy="90" r="5" />
+                <path d="M12 18 Q30 30 34 48 Q18 44 12 18Z M34 48 Q48 34 64 38 Q56 54 34 48Z" />
+                <path d="M146 132 Q162 144 166 162 Q150 158 146 132Z M146 132 Q132 148 116 152 Q122 136 146 132Z" />
+              </g>
+            </pattern>
+          </defs>
+          <rect width="1440" height="700" fill="url(#costa-batik)" />
+          <g stroke="#b99a72" strokeWidth="1.2" opacity="0.75" strokeLinecap="round">
+            <path d="M-35 170 C35 115 60 80 42 28 M-5 138 C28 132 44 112 48 88 M20 110 C-4 98 -12 78 -6 58 M35 78 C64 82 82 68 91 44 M1390 520 C1450 470 1472 414 1442 354 M1414 482 C1380 478 1360 454 1358 426 M1388 446 C1412 426 1418 402 1408 378" />
+            <path d="M-5 138 Q20 112 46 122 Q28 148 -5 138Z M20 110 Q0 82 10 60 Q34 82 20 110Z M35 78 Q60 58 84 68 Q66 92 35 78Z M1414 482 Q1380 454 1358 426 Q1394 428 1414 482Z M1388 446 Q1400 414 1408 378 Q1428 414 1388 446Z" />
+          </g>
+        </svg>
+        <div className="relative z-10 mx-auto grid min-h-[590px] max-w-[1440px] items-center gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[0.92fr_1.08fr] lg:px-12 lg:py-20"> max-w-[1440px] items-center gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[0.92fr_1.08fr] lg:px-12 lg:py-20">
           <div className="relative z-10 max-w-xl py-5">
             <h1 className="max-w-lg text-5xl font-semibold leading-[1.06] tracking-[-0.055em] text-slate-950 sm:text-6xl lg:text-[68px]">Thoughtful finds for <span className="font-serif font-normal italic">everyday living.</span></h1>
             <p className="mt-7 max-w-md text-sm leading-7 text-slate-600">Temukan pilihan produk yang dikurasi dengan cermat. Desain yang timeless, fungsi yang terasa, dan detail yang membuat hari lebih baik.</p>
