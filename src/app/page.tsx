@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { and, desc, eq, ilike, or } from "drizzle-orm";
-import { ArrowRight, ArrowUpRight, BadgeCheck, Box, ChevronRight, Heart, Instagram, PackageCheck, ShieldCheck, Truck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BadgeCheck, Box, ChevronRight, Clock3, Heart, Instagram, PackageCheck, ShieldCheck, Truck } from "lucide-react";
 
 import { db } from "@/db/client";
 import { categories, inventories, productCategories, productImages, productVariants, products, stores } from "@/db/schema";
