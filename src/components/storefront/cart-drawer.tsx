@@ -49,7 +49,7 @@ export default function CartDrawer() {
       </button>
 
       {open && <div className="fixed inset-0 z-[100]">
-        <button type="button" aria-label="Tutup keranjang" onClick={() => setOpen(false)} className="absolute inset-0 bg-black/35 backdrop-blur-[2px]"/>
+        <button type="button" aria-label="Tutup keranjang" onClick={() => setOpen(false)} className="absolute inset-0 bg-black/35"/>
         <aside role="dialog" aria-modal="true" aria-label="Keranjang belanja" className="absolute right-0 top-0 flex h-dvh max-h-dvh w-full max-w-[480px] flex-col overflow-hidden bg-white shadow-2xl">
           <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-slate-200 bg-white px-6">
             <div><h2 className="text-base font-semibold text-slate-950">Keranjang</h2><p className="mt-0.5 text-[11px] text-slate-500">{cart.count} item dipilih</p></div>
