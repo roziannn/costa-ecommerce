@@ -17,14 +17,7 @@ const schema = z.object({
   primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   sidebarColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-  menuOverview: z.string().trim().min(1).max(40),
-  menuProducts: z.string().trim().min(1).max(40),
-  menuCategories: z.string().trim().min(1).max(40),
-  menuOrders: z.string().trim().min(1).max(40),
-  menuCustomers: z.string().trim().min(1).max(40),
-  menuPayments: z.string().trim().min(1).max(40),
-  menuAnalytics: z.string().trim().min(1).max(40),
-  menuSettings: z.string().trim().min(1).max(40),
+  menuItems: z.string().max(12000),
 });
 
 async function getSettingsStore() {
@@ -49,16 +42,7 @@ export async function saveAdminSettings(formData: FormData) {
     primaryColor: data.primaryColor,
     sidebarColor: data.sidebarColor,
     accentColor: data.accentColor,
-    menuLabels: {
-      overview: data.menuOverview,
-      products: data.menuProducts,
-      categories: data.menuCategories,
-      orders: data.menuOrders,
-      customers: data.menuCustomers,
-      payments: data.menuPayments,
-      analytics: data.menuAnalytics,
-      settings: data.menuSettings,
-    },
+    menuItems: JSON.parse(data.menuItems) as { id: string; label: string; href: string }[],
   };
 
   await db.insert(storeSettings).values({
