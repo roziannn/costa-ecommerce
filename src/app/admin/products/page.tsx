@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { and, asc, count, desc, eq, ilike, or, type SQL } from "drizzle-orm";
-import { ArrowUpRight, Plus, Search } from "lucide-react";
+import { ArrowUpRight, Plus } from "lucide-react";
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 
