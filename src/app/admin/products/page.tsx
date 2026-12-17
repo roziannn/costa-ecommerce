@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 
 import { db } from "@/db/client";
-import { categories, inventories, productCategories, productVariants, products, stores } from "@/db/schema";
+import { categories, inventories, productCategories, productDiscounts, productVariants, products, stores } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import AdminDataTable, { type AdminTableColumn } from "@/components/admin/admin-data-table";
@@ -30,7 +30,7 @@ const date = (value: Date) => new Intl.DateTimeFormat("id-ID", { day: "2-digit",
 
 type ProductRow = {
   id: string; name: string; status: string; createdAt: Date; updatedAt: Date; sku: string | null;
-  price: string | null; compareAtPrice: string | null; stock: string | null; categoryName: string | null;
+  price: string | null; discountPercent: string | null; stock: string | null; categoryName: string | null;
 };
 
 export default async function ProductsPage({ searchParams }: { searchParams: SearchParams }) {
@@ -58,10 +58,11 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
   const currentPage = Math.min(requestedPage, totalPages);
   const rows = await db.select({
     id: products.id, name: products.name, status: products.status, createdAt: products.createdAt, updatedAt: products.updatedAt,
-    sku: productVariants.sku, price: productVariants.price, compareAtPrice: productVariants.compareAtPrice,
+    sku: productVariants.sku, price: productVariants.price, discountPercent: productDiscounts.discountPercent,
     stock: inventories.quantityOnHand, categoryName: categories.name,
   }).from(products)
     .leftJoin(productVariants, and(eq(productVariants.productId, products.id), eq(productVariants.isDefault, true)))
+    .leftJoin(productDiscounts, and(eq(productDiscounts.productId, products.id), eq(productDiscounts.storeId, store.id), eq(productDiscounts.isActive, true)))
     .leftJoin(inventories, and(eq(inventories.variantId, productVariants.id), eq(inventories.storeId, store.id)))
     .leftJoin(productCategories, eq(productCategories.productId, products.id))
     .leftJoin(categories, and(eq(categories.id, productCategories.categoryId), eq(categories.storeId, store.id)))
@@ -72,7 +73,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
     { key: "sku", header: "SKU", render: (row) => row.sku ?? "—" },
     { key: "category", header: "Category", render: (row) => row.categoryName ?? "Uncategorized" },
     { key: "price", header: "Price", headerClassName: "px-4 py-3.5 text-right", cellClassName: "px-4 py-3.5 text-right font-semibold tabular-nums text-foreground", render: (row) => money(row.price) },
-    { key: "discount", header: "Discount", headerClassName: "px-4 py-3.5 text-center", cellClassName: "px-4 py-4 text-center", render: (row) => row.compareAtPrice && Number(row.compareAtPrice) > Number(row.price) ? <Badge variant="destructive" className="border-0 text-[10px]">-{Math.round((1 - Number(row.price) / Number(row.compareAtPrice)) * 100)}%</Badge> : <span className="text-xs text-muted-foreground">—</span> },
+    { key: "discount", header: "Discount", headerClassName: "px-4 py-3.5 text-center", cellClassName: "px-4 py-4 text-center", render: (row) => row.discountPercent ? <Badge variant="destructive" className="border-0 text-[10px]">-{Math.round(Number(row.discountPercent))}%</Badge> : <span className="text-xs text-muted-foreground">—</span> },
     { key: "stock", header: "Stock", headerClassName: "px-4 py-3.5 text-right", cellClassName: "px-4 py-4 text-right tabular-nums", render: (row) => Number(row.stock ?? 0).toLocaleString("id-ID") },
     { key: "status", header: "Status", render: (row) => <Badge variant={row.status === "active" ? "success" : row.status === "draft" ? "warning" : "secondary"} className="min-w-[66px] justify-center">{row.status === "active" ? "Normal" : row.status === "draft" ? "Draft" : "Archived"}</Badge> },
     { key: "created", header: "Added date", cellClassName: "whitespace-nowrap px-4 py-4 text-xs text-muted-foreground", render: (row) => date(row.createdAt) },
