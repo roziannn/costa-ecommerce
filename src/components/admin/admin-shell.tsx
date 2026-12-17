@@ -37,9 +37,11 @@ const navigation = [
 export default function AdminShell({
   children,
   isDemoSession,
+  settings,
 }: {
   children: React.ReactNode;
   isDemoSession: boolean;
+  settings: { siteName: string; logoUrl: string; primaryColor: string; sidebarColor: string; accentColor: string; menuLabels: Record<string, string> };
 }) {
   const [collapsed, setCollapsed] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -60,15 +62,15 @@ export default function AdminShell({
   return (
     <div
       className="admin-theme min-h-screen bg-muted font-sans text-[13px] text-foreground lg:grid"
-      style={{ gridTemplateColumns: collapsed ? "76px minmax(0, 1fr)" : "248px minmax(0, 1fr)" }}
+      style={{ gridTemplateColumns: collapsed ? "76px minmax(0, 1fr)" : "248px minmax(0, 1fr)", "--primary": settings.primaryColor, "--ring": settings.primaryColor, "--accent": settings.accentColor, "--sidebar-background": settings.sidebarColor } as React.CSSProperties}
     >
-      <aside className="relative border-b border-border bg-card lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r">
+      <aside className="relative border-b border-border bg-[var(--sidebar-background)] lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r">
         <div className={`flex h-[72px] items-center border-b border-border ${collapsed ? "justify-center px-2" : "justify-between px-5"}`}>
           {!collapsed && (
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-950 text-white"><ShoppingBag size={19} strokeWidth={1.9} /></div>
+              <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-muted text-foreground">{settings.logoUrl ? <img src={settings.logoUrl} alt="" className="h-full w-full object-contain" /> : <ShoppingBag size={19} strokeWidth={1.9} />}</div>
               <div>
-                <p className="text-sm font-bold tracking-tight text-foreground">Costa Commerce</p>
+                <p className="text-sm font-bold tracking-tight text-foreground">{settings.siteName}</p>
                 <p className="text-[11px] text-muted-foreground">Store administration</p>
               </div>
             </div>
@@ -86,7 +88,7 @@ export default function AdminShell({
 
         <div className={`py-5 ${collapsed ? "px-2" : "px-4"}`}>
           <nav className="grid gap-1">
-            {navigation.map((item) => {
+            {navigation.map((item) => {\n              const label = settings.menuLabels[item.href === "/admin" ? "overview" : item.href.split("/").pop() || ""] || item.label;
               const Icon = item.icon;
               const active = item.href === "/admin"
                 ? pathname === "/admin"
@@ -95,11 +97,11 @@ export default function AdminShell({
                 <Link
                   key={item.href}
                   href={item.href}
-                  title={collapsed ? item.label : undefined}
+                  title={collapsed ? label : undefined}
                   className={`relative flex items-center rounded-xl py-2.5 text-[13px] font-medium transition-colors duration-150 hover:bg-accent hover:text-accent-foreground ${collapsed ? "justify-center px-2" : "gap-3 px-3"} ${active ? "bg-accent text-accent-foreground before:absolute before:left-1 before:top-1/2 before:h-6 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-slate-900" : "text-muted-foreground"}`}
                 >
                   <Icon size={18} strokeWidth={1.9} />
-                  {!collapsed && <span>{item.label}</span>}
+                  {!collapsed && <span>{label}</span>}
                 </Link>
               );
             })}
