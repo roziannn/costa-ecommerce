@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Menu, Search, Truck, X } from "lucide-react";
+import { ArrowRight, Menu, Package, Search, Truck, X } from "lucide-react";
 import CartDrawer from "@/components/storefront/cart-drawer";
 import { UserButton, useUser } from "@clerk/nextjs";
 
@@ -65,7 +65,11 @@ export default function StorefrontNavbar({ siteName, logoUrl }: { siteName: stri
               <input name="q" aria-label="Cari produk" placeholder="Cari produk..." className="h-10 w-40 rounded-full border border-slate-200 bg-slate-50 pl-9 pr-4 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:bg-white lg:w-48" />
             </form>
             <CartDrawer />
-            {isLoaded && (isSignedIn ? <UserButton /> : <Link href="/sign-in" className="rounded-full bg-slate-950 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-700">Masuk</Link>)}
+            {isLoaded && (isSignedIn ? <UserButton>
+              <UserButton.MenuItems>
+                <UserButton.Link label="Transaksi Saya" labelIcon={<Package size={16} />} href="/account/orders" />
+              </UserButton.MenuItems>
+            </UserButton> : <Link href="/sign-in" className="rounded-full bg-slate-950 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-700">Masuk</Link>)}
           </div>
 
           <button type="button" onClick={() => setOpen(!open)} aria-label={open ? "Tutup menu" : "Buka menu"} className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-700 md:hidden">{open ? <X size={19}/> : <Menu size={19}/>}</button>
@@ -81,7 +85,11 @@ export default function StorefrontNavbar({ siteName, logoUrl }: { siteName: stri
               <option value="id">Indonesia</option><option value="en">English</option>
             </select>
           </label>
-          {isSignedIn ? <div className="flex items-center gap-3"><UserButton /><span className="text-xs text-slate-500">Akun saya</span></div> : <Link href="/sign-in" className="flex items-center justify-center gap-2 rounded-full bg-slate-950 px-5 py-3 text-sm font-semibold text-white">Masuk <ArrowRight size={15}/></Link>}
+          {isSignedIn ? <div className="flex items-center gap-3"><UserButton>
+            <UserButton.MenuItems>
+              <UserButton.Link label="Transaksi Saya" labelIcon={<Package size={16} />} href="/account/orders" />
+            </UserButton.MenuItems>
+          </UserButton><span className="text-xs text-slate-500">Akun saya</span></div> : <Link href="/sign-in" className="flex items-center justify-center gap-2 rounded-full bg-slate-950 px-5 py-3 text-sm font-semibold text-white">Masuk <ArrowRight size={15}/></Link>}
         </div>
       </div>}
     </header>
