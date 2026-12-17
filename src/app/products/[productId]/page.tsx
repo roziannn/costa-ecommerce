@@ -1,12 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { and, asc, eq, notInArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, notInArray, sql } from "drizzle-orm";
 import { ArrowLeft, ArrowRight, Check, Star } from "lucide-react";
 import { notFound } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 
 import { db } from "@/db/client";
-import { categories, customers, inventories, orderItems, orders, productCategories, productDiscounts, productImages, productVariants, products, reviews, stores } from "@/db/schema";
+import { categories, customers, inventories, orderItems, orders, productCategories, productDiscounts, productImages, productVariants, products, orderRatings, stores } from "@/db/schema";
 import StorefrontNavbar from "@/components/storefront/storefront-navbar";
 import AddToCartButton from "@/components/storefront/add-to-cart-button";
 import FavoriteToggle from "@/components/storefront/favorite-toggle";
@@ -71,32 +71,32 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     ));
 
   const [ratingSummary] = await db.select({
-    average: sql<string>`coalesce(avg(${reviews.rating}::numeric), 0)`,
-    count: sql<string>`count(${reviews.id})`,
+    average: sql<string>`coalesce(avg(distinct ${orderRatings.rating}::numeric), 0)`,
+    count: sql<string>`count(distinct ${orderRatings.id})`,
   })
-    .from(reviews)
+    .from(orderRatings)
+    .innerJoin(orders, eq(orders.id, orderRatings.orderId))
+    .innerJoin(orderItems, eq(orderItems.orderId, orders.id))
     .where(and(
-      eq(reviews.productId, product.id),
-      eq(reviews.storeId, store.id),
-      eq(reviews.status, "approved"),
+      eq(orderItems.productId, product.id),
+      eq(orderRatings.storeId, store.id),
     ));
 
-  const reviewRows = await db.select({
-    id: reviews.id,
-    rating: reviews.rating,
-    title: reviews.title,
-    body: reviews.body,
-    createdAt: reviews.createdAt,
-    customerName: customers.fullName,
+  const reviewRows = await db.selectDistinct({
+    id: orderRatings.id,
+    rating: orderRatings.rating,
+    body: orderRatings.comment,
+    createdAt: orderRatings.createdAt,
+    customerEmail: orderRatings.customerEmail,
   })
-    .from(reviews)
-    .innerJoin(customers, eq(customers.id, reviews.customerId))
+    .from(orderRatings)
+    .innerJoin(orders, eq(orders.id, orderRatings.orderId))
+    .innerJoin(orderItems, eq(orderItems.orderId, orders.id))
     .where(and(
-      eq(reviews.productId, product.id),
-      eq(reviews.storeId, store.id),
-      eq(reviews.status, "approved"),
+      eq(orderItems.productId, product.id),
+      eq(orderRatings.storeId, store.id),
     ))
-    .orderBy(asc(reviews.createdAt))
+    .orderBy(desc(orderRatings.createdAt))
     .limit(12);
 
   const imageUrl = images[0]?.url || fallbackImage;
@@ -184,15 +184,15 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               {reviewRows.map((review) => (
                 <article key={review.id} className="grid gap-3 py-6 sm:grid-cols-[190px_1fr] sm:gap-8">
                   <div>
-                    <p className="text-sm font-semibold text-slate-900">{review.customerName}</p>
+                    <p className="text-sm font-semibold text-slate-900">{review.customerEmail.replace(/(^.).*(@.*$)/, "$1•••$2")}</p>
                     <p className="mt-1 text-[11px] text-slate-400">{new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric" }).format(review.createdAt)}</p>
                   </div>
                   <div>
                     <div className="flex items-center gap-1" aria-label={`Rating ${review.rating} dari 5`}>
                       {Array.from({ length: 5 }, (_, index) => <Star key={index} size={13} strokeWidth={1.5} className={index < Number(review.rating) ? "fill-amber-400 text-amber-400" : "text-slate-300"}/>)}
                     </div>
-                    {review.title && <h3 className="mt-2 text-sm font-semibold text-slate-900">{review.title}</h3>}
-                    {review.body && <p className="mt-1 whitespace-pre-line text-sm leading-6 text-slate-600">{review.body}</p>}
+                    {review.body && <p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600">{review.body}</p>}
+                    {!review.body && <p className="mt-2 text-xs text-slate-400">Pelanggan memberikan penilaian tanpa komentar.</p>}
                   </div>
                 </article>
               ))}
