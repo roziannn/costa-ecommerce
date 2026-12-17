@@ -15,7 +15,8 @@ export const runtime = "nodejs";
 
 const CART_COOKIE = "costa_cart";
 const STORE_SLUG = "costa-demo";
-const RAJAONGKIR_URL = "https://rajaongkir.komerce.id/api/v1";\nconst ALLOWED_COURIERS = ["jne", "sicepat", "ide", "sap", "jnt", "ninja", "tiki", "lion", "anteraja", "pos", "ncs", "rex", "rpx", "sentral", "star", "wahana", "spx"];
+const RAJAONGKIR_URL = "https://rajaongkir.komerce.id/api/v1";
+const ALLOWED_COURIERS = ["jne", "sicepat", "ide", "sap", "jnt", "ninja", "tiki", "lion", "anteraja", "pos", "ncs", "rex", "rpx", "sentral", "star", "wahana", "spx"];
 
 type CheckoutBody = {
   name?: string; email?: string; phone?: string; address?: string;
@@ -103,9 +104,11 @@ export async function POST(request: NextRequest) {
   if (!apiKey || !origin || !/^\d+$/.test(origin)) return fail("Konfigurasi RajaOngkir belum lengkap di server.", 503);
 
   try {
+    if (!ALLOWED_COURIERS.includes(courierCode)) return fail("Pilihan kurir tidak valid.");
+
     const rateForm = new URLSearchParams({
       origin, destination: String(destinationId), weight: String(weight),
-      courier: courierCode, price: "lowest",
+      courier: ALLOWED_COURIERS.join(":"), price: "lowest",
     });
     const rateResponse = await fetch(`${RAJAONGKIR_URL}/calculate/domestic-cost`, {
       method: "POST", headers: { key: apiKey, "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
