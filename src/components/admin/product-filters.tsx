@@ -25,7 +25,7 @@ export default function ProductFilters({ query, status, sort }: ProductFiltersPr
           name="q"
           defaultValue={query}
           placeholder="Search products..."
-          className="h-9 w-full pl-9 text-sm"
+          className="h-9 w-full pl-9 text-[13px]"
         />
       </div>
       <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center sm:justify-end">
