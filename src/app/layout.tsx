@@ -1,8 +1,8 @@
 
 import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
-import Script from "next/script";
 import "./globals.css";
+import ThemeInitializer from "@/components/theme-initializer";
 
 export const metadata: Metadata = {
   title: "Costa Ecommerce",
@@ -15,7 +15,7 @@ export default function RootLayout({
   return (
     <html lang="id" suppressHydrationWarning>
       <body>
-        <Script id="costa-theme-init" strategy="beforeInteractive">{`try { if (localStorage.getItem("costa-theme") === "dark") document.documentElement.classList.add("dark"); } catch {}`}</Script>
+        <ThemeInitializer />
         <ClerkProvider>{children}</ClerkProvider>
       </body>
     </html>
