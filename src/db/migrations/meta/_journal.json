@@ -22,6 +22,13 @@
       "when": 1797400000000,
       "tag": "0002_product_shipping_weight",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797500000000,
+      "tag": "0003_product_discounts",
+      "breakpoints": true
     }
   ]
 }
