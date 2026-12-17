@@ -49,6 +49,7 @@ export default async function AdminLayout({
       { id: "overview", icon: "LayoutDashboard", label: "Overview", href: "/admin" },
       { id: "products", icon: "Package", label: "Products", href: "/admin/products" },
       { id: "categories", icon: "Tags", label: "Categories", href: "/admin/categories" },
+      { id: "vouchers", icon: "TicketPercent", label: "Vouchers", href: "/admin/vouchers" },
       { id: "orders", icon: "ShoppingCart", label: "Orders", href: "/admin/orders" },
       { id: "customers", icon: "Users", label: "Customers", href: "/admin/customers" },
       { id: "payments", icon: "CreditCard", label: "Payments", href: "/admin/payments" },
