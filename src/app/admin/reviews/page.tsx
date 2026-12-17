@@ -1,0 +1,56 @@
+import { and, desc, eq } from "drizzle-orm";
+import { MessageSquareText, Star } from "lucide-react";
+import { db } from "@/db/client";
+import { orderItems, orderRatings, orders, stores } from "@/db/schema";
+import { DEFAULT_STORE_SLUG } from "@/lib/auth/authorization";
+
+export const dynamic = "force-dynamic";
+
+export default async function CustomerReviewsPage() {
+  const [store] = await db.select({ id: stores.id, name: stores.name }).from(stores)
+    .where(and(eq(stores.slug, DEFAULT_STORE_SLUG), eq(stores.status, "active"))).limit(1);
+
+  if (!store) return <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">Store belum tersedia.</div>;
+
+  const rows = await db.select({
+    id: orderRatings.id,
+    rating: orderRatings.rating,
+    comment: orderRatings.comment,
+    customerEmail: orderRatings.customerEmail,
+    createdAt: orderRatings.createdAt,
+    orderNumber: orders.orderNumber,
+    orderId: orders.id,
+    productName: orderItems.productNameSnapshot,
+  }).from(orderRatings)
+    .innerJoin(orders, and(eq(orders.id, orderRatings.orderId), eq(orders.storeId, store.id)))
+    .leftJoin(orderItems, eq(orderItems.orderId, orders.id))
+    .where(eq(orderRatings.storeId, store.id))
+    .orderBy(desc(orderRatings.createdAt));
+
+  const uniqueReviews = Array.from(new Map(rows.map((row) => [row.id, row])).values());
+  const average = uniqueReviews.length ? uniqueReviews.reduce((sum, row) => sum + Number(row.rating), 0) / uniqueReviews.length : 0;
+
+  return <div className="space-y-6">
+    <div>
+      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Customer feedback</p>
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-foreground">Ulasan pelanggan</h1>
+      <p className="mt-1 text-sm text-muted-foreground">Rating dan komentar dari pelanggan setelah pesanan diterima.</p>
+    </div>
+    <section className="grid gap-3 sm:grid-cols-2">
+      <div className="rounded-2xl border bg-card p-5"><p className="text-xs text-muted-foreground">Total ulasan</p><p className="mt-2 text-3xl font-semibold tabular-nums">{uniqueReviews.length}</p><p className="mt-1 text-[11px] text-muted-foreground">Rating pesanan yang telah dikirim pelanggan</p></div>
+      <div className="rounded-2xl border bg-card p-5"><p className="text-xs text-muted-foreground">Rata-rata rating</p><div className="mt-2 flex items-center gap-2"><p className="text-3xl font-semibold tabular-nums">{average.toFixed(1)}</p><div className="flex items-center gap-0.5 text-amber-500"><Star size={17} fill="currentColor"/><Star size={17} fill={average >= 2 ? "currentColor" : "none"}/><Star size={17} fill={average >= 3 ? "currentColor" : "none"}/><Star size={17} fill={average >= 4 ? "currentColor" : "none"}/><Star size={17} fill={average >= 5 ? "currentColor" : "none"}/></div></div><p className="mt-1 text-[11px] text-muted-foreground">Dari seluruh rating yang masuk</p></div>
+    </section>
+    <section className="overflow-hidden rounded-2xl border bg-card">
+      <div className="flex items-center justify-between border-b px-5 py-4"><div><h2 className="text-sm font-semibold">Semua ulasan</h2><p className="mt-1 text-[11px] text-muted-foreground">Diurutkan dari yang terbaru</p></div><span className="rounded-full bg-muted px-3 py-1 text-[11px] font-medium">{uniqueReviews.length} ulasan</span></div>
+      {uniqueReviews.length ? <div className="divide-y">{uniqueReviews.map((review) => <article key={review.id} className="flex flex-col gap-3 px-5 py-5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2"><div className="flex items-center gap-0.5 text-amber-500">{[1,2,3,4,5].map((n) => <Star key={n} size={14} fill={n <= Number(review.rating) ? "currentColor" : "none"} className={n <= Number(review.rating) ? "" : "text-slate-200"}/>)}</div><span className="text-xs font-semibold">{review.rating}/5</span></div>
+          <p className="mt-2 text-xs font-medium text-foreground">{review.customerEmail}</p>
+          {review.comment ? <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{review.comment}</p> : <p className="mt-2 text-xs italic text-muted-foreground">Pelanggan tidak menambahkan komentar.</p>}
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground"><span>Pesanan {review.orderNumber}</span>{review.productName && <span>• {review.productName}</span>}<span>• {new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(review.createdAt)}</span></div>
+        </div>
+        <a href={"/admin/orders"} className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-foreground hover:underline"><MessageSquareText size={14}/> Lihat pesanan</a>
+      </article>)}</div> : <div className="px-6 py-16 text-center"><MessageSquareText size={28} className="mx-auto text-muted-foreground/50"/><h3 className="mt-3 text-sm font-semibold">Belum ada ulasan pelanggan</h3><p className="mt-1 text-xs text-muted-foreground">Rating yang dikirim setelah pesanan selesai akan muncul di sini.</p></div>}
+    </section>
+  </div>;
+}
