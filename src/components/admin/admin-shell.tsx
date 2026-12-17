@@ -4,9 +4,6 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
-  PieChart,
-  Boxes,
-  CreditCard,
   Search,
   Sun,
   Moon,
@@ -14,12 +11,10 @@ import {
   UserRound,
   LayoutDashboard,
   LogOut,
-  Package,
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
   ShoppingBag,
-  Users,
 } from "lucide-react";
 import { SignOutButton } from "@clerk/nextjs";
 
@@ -41,7 +36,7 @@ export default function AdminShell({
 }: {
   children: React.ReactNode;
   isDemoSession: boolean;
-  settings: { siteName: string; logoUrl: string; primaryColor: string; sidebarColor: string; accentColor: string; menuLabels: Record<string, string> };
+  settings: { siteName: string; logoUrl: string; primaryColor: string; sidebarColor: string; accentColor: string; menuItems: { id: string; label: string; href: string }[] };
 }) {
   const [collapsed, setCollapsed] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -98,11 +93,11 @@ export default function AdminShell({
                 <Link
                   key={item.href}
                   href={item.href}
-                  title={collapsed ? label : undefined}
+                  title={collapsed ? item.label : undefined}
                   className={`relative flex items-center rounded-xl py-2.5 text-[13px] font-medium transition-colors duration-150 hover:bg-accent hover:text-accent-foreground ${collapsed ? "justify-center px-2" : "gap-3 px-3"} ${active ? "bg-accent text-accent-foreground before:absolute before:left-1 before:top-1/2 before:h-6 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-slate-900" : "text-muted-foreground"}`}
                 >
                   <Icon size={18} strokeWidth={1.9} />
-                  {!collapsed && <span>{label}</span>}
+                  {!collapsed && <span>{item.label}</span>}
                 </Link>
               );
             })}
