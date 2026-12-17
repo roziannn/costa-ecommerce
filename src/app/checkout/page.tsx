@@ -15,7 +15,7 @@ export default async function CheckoutPage() {
 
   return (
     <main className="min-h-screen bg-[#fafaf8] text-slate-900">
-      <StorefrontNavbar />
+      <StorefrontNavbar siteName="Costa" logoUrl="" />
       <div className="mx-auto max-w-[1240px] px-5 pb-20 pt-8 sm:px-8 lg:px-12 lg:pt-12">
         <Link href="/" className="inline-flex items-center gap-2 text-xs font-medium text-slate-500 transition hover:text-slate-950"><ArrowLeft size={15}/> Kembali belanja</Link>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
