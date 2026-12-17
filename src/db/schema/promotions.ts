@@ -14,7 +14,7 @@ export const discounts = pgTable("CORE_Discounts", {
 
 export const vouchers = pgTable("CORE_Vouchers", {
   id: uuid("id").defaultRandom().primaryKey(), storeId: uuid("store_id").notNull().references(() => stores.id, { onDelete: "cascade" }),
-  code: varchar("code", { length: 80 }).notNull(), discountType: varchar("discount_type", { length: 24 }).notNull(),
+  code: varchar("code", { length: 80 }).notNull(), minOrderAmount: numeric("min_order_amount", { precision: 18, scale: 2 }), maxOrderAmount: numeric("max_order_amount", { precision: 18, scale: 2 }), discountType: varchar("discount_type", { length: 24 }).notNull(),
   value: numeric("value", { precision: 18, scale: 2 }).notNull(), usageLimit: numeric("usage_limit", { precision: 12, scale: 0 }),
   usageCount: numeric("usage_count", { precision: 12, scale: 0 }).default("0").notNull(), startsAt: timestamp("starts_at", { withTimezone: true }),
   endsAt: timestamp("ends_at", { withTimezone: true }), isActive: boolean("is_active").default(true).notNull(), ...ts,
