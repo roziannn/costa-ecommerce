@@ -23,8 +23,9 @@ function parse(form: FormData) {
   const value = Number(form.get("value"));
   const minRaw = String(form.get("minOrderAmount") ?? "").trim();
   const maxRaw = String(form.get("maxOrderAmount") ?? "").trim();
-  const startRaw = String(form.get("startsAt") ?? "").trim();
-  const endRaw = String(form.get("endsAt") ?? "").trim();
+  const noExpiry = form.get("noExpiry") === "on";
+  const startRaw = noExpiry ? "" : String(form.get("startsAt") ?? "").trim();
+  const endRaw = noExpiry ? "" : String(form.get("endsAt") ?? "").trim();
   const usageRaw = String(form.get("usageLimit") ?? "").trim();
   const minOrderAmount = minRaw ? Number(minRaw) : null;
   const maxOrderAmount = maxRaw ? Number(maxRaw) : null;
