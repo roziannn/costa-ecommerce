@@ -106,9 +106,9 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
       const next: Record<string, { value: string; label: string }> = {
         paid: { value: "processing", label: "Start processing" },
         processing: { value: "shipped", label: "Mark shipped" },
-        shipped: { value: "completed", label: "Complete order" },
       };
       const action = next[row.status];
+      if (row.status === "shipped") return <span className="text-xs text-muted-foreground">Awaiting customer confirmation</span>;
       if (!action || row.paymentStatus !== "paid") return <span className="text-xs text-muted-foreground">No action</span>;
       return <form action={updateOrderStatus}><input type="hidden" name="orderId" value={row.id}/><input type="hidden" name="status" value={action.value}/><button className="whitespace-nowrap rounded-md bg-foreground px-3 py-2 text-[11px] font-medium text-background hover:opacity-90">{action.label}</button></form>;
     }},
