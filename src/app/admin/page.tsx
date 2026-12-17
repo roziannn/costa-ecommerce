@@ -262,11 +262,26 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
           <p className="mt-1 text-sm text-muted-foreground">Welcome back! Here’s what’s happening with {store.name}.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <Button type="button" variant="outline" size="default" className="gap-2.5 rounded-xl border-slate-200 bg-white text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-700">
-            <CalendarDays size={16} className="text-slate-500" />
-            <span>{dateLabel(sevenDaysAgo)} – {dateLabel(today)}</span>
-            <ChevronDown size={15} className="ml-0.5 text-slate-500" />
-          </Button>
+          <details className="group relative">
+            <summary className="flex h-10 cursor-pointer list-none items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-4 text-xs font-medium text-slate-600 shadow-sm transition hover:bg-slate-50">
+              <CalendarDays size={16} className="text-slate-500" />
+              <span>{dateLabel(rangeStart)} – {dateLabel(rangeEnd)}</span>
+              <ChevronDown size={15} className="ml-0.5 text-slate-500 transition group-open:rotate-180" />
+            </summary>
+            <form action="/admin" method="get" className="absolute right-0 top-12 z-30 w-[min(320px,calc(100vw-2rem))] space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xl">
+              <p className="text-sm font-semibold text-slate-900">Pilih rentang tanggal</p>
+              <label className="block space-y-1.5 text-xs font-medium text-slate-600">Dari tanggal
+                <input type="date" name="startDate" defaultValue={startDateInput} max={endDateInput} className="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm text-slate-800 outline-none focus:border-slate-400"/>
+              </label>
+              <label className="block space-y-1.5 text-xs font-medium text-slate-600">Sampai tanggal
+                <input type="date" name="endDate" defaultValue={endDateInput} min={startDateInput} className="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm text-slate-800 outline-none focus:border-slate-400"/>
+              </label>
+              <div className="flex justify-end gap-2 pt-1">
+                <a href="/admin" className="inline-flex h-9 items-center rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-600">Reset</a>
+                <button type="submit" className="h-9 rounded-lg bg-slate-900 px-4 text-xs font-semibold text-white hover:bg-slate-700">Terapkan</button>
+              </div>
+            </form>
+          </details>
           <Button type="button" size="default" className="gap-2 rounded-full bg-blue-600 px-4 text-xs font-semibold text-white shadow-sm shadow-blue-200 hover:bg-blue-700">
             <Plus size={16} strokeWidth={2.2} /> Add widget
           </Button>
@@ -278,13 +293,13 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
       </section>
 
       <section className="grid gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(280px,0.9fr)]">
-        <Panel title="Revenue overview" subtitle="Daily revenue from orders · Last 7 days" className="min-w-0">
+        <Panel title="Revenue overview" subtitle="Daily revenue from paid orders · Selected date range" className="min-w-0">
           <div className="mb-2 flex items-end justify-between">
             <div>
               <p className="text-[28px] font-semibold tracking-tight text-foreground">{currency(days.reduce((total, day) => total + day.revenue, 0), store.defaultCurrency)}</p>
-              <p className="mt-1 text-[11px] text-muted-foreground">Revenue recorded this week</p>
+              <p className="mt-1 text-[11px] text-muted-foreground">Revenue in selected period</p>
             </div>
-            <span className="rounded-full border border-border/70 bg-muted/50 px-3 py-1.5 text-[10px] font-medium text-muted-foreground">Last 7 days</span>
+            <span className="rounded-full border border-border/70 bg-muted/50 px-3 py-1.5 text-[10px] font-medium text-muted-foreground"{rangeDays} days</span>
           </div>
           <div className="relative mt-3 h-[190px] w-full">
             <div className="absolute inset-0 flex flex-col justify-between text-[10px] text-muted-foreground">
@@ -314,7 +329,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
           </div>
           <div className="mt-7 border-t border-border/70 pt-5">
             <div className="mb-4 flex items-center justify-between gap-3">
-              <div><h3 className="text-xs font-semibold text-foreground">Daily orders</h3><p className="mt-1 text-[10px] text-muted-foreground">Order volume over the same 7-day period</p></div>
+              <div><h3 className="text-xs font-semibold text-foreground">Daily orders</h3><p className="mt-1 text-[10px] text-muted-foreground">Order volume in selected date range</p></div>
               <div className="text-right"><p className="text-sm font-semibold tabular-nums text-foreground">{days.reduce((total, day) => total + day.orders, 0)}</p><p className="text-[10px] text-muted-foreground">Total orders</p></div>
             </div>
             <div className="flex h-[104px] items-end justify-between gap-3 px-2">
@@ -332,7 +347,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
         </Panel>
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
-          <Panel title="Order status" subtitle="Distribution of all orders" className="flex flex-col">
+          <Panel title="Order status" subtitle="Orders in selected period" className="flex flex-col">
             <div className="flex flex-1 items-center gap-5">
               <div className="relative h-32 w-32 shrink-0 rounded-full" style={{ background: `conic-gradient(${statusGradient})` }}>
                 <div className="absolute inset-[15px] flex flex-col items-center justify-center rounded-full bg-card">
@@ -354,7 +369,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
             </div>
           </Panel>
 
-          <Panel title="Payment status" subtitle="Distribution of payment transactions">
+          <Panel title="Payment status" subtitle="Payment transactions in selected period">
             <div className="space-y-3">
               {paymentStatusRows.length ? paymentStatusRows.map((row) => {
                 const colors: Record<string, string> = { paid: "bg-emerald-500", pending: "bg-amber-400", failed: "bg-rose-500", expired: "bg-slate-400", refunded: "bg-violet-500", cancelled: "bg-slate-400" };
@@ -370,7 +385,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
             </div>
           </Panel>
 
-          <Panel title="Order activity" subtitle="Orders received each day this week">
+          <Panel title="Order activity" subtitle="Orders received each day in selected period">
             <div className="flex h-28 items-end justify-between gap-2">
               {days.map((day) => (
                 <div key={day.label + day.date.toISOString()} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
