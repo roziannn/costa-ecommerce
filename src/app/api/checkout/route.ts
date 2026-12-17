@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
 
   const name = String(body.name ?? "").trim();
   const email = String(body.email ?? "").trim().toLowerCase();
-  const phone = String(body.phone ?? "").trim();
+  const rawPhone = String(body.phone ?? "").trim();\n  const phoneDigits = rawPhone.replace(/\\D/g, "");\n  const phone = phoneDigits.startsWith("0") ? `62${phoneDigits.slice(1)}` : phoneDigits.startsWith("8") ? `62${phoneDigits}` : phoneDigits;
   const address = String(body.address ?? "").trim();
   const province = String(body.province ?? "").trim();
   const city = String(body.city ?? "").trim();
@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
   const shippingCost = Number(body.shippingCost);
 
   if (!name || name.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255
-    || !phone || phone.length > 32 || !address || !province || !city || !district
+    || !phone || phone.length < 9 || phone.length > 16 || !address || !province || !city || !district
     || !Number.isInteger(destinationId) || destinationId <= 0
     || !courierCode || !service || !Number.isSafeInteger(shippingCost) || shippingCost < 0) {
     return fail("Lengkapi informasi penerima dan pilih layanan pengiriman yang valid.");
@@ -216,7 +216,7 @@ export async function POST(request: NextRequest) {
 
       await db.update(paymentTransactions).set({
         providerTransactionId: doku.requestId,
-        rawResponse: doku.response as Record<string, unknown>,
+        rawResponse: doku.response as unknown as Record<string, unknown>,
       }).where(eq(paymentTransactions.paymentId, created.paymentId));
 
       return NextResponse.json({ paymentUrl: doku.paymentUrl, orderNumber: invoiceNumber });
