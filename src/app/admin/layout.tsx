@@ -37,7 +37,7 @@ export default async function AdminLayout({
   const [preference] = storeId ? await db.select({ settingValue: storeSettings.settingValue }).from(storeSettings)
     .where(and(eq(storeSettings.storeId, storeId), eq(storeSettings.settingKey, "admin_preferences"))).limit(1) : [];
   const saved = (preference?.settingValue ?? {}) as {
-    siteName?: string; logoUrl?: string; primaryColor?: string; sidebarColor?: string; accentColor?: string; menuItems?: { id: string; label: string; href: string }[];
+    siteName?: string; logoUrl?: string; primaryColor?: string; sidebarColor?: string; accentColor?: string; menuItems?: { id: string; label: string; href: string; icon?: string }[];
   };
   const settings = {
     siteName: saved.siteName || "Costa Commerce",
@@ -46,14 +46,14 @@ export default async function AdminLayout({
     sidebarColor: saved.sidebarColor || "#ffffff",
     accentColor: saved.accentColor || "#f5f5f4",
     menuItems: saved.menuItems || [
-      { id: "overview", label: "Overview", href: "/admin" },
-      { id: "products", label: "Products", href: "/admin/products" },
-      { id: "categories", label: "Categories", href: "/admin/categories" },
-      { id: "orders", label: "Orders", href: "/admin/orders" },
-      { id: "customers", label: "Customers", href: "/admin/customers" },
-      { id: "payments", label: "Payments", href: "/admin/payments" },
-      { id: "analytics", label: "Analytics", href: "/admin/analytics" },
-      { id: "settings", label: "Settings", href: "/admin/settings" },
+      { id: "overview", icon: "LayoutDashboard", label: "Overview", href: "/admin" },
+      { id: "products", icon: "Package", label: "Products", href: "/admin/products" },
+      { id: "categories", icon: "Tags", label: "Categories", href: "/admin/categories" },
+      { id: "orders", icon: "ShoppingCart", label: "Orders", href: "/admin/orders" },
+      { id: "customers", icon: "Users", label: "Customers", href: "/admin/customers" },
+      { id: "payments", icon: "CreditCard", label: "Payments", href: "/admin/payments" },
+      { id: "analytics", icon: "ChartNoAxesCombined", label: "Analytics", href: "/admin/analytics" },
+      { id: "settings", icon: "Settings", label: "Settings", href: "/admin/settings" },
     ],
   };
   return <AdminShell isDemoSession={isDemoSession} settings={settings}>{children}</AdminShell>;
