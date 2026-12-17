@@ -15,6 +15,7 @@ import {
   PanelLeftOpen,
   Settings,
   ShoppingBag,
+  House, Package, Tags, ShoppingCart, Users, CreditCard, ChartNoAxesCombined, Truck, Warehouse, FileText, TicketPercent, Store, Megaphone, Image, Mail, CalendarDays, ClipboardList, ChartPie,
 } from "lucide-react";
 import { SignOutButton } from "@clerk/nextjs";
 
@@ -73,7 +74,8 @@ export default function AdminShell({
         <div className={`py-5 ${collapsed ? "px-2" : "px-4"}`}>
           <nav className="grid gap-1">
             {settings.menuItems.map((item) => {
-              const iconMap: Record<string, React.ComponentType<{ size?: number; strokeWidth?: number }>> = { LayoutDashboard, House, Package, Tags, ShoppingCart, Users, CreditCard, ChartNoAxesCombined, Settings, Truck, Warehouse, FileText, TicketPercent, Store, Megaphone, Image, Mail, CalendarDays, ClipboardList, ChartPie };\n              const Icon = iconMap[item.icon || "LayoutDashboard"] ?? LayoutDashboard;
+              const iconMap: Record<string, React.ComponentType<{ size?: number; strokeWidth?: number }>> = { LayoutDashboard, House, Package, Tags, ShoppingCart, Users, CreditCard, ChartNoAxesCombined, Settings, Truck, Warehouse, FileText, TicketPercent, Store, Megaphone, Image, Mail, CalendarDays, ClipboardList, ChartPie };
+              const Icon = iconMap[item.icon || "LayoutDashboard"] ?? LayoutDashboard;
               const active = item.href === "/admin"
                 ? pathname === "/admin"
                 : pathname === item.href || pathname.startsWith(`${item.href}/`);
