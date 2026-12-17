@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { and, asc, desc, eq, notInArray, sql } from "drizzle-orm";
-import { ArrowLeft, ArrowRight, Check, Star } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Star, UserRound } from "lucide-react";
 import { notFound } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 
@@ -188,8 +188,15 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               {reviewRows.map((review) => (
                 <article key={review.id} className="grid gap-3 py-6 sm:grid-cols-[190px_1fr] sm:gap-8">
                   <div>
-                    <div className="flex items-center gap-3">\n                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500"><UserRound size={18} strokeWidth={1.7}/></span>\n                      <div><p className="text-sm font-semibold text-slate-700">Pelanggan</p><p className="mt-1 text-[11px] text-slate-400">{new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric" }).format(review.createdAt)}</p></div>\n                    </div>\n                    {/* date is shown with the customer avatar above */}
-                    <p className="mt-1 text-[11px] text-slate-400">{new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric" }).format(review.createdAt)}</p>
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+                        <UserRound size={18} strokeWidth={1.7} />
+                      </span>
+                      <div>
+                        <p className="text-sm font-semibold text-slate-700">Pelanggan</p>
+                        <p className="mt-1 text-[11px] text-slate-400">{new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric" }).format(review.createdAt)}</p>
+                      </div>
+                    </div>
                   </div>
                   <div>
                     <div className="flex items-center gap-1" aria-label={`Rating ${review.rating} dari 5`}>
