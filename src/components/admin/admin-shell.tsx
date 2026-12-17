@@ -59,7 +59,7 @@ export default function AdminShell({
 
   return (
     <div
-      className="min-h-screen bg-background font-sans text-[13px] antialiased text-foreground lg:grid"
+      className="min-h-screen bg-muted font-sans text-[13px] antialiased text-foreground lg:grid"
       style={{ gridTemplateColumns: collapsed ? "76px minmax(0, 1fr)" : "248px minmax(0, 1fr)" }}
     >
       <aside className="relative border-b border-border bg-card lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r">
