@@ -31,6 +31,18 @@ export const productVariants = pgTable("CORE_ProductVariants", {
   isActive: boolean("is_active").default(true).notNull(), ...ts,
 }, (t) => [uniqueIndex("CORE_ProductVariants_store_sku_uq").on(t.storeId, t.sku), index("CORE_ProductVariants_store_product_idx").on(t.storeId, t.productId)]);
 
+export const productDiscounts = pgTable("CORE_ProductDiscounts", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  storeId: uuid("store_id").notNull().references(() => stores.id, { onDelete: "cascade" }),
+  productId: uuid("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+  discountPercent: numeric("discount_percent", { precision: 5, scale: 2 }).notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  ...ts,
+}, (t) => [
+  uniqueIndex("CORE_ProductDiscounts_product_uq").on(t.productId),
+  index("CORE_ProductDiscounts_store_active_idx").on(t.storeId, t.isActive),
+]);
+
 export const productImages = pgTable("CORE_ProductImages", {
   id: uuid("id").defaultRandom().primaryKey(), storeId: uuid("store_id").notNull().references(() => stores.id, { onDelete: "cascade" }),
   productId: uuid("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
