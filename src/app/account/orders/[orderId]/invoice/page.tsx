@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { db } from "@/db/client";
 import { orderAddresses, orderItems, orders, payments, paymentMethods, shipments, stores } from "@/db/schema";
-import PrintInvoiceButton from "../print-invoice-button";
+import PrintInvoiceButton from "../../print-invoice-button";
 
 export const dynamic = "force-dynamic";
 
