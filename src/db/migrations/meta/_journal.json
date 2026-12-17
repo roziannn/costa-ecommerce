@@ -2,10 +2,47 @@
   "version": "7",
   "dialect": "postgresql",
   "entries": [
-    { "idx": 0, "version": "7", "when": 1796947200000, "tag": "0000_sprint_0_foundation", "breakpoints": true },
-    { "idx": 1, "version": "7", "when": 1796981447513, "tag": "0001_brown_morbius", "breakpoints": true },
-    { "idx": 2, "version": "7", "when": 1797400000000, "tag": "0002_product_shipping_weight", "breakpoints": true },
-    { "idx": 3, "version": "7", "when": 1797500000000, "tag": "0003_product_discounts", "breakpoints": true },
-    { "idx": 4, "version": "7", "when": 1797550000000, "tag": "0004_voucher_order_rules", "breakpoints": true }
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796947200000,
+      "tag": "0000_sprint_0_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796981447513,
+      "tag": "0001_brown_morbius",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797400000000,
+      "tag": "0002_product_shipping_weight",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797500000000,
+      "tag": "0003_product_discounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797550000000,
+      "tag": "0004_voucher_order_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797590000000,
+      "tag": "0005_order_ratings",
+      "breakpoints": true
+    }
   ]
 }
