@@ -8,7 +8,7 @@ import { UserButton, useUser } from "@clerk/nextjs";
 
 const links = [
   { label: "Beranda", href: "#home" },
-  { label: "Produk", href: "#products" },
+  { label: "Produk", href: "/products" },
   { label: "Promo", href: "/promo" },
   { label: "Kategori", href: "#categories" },
   { label: "Tentang", href: "#about" },
