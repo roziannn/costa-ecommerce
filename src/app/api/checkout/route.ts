@@ -112,12 +112,34 @@ export async function POST(request: NextRequest) {
       body: rateForm, cache: "no-store", signal: AbortSignal.timeout(15000),
     });
     const ratePayload = await rateResponse.json();
-    const matchingRate = Array.isArray(ratePayload?.data) ? ratePayload.data.find((item: {
-      service?: string; cost?: number; name?: string; code?: string;
-    }) => String(item.service ?? "").toLowerCase() === service.toLowerCase()
+    const returnedRates = Array.isArray(ratePayload?.data) ? ratePayload.data : [];
+    const matchingRate = returnedRates.find((item: {
+      service?: string; cost?: number | string; name?: string; code?: string;
+    }) => String(item.service ?? "").trim().toLowerCase() === service.toLowerCase()
       && Number(item.cost) === shippingCost
-      && String(item.code ?? "").toLowerCase() === courierCode) : null;
-    if (!rateResponse.ok || !matchingRate) return fail("Tarif pengiriman berubah atau tidak valid. Hitung ulang ongkir.", 409);
+      && String(item.code ?? "").trim().toLowerCase() === courierCode);
+
+    // Diagnostic only: never log API keys, customer details, or the full provider payload.
+    if (!rateResponse.ok || !matchingRate) {
+      console.error("[checkout][shipping-rate-validation]", {
+        httpStatus: rateResponse.status,
+        destinationId,
+        weightGram: weight,
+        courierCode,
+        requestedService: service,
+        requestedShippingCost: shippingCost,
+        providerMeta: ratePayload?.meta ?? null,
+        returnedRates: returnedRates.map((item: {
+          service?: string; cost?: number | string; name?: string; code?: string;
+        }) => ({
+          courierCode: String(item.code ?? ""),
+          courierName: String(item.name ?? ""),
+          service: String(item.service ?? ""),
+          cost: Number(item.cost),
+        })),
+      });
+      return fail("Tarif pengiriman berubah atau tidak valid. Hitung ulang ongkir.", 409);
+    }
 
     let discount = 0;
     let voucherRecord: { id: string; code: string } | undefined;
