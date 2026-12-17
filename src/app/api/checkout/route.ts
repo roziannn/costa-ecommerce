@@ -15,7 +15,7 @@ export const runtime = "nodejs";
 
 const CART_COOKIE = "costa_cart";
 const STORE_SLUG = "costa-demo";
-const RAJAONGKIR_URL = "https://rajaongkir.komerce.id/api/v1";
+const RAJAONGKIR_URL = "https://rajaongkir.komerce.id/api/v1";\nconst ALLOWED_COURIERS = ["jne", "sicepat", "ide", "sap", "jnt", "ninja", "tiki", "lion", "anteraja", "pos", "ncs", "rex", "rpx", "sentral", "star", "wahana", "spx"];
 
 type CheckoutBody = {
   name?: string; email?: string; phone?: string; address?: string;
