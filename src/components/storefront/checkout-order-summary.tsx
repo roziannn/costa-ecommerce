@@ -41,7 +41,7 @@ export default function CheckoutOrderSummary({ cart, vouchers, shippingRate }: {
       </div>
       <div className="border-t border-slate-200 px-5 py-5">
         <div className="flex items-center justify-between text-xs"><span className="text-slate-500">Subtotal produk</span><span className="font-medium text-slate-900">{money(cart.subtotal)}</span></div>
-        <VoucherSelector vouchers={vouchers} subtotal={cart.subtotal} onSelect={setVoucher}/>
+        <VoucherSelector vouchers={vouchers} subtotal={cart.subtotal} onSelect={(value) => { setVoucher(value); onVoucherChange?.(value); }}/>
         {voucher && <div className="mt-3 flex items-center justify-between text-xs"><span className="flex items-center gap-1.5 text-emerald-700"><Tag size={12}/> Diskon voucher ({voucher.code})</span><span className="font-medium text-emerald-700">- {money(discount)}</span></div>}
         <div className="mt-3 flex items-center justify-between text-xs"><span className="flex items-center gap-1.5 text-slate-500"><Truck size={13}/> Pengiriman{shippingRate ? ` · ${shippingRate.courierName} ${shippingRate.service}` : ""}</span><span className="font-medium text-slate-900">{shippingRate ? money(shippingRate.cost) : "Pilih layanan"}</span></div>
         <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4"><span className="text-sm font-semibold text-slate-900">Total sementara</span><span className="text-base font-semibold text-slate-950">{money(total)}</span></div>
