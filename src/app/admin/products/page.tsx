@@ -78,7 +78,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
     { key: "status", header: "Status", render: (row) => <Badge variant={row.status === "active" ? "success" : row.status === "draft" ? "warning" : "secondary"} className="min-w-[66px] justify-center">{row.status === "active" ? "Normal" : row.status === "draft" ? "Draft" : "Archived"}</Badge> },
     { key: "created", header: "Added date", cellClassName: "whitespace-nowrap px-4 py-4 text-[11px] text-muted-foreground", render: (row) => date(row.createdAt) },
     { key: "updated", header: "Updated at", cellClassName: "whitespace-nowrap px-4 py-4 text-[11px] text-muted-foreground", render: (row) => date(row.updatedAt) },
-    { key: "actions", header: " ", headerClassName: "w-16 px-4 py-3.5", cellClassName: "px-4 py-4 text-right", render: (row) => <Link href={`/admin/products/${row.id}/edit`} aria-label={`Edit ${row.name}`} className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition hover:bg-stone-100 hover:text-stone-950"><ArrowUpRight size={15}/></Link> },
+    { key: "actions", header: " ", headerClassName: "w-16 px-4 py-3.5", cellClassName: "px-4 py-4 text-right", render: (row) => <Link href={`/admin/products/${row.id}/edit`} aria-label={`Edit ${row.name}`} className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"><ArrowUpRight size={15}/></Link> },
   ];
 
   return (
@@ -89,7 +89,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
           <Plus size={15} /> Add product
         </Link>
       </div>
-      {(params.created || params.updated) && <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-700">{params.created ? "Product created successfully." : "Product updated successfully."}</div>}
+      {(params.created || params.updated) && <div className="rounded-lg border border-border bg-muted px-4 py-2.5 text-xs text-foreground">{params.created ? "Product created successfully." : "Product updated successfully."}</div>}
       <AdminDataTable
         rows={rows as ProductRow[]} columns={columns} page={currentPage} totalPages={totalPages} totalCount={totalCount}
         basePath="/admin/products" query={query} status={status} sort={sort} minWidth="1080px"
