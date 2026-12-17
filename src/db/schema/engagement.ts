@@ -1,5 +1,6 @@
-import { index, jsonb, pgTable, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+import { index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
 import { stores, users } from "./core";
+import { orders } from "./orders";
 import { customers } from "./customers";
 import { products } from "./catalog";
 
@@ -34,3 +35,15 @@ export const storeReports = pgTable("CORE_StoreReports", {
   periodEnd: timestamp("period_end", { withTimezone: true }).notNull(), data: jsonb("data").default({}).notNull(),
   generatedAt: timestamp("generated_at", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [index("CORE_StoreReports_store_type_period_idx").on(t.storeId, t.reportType, t.periodStart)]);
+
+
+export const orderRatings = pgTable("CORE_OrderRatings", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  storeId: uuid("store_id").notNull().references(() => stores.id, { onDelete: "cascade" }),
+  orderId: uuid("order_id").notNull().references(() => orders.id, { onDelete: "cascade" }),
+  customerEmail: varchar("customer_email", { length: 255 }).notNull(),
+  rating: varchar("rating", { length: 1 }).notNull(),
+  comment: text("comment"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [uniqueIndex("CORE_OrderRatings_order_uq").on(t.orderId), index("CORE_OrderRatings_store_date_idx").on(t.storeId, t.createdAt)]);
