@@ -66,7 +66,7 @@ export async function getCartSnapshot(): Promise<CartSnapshot> {
     .innerJoin(productVariants, eq(productVariants.id, cartItems.variantId))
     .innerJoin(products, eq(products.id, productVariants.productId))
     .leftJoin(inventories, and(eq(inventories.variantId, productVariants.id), eq(inventories.storeId, store.id)))
-    .leftJoin(productImages, and(eq(productImages.productId, products.id), eq(productImages.storeId, store.id), eq(productImages.sortOrder, 0)))
+    .leftJoin(productImages, and(eq(productImages.productId, products.id), eq(productImages.storeId, store.id), eq(productImages.sortOrder, "0")))
     .where(eq(cartItems.cartId, cart.id));
 
   const items = rows.map((row) => ({ ...row, price: Number(row.price), quantity: Number(row.quantity), stock: Number(row.stock ?? 0), weightGram: Number(row.weightGram ?? 1000) }));
