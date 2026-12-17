@@ -39,7 +39,7 @@ export async function saveAdminSettings(formData: FormData) {
   let menuItems: { id: string; label: string; href: string }[];
   try {
     const decoded: unknown = JSON.parse(data.menuItems);
-    const menuSchema = z.array(z.object({ id: z.string().min(1).max(80), label: z.string().trim().min(1).max(40), href: z.string().regex(/^\\/[a-zA-Z0-9_\\-/]*$/).max(200) })).max(50);
+    const menuSchema = z.array(z.object({ id: z.string().min(1).max(80), label: z.string().trim().min(1).max(40), href: z.string().min(1).max(200).refine((path) => path.startsWith("/") && !path.startsWith("//") && !path.includes(" "), "Path must be a local Next.js route") })).max(50);
     const menuResult = menuSchema.safeParse(decoded);
     if (!menuResult.success) redirect("/admin/settings?error=menu");
     menuItems = menuResult.data;
