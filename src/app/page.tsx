@@ -46,7 +46,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
 
   const productRows = store ? await db.select({
     id: products.id, name: products.name, slug: products.slug, description: products.description, isFeatured: products.isFeatured,
-    price: sql<string>`CASE WHEN ${productDiscounts.isActive} = true THEN ROUND(${productVariants.price} * (1 - ${productDiscounts.discountPercent} / 100), 2)::text ELSE ${productVariants.price} END`, compareAtPrice: sql<string | null>`CASE WHEN ${productDiscounts.isActive} = true THEN ${productVariants.price}::text ELSE NULL END`, sku: productVariants.sku,
+    price: sql<string>`CASE WHEN ${productDiscounts.isActive} = true THEN ROUND(${productVariants.price} * (1 - ${productDiscounts.discountPercent} / 100), 2)::text ELSE ${productVariants.price}::text END`, compareAtPrice: sql<string | null>`CASE WHEN ${productDiscounts.isActive} = true THEN ${productVariants.price}::text ELSE NULL END`, sku: productVariants.sku,
     stock: inventories.quantityOnHand, categoryName: categories.name, imageUrl: productImages.url,
   }).from(products)
     .innerJoin(productVariants, and(eq(productVariants.productId, products.id), eq(productVariants.storeId, store.id), eq(productVariants.isDefault, true), eq(productVariants.isActive, true)))
