@@ -40,28 +40,28 @@
   --card-foreground: #0f172a;
   --popover: #ffffff;
   --popover-foreground: #0f172a;
-  --primary: #2563eb;
+  --primary: #171717;
   --primary-foreground: #ffffff;
   --secondary: #f1f5f9;
   --secondary-foreground: #1e293b;
   --muted: #f1f5f9;
   --muted-foreground: #64748b;
-  --accent: #eff6ff;
-  --accent-foreground: #1d4ed8;
+  --accent: #f5f5f4;
+  --accent-foreground: #292524;
   --destructive: #e11d48;
   --border: #e2e8f0;
   --input: #e2e8f0;
-  --ring: #60a5fa;
-  --chart-1: #2563eb;
+  --ring: #a8a29e;
+  --chart-1: #44403c;
   --chart-2: #0d9488;
   --chart-3: #d97706;
   --chart-4: #7c3aed;
   --chart-5: #e11d48;
-  --costa-blue-950: #082f49;
-  --costa-blue-800: #075985;
-  --costa-blue-600: #0284c7;
-  --costa-blue-500: #0ea5e9;
-  --costa-blue-50: #f0f9ff;
+  --costa-blue-950: #1c1917;
+  --costa-blue-800: #292524;
+  --costa-blue-600: #57534e;
+  --costa-blue-500: #78716c;
+  --costa-blue-50: #f5f5f4;
   background: var(--background);
   color: var(--foreground);
 }
@@ -105,7 +105,7 @@ body {
 button, input, textarea, select {
   transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
 }
-::selection { background: #bfdbfe; color: #1e3a8a; }
+::selection { background: #e7e5e4; color: #1c1917; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
