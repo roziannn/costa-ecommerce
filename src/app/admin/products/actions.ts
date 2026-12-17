@@ -11,6 +11,7 @@ import {
   inventories,
   inventoryMovements,
   productCategories,
+  productDiscounts,
   productVariants,
   products,
   stores,
@@ -84,9 +85,7 @@ export async function createProduct(formData: FormData) {
   if (discountEnabled && (!Number.isFinite(discountPercent) || discountPercent < 1 || discountPercent > 99)) {
     redirect("/admin/products/new?error=discount");
   }
-  const compareAtPrice = discountEnabled
-    ? (data.price / (1 - discountPercent / 100)).toFixed(2)
-    : null;
+  const compareAtPrice = null;
 
   if (data.categoryId) {
     const [category] = await db.select({ id: categories.id }).from(categories)
@@ -117,6 +116,15 @@ export async function createProduct(formData: FormData) {
         isDefault: true,
         isActive: data.status !== "archived",
       }).returning({ id: productVariants.id });
+
+      if (discountEnabled) {
+        await tx.insert(productDiscounts).values({
+          storeId: store.id,
+          productId: product.id,
+          discountPercent: discountPercent.toFixed(2),
+          isActive: true,
+        });
+      }
 
       const [inventory] = await tx.insert(inventories).values({
         storeId: store.id,
@@ -185,9 +193,7 @@ export async function updateProduct(formData: FormData) {
   if (discountEnabled && (!Number.isFinite(discountPercent) || discountPercent < 1 || discountPercent > 99)) {
     redirect(`/admin/products/${productId}/edit?error=discount`);
   }
-  const compareAtPrice = discountEnabled
-    ? (data.price / (1 - discountPercent / 100)).toFixed(2)
-    : null;
+  const compareAtPrice = null;
 
   if (data.categoryId) {
     const [category] = await db.select({ id: categories.id }).from(categories)
@@ -271,6 +277,16 @@ export async function updateProduct(formData: FormData) {
             });
           }
         }
+      }
+
+      await tx.delete(productDiscounts).where(and(eq(productDiscounts.productId, productId), eq(productDiscounts.storeId, store.id)));
+      if (discountEnabled) {
+        await tx.insert(productDiscounts).values({
+          storeId: store.id,
+          productId,
+          discountPercent: discountPercent.toFixed(2),
+          isActive: true,
+        });
       }
 
       await tx.delete(productCategories).where(eq(productCategories.productId, productId));
