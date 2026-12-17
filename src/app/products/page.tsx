@@ -90,76 +90,85 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
       </section>
 
       <section className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8 lg:px-12">
-        <form action="/products" method="get" className="mb-9 grid gap-4 border-y border-slate-200 py-5 md:grid-cols-2 lg:grid-cols-[1.2fr_0.8fr_0.8fr_1fr_1.1fr_auto] lg:items-end">
-          <div className="lg:col-span-1">
-            <label htmlFor="q" className="mb-2 block text-[11px] font-semibold text-slate-600">Cari produk</label>
-            <input id="q" name="q" defaultValue={query} placeholder="Nama produk..." className="h-11 w-full rounded-sm border border-slate-200 bg-white px-3 text-xs outline-none focus:border-slate-500"/>
-          </div>
-          <div>
-            <label htmlFor="minPrice" className="mb-2 block text-[11px] font-semibold text-slate-600">Harga minimum</label>
-            <input id="minPrice" name="minPrice" type="number" min="0" defaultValue={minPrice} placeholder="Rp minimum" className="h-11 w-full rounded-sm border border-slate-200 bg-white px-3 text-xs outline-none focus:border-slate-500"/>
-          </div>
-          <div>
-            <label htmlFor="maxPrice" className="mb-2 block text-[11px] font-semibold text-slate-600">Harga maksimum</label>
-            <input id="maxPrice" name="maxPrice" type="number" min="0" defaultValue={maxPrice} placeholder="Rp maksimum" className="h-11 w-full rounded-sm border border-slate-200 bg-white px-3 text-xs outline-none focus:border-slate-500"/>
-          </div>
-          <div>
-            <label htmlFor="category" className="mb-2 block text-[11px] font-semibold text-slate-600">Kategori</label>
-            <select id="category" name="category" defaultValue={categorySlug} className="h-11 w-full rounded-sm border border-slate-200 bg-white px-3 text-xs outline-none focus:border-slate-500">
-              <option value="">Semua kategori</option>
-              {categoryRows.map((category) => <option key={category.id} value={category.slug}>{category.name}</option>)}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="sort" className="mb-2 block text-[11px] font-semibold text-slate-600">Urutkan</label>
-            <select id="sort" name="sort" defaultValue={sort} className="h-11 w-full rounded-sm border border-slate-200 bg-white px-3 text-xs outline-none focus:border-slate-500">
-              <option value="newest">Terbaru (Newest)</option>
-              <option value="oldest">Terlama</option>
-              <option value="price-low">Harga terendah</option>
-              <option value="price-high">Harga tertinggi</option>
-            </select>
-          </div>
-          <div className="flex gap-2">
-            <button type="submit" className="inline-flex h-11 flex-1 items-center justify-center gap-2 bg-slate-950 px-4 text-xs font-semibold text-white transition hover:bg-slate-700"><SlidersHorizontal size={14}/> Filter</button>
-            {hasFilters && <Link href="/products" className="inline-flex h-11 items-center justify-center border border-slate-200 px-3 text-xs font-semibold text-slate-600 hover:bg-slate-50">Reset</Link>}
-          </div>
-        </form>
+        <div className="grid gap-10 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-12">
+          <aside className="lg:sticky lg:top-28 lg:h-fit">
+            <div className="mb-5 flex items-center gap-2">
+              <SlidersHorizontal size={15} className="text-slate-500"/>
+              <h2 className="text-sm font-semibold text-slate-950">Filter produk</h2>
+            </div>
+            <form action="/products" method="get" className="space-y-5 border-y border-slate-200 py-5">
+              <div>
+                <label htmlFor="q" className="mb-2 block text-[11px] font-semibold text-slate-600">Cari produk</label>
+                <input id="q" name="q" defaultValue={query} placeholder="Nama produk..." className="h-11 w-full rounded-sm border border-slate-200 bg-white px-3 text-xs outline-none focus:border-slate-500"/>
+              </div>
+              <div>
+                <p className="mb-2 text-[11px] font-semibold text-slate-600">Rentang harga</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <input aria-label="Harga minimum" name="minPrice" type="number" min="0" defaultValue={minPrice} placeholder="Min. Rp" className="h-10 min-w-0 w-full rounded-sm border border-slate-200 bg-white px-2 text-xs outline-none focus:border-slate-500"/>
+                  <input aria-label="Harga maksimum" name="maxPrice" type="number" min="0" defaultValue={maxPrice} placeholder="Maks. Rp" className="h-10 min-w-0 w-full rounded-sm border border-slate-200 bg-white px-2 text-xs outline-none focus:border-slate-500"/>
+                </div>
+              </div>
+              <div>
+                <label htmlFor="category" className="mb-2 block text-[11px] font-semibold text-slate-600">Kategori</label>
+                <select id="category" name="category" defaultValue={categorySlug} className="h-11 w-full rounded-sm border border-slate-200 bg-white px-3 text-xs outline-none focus:border-slate-500">
+                  <option value="">Semua kategori</option>
+                  {categoryRows.map((category) => <option key={category.id} value={category.slug}>{category.name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="sort" className="mb-2 block text-[11px] font-semibold text-slate-600">Urutkan</label>
+                <select id="sort" name="sort" defaultValue={sort} className="h-11 w-full rounded-sm border border-slate-200 bg-white px-3 text-xs outline-none focus:border-slate-500">
+                  <option value="newest">Terbaru (Newest)</option>
+                  <option value="oldest">Terlama</option>
+                  <option value="price-low">Harga terendah</option>
+                  <option value="price-high">Harga tertinggi</option>
+                </select>
+              </div>
+              <div className="flex gap-2 pt-1">
+                <button type="submit" className="inline-flex h-11 flex-1 items-center justify-center gap-2 bg-slate-950 px-4 text-xs font-semibold text-white transition hover:bg-slate-700">Terapkan filter</button>
+                {hasFilters && <Link href="/products" className="inline-flex h-11 items-center justify-center border border-slate-200 px-3 text-xs font-semibold text-slate-600 hover:bg-slate-50">Reset</Link>}
+              </div>
+            </form>
+          </aside>
 
-        <div className="mb-7 flex items-end justify-between gap-4">
-          <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">Product listing</p>
-            <h2 className="mt-2 text-xl font-semibold tracking-tight text-slate-950">{selectedCategory?.name || (query ? `Hasil untuk “${query}”` : "Jelajahi semua produk")}</h2>
+          <div className="min-w-0">
+            <div className="mb-7 flex items-end justify-between gap-4 border-b border-slate-200 pb-5">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">Product listing</p>
+                <h2 className="mt-2 text-xl font-semibold tracking-tight text-slate-950">{selectedCategory?.name || (query ? `Hasil untuk “${query}”` : "Jelajahi semua produk")}</h2>
+              </div>
+              <span className="shrink-0 text-xs text-slate-500">{uniqueProducts.length} produk ditemukan</span>
+            </div>
+
+            {uniqueProducts.length ? (
+              <div className="grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-2 sm:gap-x-6 xl:grid-cols-3">
+                {uniqueProducts.map((product, index) => {
+                  const discounted = product.compareAtPrice && Number(product.compareAtPrice) > Number(product.price);
+                  const discount = discounted ? Math.round((1 - Number(product.price) / Number(product.compareAtPrice)) * 100) : 0;
+                  return <Link key={product.id} href={`/products/${product.id}`} className="group block">
+                    <div className="relative aspect-[4/5] overflow-hidden bg-[#e9ebe7]">
+                      <Image unoptimized src={product.imageUrl || fallbackImages[index % fallbackImages.length]} alt={product.name} fill sizes="(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 25vw" className="object-cover transition duration-700 group-hover:scale-[1.04]"/>
+                      {discounted && <span className="absolute left-3 top-3 bg-slate-950 px-2.5 py-1.5 text-[10px] font-semibold text-white">-{discount}%</span>}
+                    </div>
+                    <div className="pt-4">
+                      <p className="text-[9px] font-semibold uppercase tracking-[0.17em] text-slate-400">{product.categoryName || "Costa collection"}</p>
+                      <h3 className="mt-2 line-clamp-1 text-sm font-medium text-slate-900">{product.name}</h3>
+                      {product.description && <p className="mt-1 line-clamp-1 text-[11px] text-slate-500">{product.description}</p>}
+                      <div className="mt-3 flex flex-wrap items-center gap-2"><span className="text-sm font-semibold text-slate-900">{money(product.price)}</span>{discounted && <span className="text-[11px] text-slate-400 line-through">{money(product.compareAtPrice)}</span>}</div>
+                      <p className="mt-2 text-[10px] text-slate-400">{Number(product.stock ?? 0) > 0 ? "Ready to ship" : "Stok habis"}</p>
+                    </div>
+                  </Link>;
+                })}
+              </div>
+            ) : (
+              <div className="border border-dashed border-slate-200 px-6 py-16 text-center">
+                <h3 className="text-base font-semibold text-slate-900">Produk tidak ditemukan</h3>
+                <p className="mt-2 text-xs text-slate-500">Coba ubah rentang harga, kategori, atau kata pencarianmu.</p>
+                <Link href="/products" className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-slate-900 underline underline-offset-4">Reset filter <ArrowRight size={14}/></Link>
+              </div>
+            )}
           </div>
-          <span className="text-xs text-slate-500">{uniqueProducts.length} produk ditemukan</span>
         </div>
-
-        {uniqueProducts.length ? (
-          <div className="grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4">
-            {uniqueProducts.map((product, index) => {
-              const discounted = product.compareAtPrice && Number(product.compareAtPrice) > Number(product.price);
-              const discount = discounted ? Math.round((1 - Number(product.price) / Number(product.compareAtPrice)) * 100) : 0;
-              return <Link key={product.id} href={`/products/${product.id}`} className="group block">
-                <div className="relative aspect-[4/5] overflow-hidden bg-[#e9ebe7]">
-                  <Image unoptimized src={product.imageUrl || fallbackImages[index % fallbackImages.length]} alt={product.name} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" className="object-cover transition duration-700 group-hover:scale-[1.04]"/>
-                  {discounted && <span className="absolute left-3 top-3 bg-slate-950 px-2.5 py-1.5 text-[10px] font-semibold text-white">-{discount}%</span>}
-                </div>
-                <div className="pt-4">
-                  <p className="text-[9px] font-semibold uppercase tracking-[0.17em] text-slate-400">{product.categoryName || "Costa collection"}</p>
-                  <h3 className="mt-2 line-clamp-1 text-sm font-medium text-slate-900">{product.name}</h3>
-                  {product.description && <p className="mt-1 line-clamp-1 text-[11px] text-slate-500">{product.description}</p>}
-                  <div className="mt-3 flex flex-wrap items-center gap-2"><span className="text-sm font-semibold text-slate-900">{money(product.price)}</span>{discounted && <span className="text-[11px] text-slate-400 line-through">{money(product.compareAtPrice)}</span>}</div>
-                  <p className="mt-2 text-[10px] text-slate-400">{Number(product.stock ?? 0) > 0 ? "Ready to ship" : "Stok habis"}</p>
-                </div>
-              </Link>;
-            })}
-          </div>
-        ) : (
-          <div className="border border-dashed border-slate-200 px-6 py-16 text-center">
-            <h3 className="text-base font-semibold text-slate-900">Produk tidak ditemukan</h3>
-            <p className="mt-2 text-xs text-slate-500">Coba ubah rentang harga, kategori, atau kata pencarianmu.</p>
-            <Link href="/products" className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-slate-900 underline underline-offset-4">Reset filter <ArrowRight size={14}/></Link>
-          </div>
-        )}
       </section>
     </main>
   );
