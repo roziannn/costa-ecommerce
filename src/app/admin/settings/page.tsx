@@ -10,7 +10,7 @@ import SettingsForm from "./settings-form";
 
 type Preferences = {
   siteName?: string; logoUrl?: string; primaryColor?: string; sidebarColor?: string; accentColor?: string;
-  menuLabels?: Record<string, string>;
+  menuItems?: { id: string; label: string; href: string }[];
 };
 
 async function getStoreId() {
@@ -34,7 +34,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     primaryColor: saved.primaryColor || "#171717",
     sidebarColor: saved.sidebarColor || "#ffffff",
     accentColor: saved.accentColor || "#f5f5f4",
-    menuLabels: saved.menuLabels || {},
+    menuItems: saved.menuItems || [\n      { id: "overview", label: "Overview", href: "/admin" },\n      { id: "products", label: "Products", href: "/admin/products" },\n      { id: "categories", label: "Categories", href: "/admin/categories" },\n      { id: "orders", label: "Orders", href: "/admin/orders" },\n      { id: "customers", label: "Customers", href: "/admin/customers" },\n      { id: "payments", label: "Payments", href: "/admin/payments" },\n      { id: "analytics", label: "Analytics", href: "/admin/analytics" },\n      { id: "settings", label: "Settings", href: "/admin/settings" },\n    ],
   };
   const params = await searchParams;
 
