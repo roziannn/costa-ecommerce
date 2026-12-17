@@ -83,8 +83,11 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-        <div><h1 className="text-xl font-semibold tracking-tight text-foreground">All Products</h1></div>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">All Products</h1>
+        <Link href="/admin/products/new" className={buttonVariants({ size: "sm", className: "h-9 shrink-0" })}>
+          <Plus size={15} /> Add product
+        </Link>
       </div>
       {(params.created || params.updated) && <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-700">{params.created ? "Product created successfully." : "Product updated successfully."}</div>}
       <AdminDataTable
@@ -119,35 +122,6 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
             </Select>
             <Button type="submit" variant="outline" size="sm">Apply</Button>
           </form>
-        }      />
-              </div>
-              <label htmlFor="status-filter" className="text-[11px] text-muted-foreground">Status</label>
-              <Select id="status-filter" name="status" defaultValue={status} className="h-9 w-full sm:w-auto">
-                <option value="">All statuses</option>
-                <option value="active">Normal / Active</option>
-                <option value="draft">Draft</option>
-                <option value="archived">Archived</option>
-              </Select>
-              <label htmlFor="order-by-filter" className="text-[11px] text-muted-foreground">Order by</label>
-              <Select id="order-by-filter" name="sort" defaultValue={sort} className="h-9 w-full sm:w-auto">
-                <option value="newest">Newest</option>
-                <option value="oldest">Oldest</option>
-                <option value="name_asc">Name: A–Z</option>
-                <option value="name_desc">Name: Z–A</option>
-                <option value="price_asc">Price: Low to high</option>
-                <option value="price_desc">Price: High to low</option>
-                <option value="stock_asc">Stock: Low to high</option>
-                <option value="stock_desc">Stock: High to low</option>
-              </Select>
-              <Button type="submit" variant="outline" size="sm">Apply</Button>
-            </form>
-            <Link
-              href="/admin/products/new"
-              className={buttonVariants({ size: "sm", className: "h-9 self-start sm:self-auto" })}
-            >
-              <Plus size={15} /> Add product
-            </Link>
-          </div>
         }
       />
     </div>
