@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 
 import { db } from "@/db/client";
-import { categories, customers, inventories, orderItems, orders, productCategories, productDiscounts, productImages, productVariants, products, orderRatings, stores } from "@/db/schema";
+import { categories, inventories, orderItems, orders, productCategories, productDiscounts, productImages, productVariants, products, orderRatings, stores } from "@/db/schema";
 import StorefrontNavbar from "@/components/storefront/storefront-navbar";
 import AddToCartButton from "@/components/storefront/add-to-cart-button";
 import FavoriteToggle from "@/components/storefront/favorite-toggle";
