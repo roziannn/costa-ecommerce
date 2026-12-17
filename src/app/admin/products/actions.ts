@@ -279,8 +279,14 @@ export async function updateProduct(formData: FormData) {
         }
       }
 
-      await tx.delete(productDiscounts).where(and(eq(productDiscounts.productId, productId), eq(productDiscounts.storeId, store.id)));
-      if (discountEnabled) {
+      const [savedDiscount] = await tx.update(productDiscounts).set({
+        discountPercent: discountEnabled ? discountPercent.toFixed(2) : undefined,
+        isActive: discountEnabled,
+        updatedAt: new Date(),
+      }).where(and(eq(productDiscounts.productId, productId), eq(productDiscounts.storeId, store.id)))
+        .returning({ id: productDiscounts.id });
+
+      if (!savedDiscount && discountEnabled) {
         await tx.insert(productDiscounts).values({
           storeId: store.id,
           productId,
