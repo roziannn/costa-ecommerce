@@ -71,12 +71,12 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
     { key: "name", header: "Product name", render: (row) => <span className="font-medium text-foreground">{row.name}</span> },
     { key: "sku", header: "SKU", render: (row) => row.sku ?? "—" },
     { key: "category", header: "Category", render: (row) => row.categoryName ?? "Uncategorized" },
-    { key: "price", header: "Price", headerClassName: "px-4 py-3.5 text-right", cellClassName: "px-4 py-4 text-right font-semibold tabular-nums text-foreground", render: (row) => money(row.price) },
-    { key: "discount", header: "Discount", headerClassName: "px-4 py-3.5 text-center", cellClassName: "px-4 py-4 text-center", render: (row) => row.compareAtPrice && Number(row.compareAtPrice) > Number(row.price) ? <Badge variant="destructive" className="border-0 text-[10px]">-{Math.round((1 - Number(row.price) / Number(row.compareAtPrice)) * 100)}%</Badge> : <span className="text-[10px] text-muted-foreground">—</span> },
+    { key: "price", header: "Price", headerClassName: "px-4 py-3.5 text-right", cellClassName: "px-4 py-3.5 text-right font-semibold tabular-nums text-foreground", render: (row) => money(row.price) },
+    { key: "discount", header: "Discount", headerClassName: "px-4 py-3.5 text-center", cellClassName: "px-4 py-4 text-center", render: (row) => row.compareAtPrice && Number(row.compareAtPrice) > Number(row.price) ? <Badge variant="destructive" className="border-0 text-[10px]">-{Math.round((1 - Number(row.price) / Number(row.compareAtPrice)) * 100)}%</Badge> : <span className="text-xs text-muted-foreground">—</span> },
     { key: "stock", header: "Stock", headerClassName: "px-4 py-3.5 text-right", cellClassName: "px-4 py-4 text-right tabular-nums", render: (row) => Number(row.stock ?? 0).toLocaleString("id-ID") },
     { key: "status", header: "Status", render: (row) => <Badge variant={row.status === "active" ? "success" : row.status === "draft" ? "warning" : "secondary"} className="min-w-[66px] justify-center">{row.status === "active" ? "Normal" : row.status === "draft" ? "Draft" : "Archived"}</Badge> },
-    { key: "created", header: "Added date", cellClassName: "whitespace-nowrap px-4 py-4 text-[11px] text-muted-foreground", render: (row) => date(row.createdAt) },
-    { key: "updated", header: "Updated at", cellClassName: "whitespace-nowrap px-4 py-4 text-[11px] text-muted-foreground", render: (row) => date(row.updatedAt) },
+    { key: "created", header: "Added date", cellClassName: "whitespace-nowrap px-4 py-4 text-xs text-muted-foreground", render: (row) => date(row.createdAt) },
+    { key: "updated", header: "Updated at", cellClassName: "whitespace-nowrap px-4 py-3.5 text-xs text-muted-foreground", render: (row) => date(row.updatedAt) },
     { key: "actions", header: " ", headerClassName: "w-16 px-4 py-3.5", cellClassName: "px-4 py-4 text-right", render: (row) => <Link href={`/admin/products/${row.id}/edit`} aria-label={`Edit ${row.name}`} className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"><ArrowUpRight size={15}/></Link> },
   ];
 
