@@ -5,7 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db/client";
-import { stores, vouchers } from "@/db/schema";
+import { stores, vouchers, voucherUsages } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 
@@ -59,6 +59,8 @@ export async function deleteVoucher(form: FormData) {
   const store = await getStore();
   const id = String(form.get("id") ?? "");
   if (!/^[0-9a-f-]{36}$/i.test(id)) redirect("/admin/vouchers?error=validation");
-  await db.delete(vouchers).where(and(eq(vouchers.id, id), eq(vouchers.storeId, store.id)));
+  const [usage] = await db.select({ id: voucherUsages.id }).from(voucherUsages).where(eq(voucherUsages.voucherId, id)).limit(1);
+  if (usage) await db.update(vouchers).set({ isActive: false, updatedAt: new Date() }).where(and(eq(vouchers.id, id), eq(vouchers.storeId, store.id)));
+  else await db.delete(vouchers).where(and(eq(vouchers.id, id), eq(vouchers.storeId, store.id)));
   revalidatePath("/admin/vouchers"); revalidatePath("/checkout"); redirect("/admin/vouchers?deleted=1");
 }
