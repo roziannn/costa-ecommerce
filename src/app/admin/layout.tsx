@@ -1,4 +1,8 @@
-import { auth } from "@clerk/nextjs/server";\nimport { and, eq } from "drizzle-orm";\n\nimport { db } from "@/db/client";\nimport { stores, storeSettings } from "@/db/schema";
+import { auth } from "@clerk/nextjs/server";
+import { and, eq } from "drizzle-orm";
+
+import { db } from "@/db/client";
+import { stores, storeSettings } from "@/db/schema";
 import { redirect } from "next/navigation";
 
 import {
