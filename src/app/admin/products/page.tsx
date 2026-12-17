@@ -69,7 +69,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
     .where(and(...filters)).orderBy(...orderBy).limit(pageSize).offset((currentPage - 1) * pageSize);
 
   const columns: AdminTableColumn<ProductRow>[] = [
-    { key: "name", header: "Product name", render: (row) => <span className="font-semibold text-foreground">{row.name}</span> },
+    { key: "name", header: "Product name", render: (row) => <span className="font-medium text-foreground">{row.name}</span> },
     { key: "sku", header: "SKU", render: (row) => row.sku ?? "—" },
     { key: "category", header: "Category", render: (row) => row.categoryName ?? "Uncategorized" },
     { key: "price", header: "Price", headerClassName: "px-4 py-3.5 text-right", cellClassName: "px-4 py-4 text-right font-semibold tabular-nums text-foreground", render: (row) => money(row.price) },
@@ -94,17 +94,32 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
         emptyDescription="Products you add will appear in this table."
         emptyAction={!query && !status ? <Link href="/admin/products/new" className={buttonVariants({ size: "sm", className: "mt-5" })}><Plus size={14}/> Add first product</Link> : undefined}
         toolbar={
-          <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <form action="/admin/products" method="get" className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <div className="relative w-full sm:w-[260px]">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  aria-label="Search products"
-                  name="q"
-                  defaultValue={query}
-                  placeholder="Search products..."
-                  className="h-9 w-full pl-9 text-[11px]"
-                />
+          <form action="/admin/products" method="get" className="flex w-full flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="relative w-full sm:w-[260px]">
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Input aria-label="Search products" name="q" defaultValue={query} placeholder="Search products..." className="h-9 w-full pl-9 text-[11px]" />
+            </div>
+            <label htmlFor="status-filter" className="text-[11px] text-muted-foreground">Status</label>
+            <Select id="status-filter" name="status" defaultValue={status} className="h-9 w-full sm:w-auto">
+              <option value="">All statuses</option>
+              <option value="active">Normal / Active</option>
+              <option value="draft">Draft</option>
+              <option value="archived">Archived</option>
+            </Select>
+            <label htmlFor="order-by-filter" className="text-[11px] text-muted-foreground">Order by</label>
+            <Select id="order-by-filter" name="sort" defaultValue={sort} className="h-9 w-full sm:w-auto">
+              <option value="newest">Newest</option>
+              <option value="oldest">Oldest</option>
+              <option value="name_asc">Name: A–Z</option>
+              <option value="name_desc">Name: Z–A</option>
+              <option value="price_asc">Price: Low to high</option>
+              <option value="price_desc">Price: High to low</option>
+              <option value="stock_asc">Stock: Low to high</option>
+              <option value="stock_desc">Stock: High to low</option>
+            </Select>
+            <Button type="submit" variant="outline" size="sm">Apply</Button>
+          </form>
+        }      />
               </div>
               <label htmlFor="status-filter" className="text-[11px] text-muted-foreground">Status</label>
               <Select id="status-filter" name="status" defaultValue={status} className="h-9 w-full sm:w-auto">
