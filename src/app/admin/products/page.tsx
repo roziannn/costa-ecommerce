@@ -9,9 +9,8 @@ import { categories, inventories, productCategories, productVariants, products, 
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import AdminDataTable, { type AdminTableColumn } from "@/components/admin/admin-data-table";
-import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
-import { Button, buttonVariants } from "@/components/ui/button";
+import ProductFilters from "@/components/admin/product-filters";
+import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 type SearchParams = Promise<{ q?: string; status?: string; sort?: string; created?: string; updated?: string; page?: string }>;
@@ -85,7 +84,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">All Products</h1>
-        <Link href="/admin/products/new" className={buttonVariants({ size: "sm", className: "h-9 shrink-0" })}>
+        <Link href="/admin/products/new" className={buttonVariants({ variant: "default", size: "default", className: "h-9 shrink-0" })}>
           <Plus size={15} /> Add product
         </Link>
       </div>
@@ -96,33 +95,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
         emptyTitle={query || status ? "No matching products" : "No products yet"}
         emptyDescription="Products you add will appear in this table."
         emptyAction={!query && !status ? <Link href="/admin/products/new" className={buttonVariants({ size: "sm", className: "mt-5" })}><Plus size={14}/> Add first product</Link> : undefined}
-        toolbar={
-          <form action="/admin/products" method="get" className="flex w-full flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="relative w-full sm:w-[260px]">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <Input aria-label="Search products" name="q" defaultValue={query} placeholder="Search products..." className="h-9 w-full pl-9 text-[11px]" />
-            </div>
-            <label htmlFor="status-filter" className="text-[11px] text-muted-foreground">Status</label>
-            <Select id="status-filter" name="status" defaultValue={status} className="h-9 w-full sm:w-auto">
-              <option value="">All statuses</option>
-              <option value="active">Normal / Active</option>
-              <option value="draft">Draft</option>
-              <option value="archived">Archived</option>
-            </Select>
-            <label htmlFor="order-by-filter" className="text-[11px] text-muted-foreground">Order by</label>
-            <Select id="order-by-filter" name="sort" defaultValue={sort} className="h-9 w-full sm:w-auto">
-              <option value="newest">Newest</option>
-              <option value="oldest">Oldest</option>
-              <option value="name_asc">Name: A–Z</option>
-              <option value="name_desc">Name: Z–A</option>
-              <option value="price_asc">Price: Low to high</option>
-              <option value="price_desc">Price: High to low</option>
-              <option value="stock_asc">Stock: Low to high</option>
-              <option value="stock_desc">Stock: High to low</option>
-            </Select>
-            <Button type="submit" variant="outline" size="sm">Apply</Button>
-          </form>
-        }
+        toolbar={<ProductFilters query={query} status={status} sort={sort} />}
       />
     </div>
   );
