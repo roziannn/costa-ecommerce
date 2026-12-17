@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
   const name = String(body.name ?? "").trim();
   const email = String(body.email ?? "").trim().toLowerCase();
   const rawPhone = String(body.phone ?? "").trim();
-  const phoneDigits = rawPhone.replace(/\\D/g, "");
+  const phoneDigits = rawPhone.replace(/\D/g, "");
   const phone = phoneDigits.startsWith("0") ? `62${phoneDigits.slice(1)}` : phoneDigits.startsWith("8") ? `62${phoneDigits}` : phoneDigits;
   const address = String(body.address ?? "").trim();
   const province = String(body.province ?? "").trim();
@@ -195,9 +195,7 @@ export async function POST(request: NextRequest) {
         amount: String(grandTotal), rawResponse: { provider: "DOKU", environment: process.env.DOKU_ENV ?? "sandbox" },
       });
 
-      await tx.delete(cartItems).where(eq(cartItems.cartId, cart.id));
-      await tx.update(carts).set({ status: "converted", updatedAt: now }).where(eq(carts.id, cart.id));
-      return { orderId: order.id, paymentId: payment.id };
+      return { orderId: order.id, paymentId: payment.id, cartId: cart.id };
     });
 
     try {
@@ -220,6 +218,10 @@ export async function POST(request: NextRequest) {
         providerTransactionId: doku.requestId,
         rawResponse: doku.response as unknown as Record<string, unknown>,
       }).where(eq(paymentTransactions.paymentId, created.paymentId));
+      await db.transaction(async (tx) => {
+        await tx.delete(cartItems).where(eq(cartItems.cartId, created.cartId));
+        await tx.update(carts).set({ status: "converted", updatedAt: new Date() }).where(eq(carts.id, created.cartId));
+      });
 
       return NextResponse.json({ paymentUrl: doku.paymentUrl, orderNumber: invoiceNumber });
     } catch (error) {
