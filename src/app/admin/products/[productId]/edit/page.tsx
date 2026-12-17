@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 
 import { db } from "@/db/client";
-import { categories, inventories, productCategories, productVariants, products, stores } from "@/db/schema";
+import { categories, inventories, productCategories, productDiscounts, productVariants, products, stores } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { updateProduct } from "../../actions";
@@ -43,7 +43,7 @@ export default async function EditProductPage({
     .where(and(eq(products.id, productId), eq(products.storeId, storeId))).limit(1);
   if (!product) notFound();
 
-  const [[variant], [categoryLink], categoryRows] = await Promise.all([
+  const [[variant], [categoryLink], [discountRow], categoryRows] = await Promise.all([
     db.select({
       id: productVariants.id,
       sku: productVariants.sku,
@@ -54,6 +54,8 @@ export default async function EditProductPage({
       .limit(1),
     db.select({ categoryId: productCategories.categoryId }).from(productCategories)
       .where(eq(productCategories.productId, product.id)).limit(1),
+    db.select({ discountPercent: productDiscounts.discountPercent, isActive: productDiscounts.isActive }).from(productDiscounts)
+      .where(and(eq(productDiscounts.productId, product.id), eq(productDiscounts.storeId, storeId))).limit(1),
     db.select({ id: categories.id, name: categories.name }).from(categories)
       .where(and(eq(categories.storeId, storeId), eq(categories.isActive, true))).orderBy(categories.name),
   ]);
@@ -97,8 +99,8 @@ export default async function EditProductPage({
             </div>
           </Card>
           <DiscountFields
-            defaultEnabled={Boolean(variant?.compareAtPrice && Number(variant.compareAtPrice) > Number(variant.price))}
-            defaultPercent={variant?.compareAtPrice && Number(variant.compareAtPrice) > Number(variant.price) ? String(Math.round((1 - Number(variant.price) / Number(variant.compareAtPrice)) * 100)) : ""}
+            defaultEnabled={Boolean(discountRow?.isActive)}
+            defaultPercent={discountRow?.discountPercent ?? ""}
           />
 
           <Card className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
