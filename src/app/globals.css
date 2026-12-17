@@ -116,3 +116,32 @@ button, input, textarea, select {
     animation-iteration-count: 1 !important;
   }
 }
+
+
+/* Consistent, slightly stronger typography across the admin workspace. */
+.admin-theme {
+  font-weight: 450;
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+  text-rendering: optimizeLegibility;
+}
+
+.admin-theme .font-normal { font-weight: 450; }
+.admin-theme .font-medium { font-weight: 550; }
+.admin-theme .font-semibold { font-weight: 650; }
+.admin-theme .font-bold { font-weight: 700; }
+
+.admin-theme input,
+.admin-theme textarea,
+.admin-theme select,
+.admin-theme button {
+  font-family: inherit;
+}
+
+.admin-theme table th {
+  font-weight: 600;
+}
+
+.admin-theme table td {
+  font-weight: 450;
+}
