@@ -150,11 +150,11 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
     topItems,
   ] = await Promise.all([
     db.select({ value: count() }).from(products).where(eq(products.storeId, store.id)),
-    db.select({ value: count() }).from(orders).where(eq(orders.storeId, store.id)),
+    db.select({ value: count() }).from(orders).where(and(eq(orders.storeId, store.id), dateFilter(orders.createdAt))),
     db.select({ value: count() }).from(customers).where(eq(customers.storeId, store.id)),
-    db.select({ value: sum(payments.amount) }).from(payments).where(and(eq(payments.storeId, store.id), eq(payments.status, "paid"))),
-    db.select({ value: count() }).from(payments).where(eq(payments.storeId, store.id)),
-    db.select({ status: payments.status, value: count() }).from(payments).where(eq(payments.storeId, store.id)).groupBy(payments.status),
+    db.select({ value: sum(payments.amount) }).from(payments).where(and(eq(payments.storeId, store.id), eq(payments.status, "paid"), dateFilter(payments.createdAt))),
+    db.select({ value: count() }).from(payments).where(and(eq(payments.storeId, store.id), dateFilter(payments.createdAt))),
+    db.select({ status: payments.status, value: count() }).from(payments).where(and(eq(payments.storeId, store.id), dateFilter(payments.createdAt))).groupBy(payments.status),
     db.select({
       id: orders.id,
       orderNumber: orders.orderNumber,
@@ -163,15 +163,15 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
       grandTotal: orders.grandTotal,
       currencyCode: orders.currencyCode,
       createdAt: orders.createdAt,
-    }).from(orders).where(eq(orders.storeId, store.id)).orderBy(desc(orders.createdAt)).limit(6),
+    }).from(orders).where(and(eq(orders.storeId, store.id), dateFilter(orders.createdAt))).orderBy(desc(orders.createdAt)).limit(6),
     db.select({
       amount: payments.amount,
       createdAt: payments.createdAt,
-    }).from(payments).where(and(eq(payments.storeId, store.id), eq(payments.status, "paid"), gte(payments.createdAt, sevenDaysAgo))).orderBy(payments.createdAt),
+    }).from(payments).where(and(eq(payments.storeId, store.id), eq(payments.status, "paid"), dateFilter(payments.createdAt))).orderBy(payments.createdAt),
     db.select({ createdAt: orders.createdAt }).from(orders)
-      .where(and(eq(orders.storeId, store.id), gte(orders.createdAt, sevenDaysAgo)))
+      .where(and(eq(orders.storeId, store.id), dateFilter(orders.createdAt)))
       .orderBy(orders.createdAt),
-    db.select({ status: orders.status, value: count() }).from(orders).where(eq(orders.storeId, store.id)).groupBy(orders.status),
+    db.select({ status: orders.status, value: count() }).from(orders).where(and(eq(orders.storeId, store.id), dateFilter(orders.createdAt))).groupBy(orders.status),
     db.select({
       name: orderItems.productNameSnapshot,
       sku: orderItems.skuSnapshot,
@@ -179,7 +179,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
       revenue: sum(orderItems.lineTotal),
     }).from(orderItems)
       .innerJoin(orders, eq(orderItems.orderId, orders.id))
-      .where(eq(orders.storeId, store.id))
+      .where(and(eq(orders.storeId, store.id), dateFilter(orders.createdAt)))
       .groupBy(orderItems.productNameSnapshot, orderItems.skuSnapshot)
       .orderBy(desc(sum(orderItems.quantity)))
       .limit(5),
@@ -193,8 +193,8 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
     { title: "Payments", value: compact(paymentCount.value), hint: "Payment transactions recorded", icon: CreditCard, tone: "bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-200" },
   ];
 
-  const days = Array.from({ length: 7 }, (_, index) => {
-    const date = new Date(sevenDaysAgo);
+  const days = Array.from({ length: rangeDays }, (_, index) => {
+    const date = new Date(rangeStart);
     date.setDate(sevenDaysAgo.getDate() + index);
     return {
       date,
