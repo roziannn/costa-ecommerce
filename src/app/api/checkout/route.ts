@@ -1,0 +1,240 @@
+import { createHash, randomBytes } from "node:crypto";
+import { NextRequest, NextResponse } from "next/server";
+import { and, eq, sql } from "drizzle-orm";
+import { cookies } from "next/headers";
+
+import { db } from "@/db/client";
+import {
+  cartItems, carts, customers, inventories, orderAddresses, orderItems,
+  orderStatusHistories, orders, paymentTransactions, payments, productVariants,
+  products, stores, vouchers, voucherUsages,
+} from "@/db/schema";
+import { createDokuCheckout } from "@/lib/payments/doku";
+
+export const runtime = "nodejs";
+
+const CART_COOKIE = "costa_cart";
+const STORE_SLUG = "costa-demo";
+const RAJAONGKIR_URL = "https://rajaongkir.komerce.id/api/v1";
+
+type CheckoutBody = {
+  name?: string; email?: string; phone?: string; address?: string;
+  province?: string; city?: string; district?: string; postalCode?: string;
+  destinationId?: number; courierCode?: string; courierName?: string;
+  service?: string; shippingCost?: number; voucherId?: string | null; notes?: string;
+};
+
+const fail = (message: string, status = 400) => NextResponse.json({ message }, { status });
+
+function discountFor(type: string, value: number, subtotal: number) {
+  const normalized = type.toLowerCase();
+  const amount = normalized.includes("percent") || normalized.includes("percentage") || normalized.includes("persen")
+    ? subtotal * value / 100 : value;
+  return Math.max(0, Math.min(Math.round(amount), subtotal));
+}
+
+export async function POST(request: NextRequest) {
+  let body: CheckoutBody;
+  try { body = await request.json() as CheckoutBody; } catch { return fail("Data checkout tidak valid."); }
+
+  const name = String(body.name ?? "").trim();
+  const email = String(body.email ?? "").trim().toLowerCase();
+  const phone = String(body.phone ?? "").trim();
+  const address = String(body.address ?? "").trim();
+  const province = String(body.province ?? "").trim();
+  const city = String(body.city ?? "").trim();
+  const district = String(body.district ?? "").trim();
+  const postalCode = String(body.postalCode ?? "").trim();
+  const destinationId = Number(body.destinationId);
+  const courierCode = String(body.courierCode ?? "").trim().toLowerCase();
+  const courierName = String(body.courierName ?? "").trim();
+  const service = String(body.service ?? "").trim();
+  const shippingCost = Number(body.shippingCost);
+
+  if (!name || name.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255
+    || !phone || phone.length > 32 || !address || !province || !city || !district
+    || !Number.isInteger(destinationId) || destinationId <= 0
+    || !courierCode || !service || !Number.isSafeInteger(shippingCost) || shippingCost < 0) {
+    return fail("Lengkapi informasi penerima dan pilih layanan pengiriman yang valid.");
+  }
+
+  const cookieStore = await cookies();
+  const token = cookieStore.get(CART_COOKIE)?.value;
+  if (!token) return fail("Keranjang tidak ditemukan. Silakan muat ulang halaman.", 409);
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+
+  const [store] = await db.select({ id: stores.id }).from(stores)
+    .where(and(eq(stores.slug, STORE_SLUG), eq(stores.status, "active"))).limit(1);
+  if (!store) return fail("Toko tidak ditemukan.", 404);
+
+  const [cart] = await db.select({ id: carts.id }).from(carts)
+    .where(and(eq(carts.storeId, store.id), eq(carts.guestTokenHash, tokenHash), eq(carts.status, "active"))).limit(1);
+  if (!cart) return fail("Keranjang tidak ditemukan.", 409);
+
+  const rows = await db.select({
+    variantId: productVariants.id, productId: products.id, productName: products.name,
+    productStatus: products.status, sku: productVariants.sku, variantName: productVariants.name,
+    price: productVariants.price, currencyCode: productVariants.currencyCode,
+    weightGram: products.weightGram, quantity: cartItems.quantity, stock: inventories.quantityOnHand,
+  }).from(cartItems)
+    .innerJoin(productVariants, and(eq(productVariants.id, cartItems.variantId), eq(productVariants.storeId, store.id), eq(productVariants.isActive, true)))
+    .innerJoin(products, and(eq(products.id, productVariants.productId), eq(products.storeId, store.id), eq(products.status, "active")))
+    .leftJoin(inventories, and(eq(inventories.variantId, productVariants.id), eq(inventories.storeId, store.id)))
+    .where(eq(cartItems.cartId, cart.id));
+
+  if (!rows.length) return fail("Keranjang kosong.", 409);
+  if (rows.some((item) => Number(item.quantity) < 1 || Number(item.quantity) > Number(item.stock ?? 0))) {
+    return fail("Stok salah satu produk tidak mencukupi. Perbarui keranjang terlebih dahulu.", 409);
+  }
+
+  const currency = rows[0].currencyCode;
+  if (currency !== "IDR" || rows.some((item) => item.currencyCode !== currency)) {
+    return fail("Mata uang produk belum didukung untuk pembayaran DOKU.", 422);
+  }
+
+  const subtotal = rows.reduce((sum, item) => sum + Math.round(Number(item.price) * Number(item.quantity)), 0);
+  const weight = Math.max(1, Math.ceil(rows.reduce((sum, item) => sum + Number(item.weightGram || 1000) * Number(item.quantity), 0)));
+  if (weight > 50000) return fail("Berat pesanan melebihi batas layanan pengiriman.", 422);
+
+  const apiKey = process.env.RAJAONGKIR_API_KEY;
+  const origin = process.env.RAJAONGKIR_ORIGIN_ID;
+  if (!apiKey || !origin || !/^\d+$/.test(origin)) return fail("Konfigurasi RajaOngkir belum lengkap di server.", 503);
+
+  try {
+    const rateForm = new URLSearchParams({
+      origin, destination: String(destinationId), weight: String(weight),
+      courier: courierCode, price: "lowest",
+    });
+    const rateResponse = await fetch(`${RAJAONGKIR_URL}/calculate/domestic-cost`, {
+      method: "POST", headers: { key: apiKey, "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+      body: rateForm, cache: "no-store", signal: AbortSignal.timeout(15000),
+    });
+    const ratePayload = await rateResponse.json();
+    const matchingRate = Array.isArray(ratePayload?.data) ? ratePayload.data.find((item: {
+      service?: string; cost?: number; name?: string; code?: string;
+    }) => String(item.service ?? "").toLowerCase() === service.toLowerCase()
+      && Number(item.cost) === shippingCost
+      && String(item.code ?? "").toLowerCase() === courierCode) : null;
+    if (!rateResponse.ok || !matchingRate) return fail("Tarif pengiriman berubah atau tidak valid. Hitung ulang ongkir.", 409);
+
+    let discount = 0;
+    let voucherRecord: { id: string; code: string } | undefined;
+    if (body.voucherId) {
+      const [voucher] = await db.select({
+        id: vouchers.id, code: vouchers.code, discountType: vouchers.discountType, value: vouchers.value,
+        usageLimit: vouchers.usageLimit, usageCount: vouchers.usageCount, startsAt: vouchers.startsAt, endsAt: vouchers.endsAt,
+      }).from(vouchers).where(and(eq(vouchers.id, body.voucherId), eq(vouchers.storeId, store.id), eq(vouchers.isActive, true))).limit(1);
+      const now = new Date();
+      if (!voucher || (voucher.startsAt && voucher.startsAt > now) || (voucher.endsAt && voucher.endsAt < now)
+        || (voucher.usageLimit !== null && Number(voucher.usageCount) >= Number(voucher.usageLimit))) {
+        return fail("Voucher sudah tidak berlaku atau kuotanya habis.", 409);
+      }
+      discount = discountFor(voucher.discountType, Number(voucher.value), subtotal);
+      voucherRecord = { id: voucher.id, code: voucher.code };
+    }
+
+    const grandTotal = subtotal - discount + shippingCost;
+    if (!Number.isSafeInteger(grandTotal) || grandTotal < 1 || grandTotal > 999999999999) {
+      return fail("Total pembayaran tidak valid.", 422);
+    }
+
+    const invoiceNumber = `CST-${Date.now()}-${randomBytes(3).toString("hex").toUpperCase()}`;
+    const now = new Date();
+
+    const created = await db.transaction(async (tx) => {
+      const [customer] = await tx.insert(customers).values({
+        storeId: store.id, email, fullName: name, phone, status: "active",
+      }).onConflictDoUpdate({
+        target: [customers.storeId, customers.email],
+        set: { fullName: name, phone, updatedAt: now },
+      }).returning({ id: customers.id });
+
+      const [order] = await tx.insert(orders).values({
+        storeId: store.id, customerId: customer.id, orderNumber: invoiceNumber, customerEmail: email,
+        status: "pending", currencyCode: "IDR", subtotal: String(subtotal),
+        discountTotal: String(discount), shippingTotal: String(shippingCost), taxTotal: "0",
+        grandTotal: String(grandTotal), notes: body.notes?.trim().slice(0, 2000) || null, placedAt: now,
+      }).returning({ id: orders.id });
+
+      await tx.insert(orderItems).values(rows.map((item) => ({
+        orderId: order.id, productId: item.productId, variantId: item.variantId,
+        productNameSnapshot: item.productName, skuSnapshot: item.sku,
+        variantSnapshot: item.variantName, quantity: String(item.quantity),
+        unitPrice: String(item.price), lineTotal: String(Math.round(Number(item.price) * Number(item.quantity))),
+        currencyCode: "IDR",
+      })));
+
+      await tx.insert(orderAddresses).values({
+        orderId: order.id, addressType: "shipping", recipientName: name, phone,
+        addressLine: address, city: district + ", " + city, province,
+        postalCode: postalCode || null, countryCode: "ID",
+      });
+
+      const [payment] = await tx.insert(payments).values({
+        storeId: store.id, orderId: order.id, status: "pending",
+        amount: String(grandTotal), currencyCode: "IDR",
+      }).returning({ id: payments.id });
+
+      await tx.insert(orderStatusHistories).values({
+        orderId: order.id, fromStatus: null, toStatus: "pending", note: "Order dibuat; menunggu pembayaran DOKU.",
+      });
+
+      if (voucherRecord) {
+        await tx.insert(voucherUsages).values({
+          storeId: store.id, voucherId: voucherRecord.id, customerId: customer.id,
+          orderId: order.id, discountAmount: String(discount),
+        });
+        await tx.update(vouchers).set({ usageCount: sql`${vouchers.usageCount} + 1`, updatedAt: now })
+          .where(eq(vouchers.id, voucherRecord.id));
+      }
+
+      await tx.insert(paymentTransactions).values({
+        paymentId: payment.id, idempotencyKey: invoiceNumber, status: "initiated",
+        amount: String(grandTotal), rawResponse: { provider: "DOKU", environment: process.env.DOKU_ENV ?? "sandbox" },
+      });
+
+      await tx.delete(cartItems).where(eq(cartItems.cartId, cart.id));
+      await tx.update(carts).set({ status: "converted", updatedAt: now }).where(eq(carts.id, cart.id));
+      return { orderId: order.id, paymentId: payment.id };
+    });
+
+    try {
+      const appUrl = (process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin).replace(/\/$/, "");
+      const doku = await createDokuCheckout({
+        order: {
+          amount: grandTotal, invoice_number: invoiceNumber, currency: "IDR",
+          callback_url: `${appUrl}/checkout/payment/callback?order=${encodeURIComponent(invoiceNumber)}`,
+          callback_url_result: `${appUrl}/checkout/payment/callback?order=${encodeURIComponent(invoiceNumber)}`,
+          auto_redirect: true, language: "ID",
+        },
+        payment: { payment_due_date: 60 },
+        customer: { name, phone, email, address, city, state: province, postcode: postalCode, country: "ID" },
+        shipping_address: {
+          first_name: name, address, city, postal_code: postalCode, phone, country_code: "IDN",
+        },
+      });
+
+      await db.update(paymentTransactions).set({
+        providerTransactionId: doku.requestId,
+        rawResponse: doku.response as Record<string, unknown>,
+      }).where(eq(paymentTransactions.paymentId, created.paymentId));
+
+      return NextResponse.json({ paymentUrl: doku.paymentUrl, orderNumber: invoiceNumber });
+    } catch (error) {
+      await db.transaction(async (tx) => {
+        await tx.update(payments).set({ status: "failed", updatedAt: new Date() })
+          .where(eq(payments.id, created.paymentId));
+        await tx.update(orders).set({ status: "payment_failed", updatedAt: new Date() })
+          .where(eq(orders.id, created.orderId));
+        await tx.insert(orderStatusHistories).values({
+          orderId: created.orderId, fromStatus: "pending", toStatus: "payment_failed",
+          note: "DOKU checkout initialization failed.",
+        });
+      });
+      throw error;
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Checkout gagal diproses.";
+    return fail(message, 502);
+  }
+}
