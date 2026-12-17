@@ -156,7 +156,7 @@ export async function POST(request: NextRequest) {
         || (voucher.usageLimit !== null && Number(voucher.usageCount) >= Number(voucher.usageLimit))
         || (voucher.minOrderAmount !== null && subtotal < Number(voucher.minOrderAmount))
         || (voucher.maxOrderAmount !== null && subtotal > Number(voucher.maxOrderAmount))) {
-        return fail("Voucher sudah tidak berlaku atau kuotanya habis.", 409);
+        return fail("Voucher tidak tersedia, di luar periode, kuota habis, atau subtotal belum memenuhi ketentuan.", 409);
       }
       discount = discountFor(voucher.discountType, Number(voucher.value), subtotal);
       voucherRecord = { id: voucher.id, code: voucher.code };
