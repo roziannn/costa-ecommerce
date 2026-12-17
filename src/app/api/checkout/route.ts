@@ -39,7 +39,9 @@ export async function POST(request: NextRequest) {
 
   const name = String(body.name ?? "").trim();
   const email = String(body.email ?? "").trim().toLowerCase();
-  const rawPhone = String(body.phone ?? "").trim();\n  const phoneDigits = rawPhone.replace(/\\D/g, "");\n  const phone = phoneDigits.startsWith("0") ? `62${phoneDigits.slice(1)}` : phoneDigits.startsWith("8") ? `62${phoneDigits}` : phoneDigits;
+  const rawPhone = String(body.phone ?? "").trim();
+  const phoneDigits = rawPhone.replace(/\\D/g, "");
+  const phone = phoneDigits.startsWith("0") ? `62${phoneDigits.slice(1)}` : phoneDigits.startsWith("8") ? `62${phoneDigits}` : phoneDigits;
   const address = String(body.address ?? "").trim();
   const province = String(body.province ?? "").trim();
   const city = String(body.city ?? "").trim();
