@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import AdminDataTable, { type AdminTableColumn } from "@/components/admin/admin-data-table";
 import { updateOrderStatus } from "./actions";
+import CopyOrderNumber from "./copy-order-number";
 
 type SearchParams = Promise<{ status?: string; page?: string }>;
 type OrderRow = {
@@ -94,7 +95,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
   }));
 
   const columns: AdminTableColumn<OrderRow>[] = [
-    { key: "order", header: "Order", render: (row) => <div><p className="font-semibold text-foreground">{row.orderNumber}</p><p className="mt-0.5 text-xs text-muted-foreground">{row.customerEmail}</p></div> },
+    { key: "order", header: "Order", render: (row) => <div><CopyOrderNumber value={row.orderNumber} /><p className="mt-0.5 text-xs text-muted-foreground">{row.customerEmail}</p></div> },
     { key: "items", header: "Items", render: (row) => <span className="block max-w-[220px] truncate text-xs text-muted-foreground" title={row.itemSummary}>{row.itemSummary}</span> },
     { key: "customer", header: "Ship to", render: (row) => <div><p className="text-sm text-foreground">{row.recipientName || "—"}</p><p className="text-xs text-muted-foreground">{row.city || "—"}</p></div> },
     { key: "total", header: "Total", render: (row) => <span className="font-medium tabular-nums text-foreground">{money(row.grandTotal, row.currencyCode)}</span> },
