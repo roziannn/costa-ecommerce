@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, Check, Heart, Star } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { db } from "@/db/client";
-import { categories, customers, inventories, orderItems, orders, productCategories, productImages, productVariants, products, reviews, stores } from "@/db/schema";
+import { categories, customers, inventories, orderItems, orders, productCategories, productDiscounts, productImages, productVariants, products, reviews, stores } from "@/db/schema";
 import StorefrontNavbar from "@/components/storefront/storefront-navbar";
 import AddToCartButton from "@/components/storefront/add-to-cart-button";
 
@@ -27,8 +27,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     name: products.name,
     slug: products.slug,
     description: products.description,
-    price: productVariants.price,
-    compareAtPrice: productVariants.compareAtPrice,
+    price: sql<string>`CASE WHEN ${productDiscounts.isActive} = true THEN ROUND(${productVariants.price} * (1 - ${productDiscounts.discountPercent} / 100), 2)::text ELSE ${productVariants.price} END`,
+    compareAtPrice: sql<string | null>`CASE WHEN ${productDiscounts.isActive} = true THEN ${productVariants.price}::text ELSE NULL END`,
     sku: productVariants.sku,
     stock: inventories.quantityOnHand,
     categoryName: categories.name,
@@ -40,6 +40,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       eq(productVariants.isDefault, true),
       eq(productVariants.isActive, true),
     ))
+    .leftJoin(productDiscounts, and(eq(productDiscounts.productId, products.id), eq(productDiscounts.storeId, store.id), eq(productDiscounts.isActive, true)))
     .leftJoin(inventories, and(eq(inventories.variantId, productVariants.id), eq(inventories.storeId, store.id)))
     .leftJoin(productCategories, eq(productCategories.productId, products.id))
     .leftJoin(categories, and(eq(categories.id, productCategories.categoryId), eq(categories.storeId, store.id)))
