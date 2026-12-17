@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { LoaderCircle, MapPin, Truck } from "lucide-react";
 import type { CartSnapshot } from "@/app/cart/actions";
 import type { CheckoutVoucher } from "@/app/checkout/voucher-actions";
-import CheckoutForm, { type ShippingDestination } from "@/components/storefront/checkout-form";
+import CheckoutForm, { type CheckoutFormData, type ShippingDestination } from "@/components/storefront/checkout-form";
 import CheckoutOrderSummary, { type ShippingRate } from "@/components/storefront/checkout-order-summary";
 
 type ApiResponse<T> = { data?: T[]; message?: string };
@@ -38,10 +38,10 @@ export default function CheckoutExperience({ cart, vouchers, defaultItemWeightGr
   const [rates, setRates] = useState<ShippingRate[]>([]);
   const [selectedRate, setSelectedRate] = useState<ShippingRate | null>(null);
   const [calculating, setCalculating] = useState(false);
-  const [rateError, setRateError] = useState("");
+  const [rateError, setRateError] = useState("");\n  const [formData, setFormData] = useState<CheckoutFormData>({ name: "", email: "", phone: "", address: "", postalCode: "", notes: "", province: "", city: "", district: "" });\n  const [voucherId, setVoucherId] = useState<string | null>(null);\n  const [submitting, setSubmitting] = useState(false);\n  const [checkoutError, setCheckoutError] = useState("");
   const weight = useMemo(() => Math.max(1, Math.ceil(cart.items.reduce((sum, item) => sum + item.quantity * (item.weightGram || defaultItemWeightGram), 0))), [cart.items, defaultItemWeightGram]);
 
-  async function calculateRates() {
+  async function submitCheckout() {\n    if (!destination || !selectedRate) { setCheckoutError("Pilih alamat tujuan dan layanan pengiriman terlebih dahulu."); return; }\n    setSubmitting(true); setCheckoutError("");\n    try {\n      const response = await fetch("/api/checkout", {\n        method: "POST", headers: { "Content-Type": "application/json" },\n        body: JSON.stringify({ ...formData, destinationId: Number(destination.id ?? destination.destination_id), courierCode: selectedRate.courierCode, courierName: selectedRate.courierName, service: selectedRate.service, shippingCost: selectedRate.cost, voucherId }),\n      });\n      const result = await response.json() as { paymentUrl?: string; message?: string };\n      if (!response.ok || !result.paymentUrl) throw new Error(result.message || "Checkout gagal dibuat.");\n      window.location.assign(result.paymentUrl);\n    } catch (error) {\n      setCheckoutError(error instanceof Error ? error.message : "Checkout gagal diproses.");\n      setSubmitting(false);\n    }\n  }\n\n  async function calculateRates() {
     const destinationId = Number(destination?.id ?? destination?.destination_id);
     if (!destinationId) { setRateError("Pilih alamat tujuan dari hasil pencarian."); return; }
     setCalculating(true); setRateError(""); setRates([]); setSelectedRate(null);
@@ -73,7 +73,7 @@ export default function CheckoutExperience({ cart, vouchers, defaultItemWeightGr
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-950 text-white"><MapPin size={16}/></span>
             <div><h2 className="text-sm font-semibold text-slate-950">Informasi penerima</h2><p className="mt-1 text-[11px] text-slate-500">Alamat lengkap dan kontak penerima.</p></div>
           </div>
-          <CheckoutForm onShippingDestinationChange={(value) => { setDestination(value); setRates([]); setSelectedRate(null); setRateError(""); }} />
+          <CheckoutForm onFormChange={setFormData} onShippingDestinationChange={(value) => { setDestination(value); setRates([]); setSelectedRate(null); setRateError(""); }} />
         </section>
 
         <section className="border border-slate-200 bg-white p-5 sm:p-7">
@@ -119,7 +119,7 @@ export default function CheckoutExperience({ cart, vouchers, defaultItemWeightGr
           </div>
         </section>
       </div>
-      <CheckoutOrderSummary cart={cart} vouchers={vouchers} shippingRate={selectedRate}/>
+      <CheckoutOrderSummary cart={cart} vouchers={vouchers} shippingRate={selectedRate} onVoucherChange={(voucher) => setVoucherId(voucher?.id ?? null)} onCheckout={submitCheckout} isSubmitting={submitting} checkoutError={checkoutError} canCheckout={Boolean(destination && selectedRate && formData.name.trim() && formData.email.trim() && formData.phone.trim() && formData.address.trim() && formData.province && formData.city && formData.district)} />
     </>
   );
 }
