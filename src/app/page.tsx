@@ -4,7 +4,7 @@ import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { ArrowRight, ArrowUpRight, BadgeCheck, Box, ChevronRight, Clock3, Heart, Instagram, PackageCheck, ShieldCheck, Truck } from "lucide-react";
 
 import { db } from "@/db/client";
-import { categories, inventories, productCategories, productDiscounts, productImages, productVariants, products, stores } from "@/db/schema";
+import { categories, inventories, productCategories, productDiscounts, productImages, productVariants, products, stores, storeSettings } from "@/db/schema";
 import StorefrontNavbar from "@/components/storefront/storefront-navbar";
 
 type SearchParams = Promise<{ q?: string }>;
@@ -40,6 +40,9 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
   const params = await searchParams;
   const query = params.q?.trim() ?? "";
   const [store] = await db.select({ id: stores.id, name: stores.name }).from(stores).where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
+  const [brandRecord] = store ? await db.select({ settingValue: storeSettings.settingValue }).from(storeSettings)
+    .where(and(eq(storeSettings.storeId, store.id), eq(storeSettings.settingKey, "admin_preferences"))).limit(1) : [];
+  const brand = (brandRecord?.settingValue ?? {}) as { siteName?: string; logoUrl?: string };
 
   const productRows = store ? await db.select({
     id: products.id, name: products.name, slug: products.slug, description: products.description, isFeatured: products.isFeatured,
@@ -65,7 +68,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
 
   return (
     <main className="min-h-screen bg-white text-slate-900">
-      <StorefrontNavbar />
+      <StorefrontNavbar siteName={brand.siteName || store?.name || "Costa Commerce"} logoUrl={brand.logoUrl || ""} />
       <section id="home" className="relative isolate overflow-hidden bg-white">
         <div className="relative z-10 mx-auto grid min-h-[590px] max-w-[1440px] items-center gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[0.92fr_1.08fr] lg:px-12 lg:py-20">
           <div className="relative z-10 max-w-xl py-5">
