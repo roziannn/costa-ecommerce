@@ -36,13 +36,23 @@ export async function saveAdminSettings(formData: FormData) {
   if (!parsed.success) redirect("/admin/settings?error=validation");
 
   const data = parsed.data;
+  let menuItems: { id: string; label: string; href: string }[];
+  try {
+    const decoded: unknown = JSON.parse(data.menuItems);
+    const menuSchema = z.array(z.object({ id: z.string().min(1).max(80), label: z.string().trim().min(1).max(40), href: z.string().regex(/^\\/[a-zA-Z0-9_\\-/]*$/).max(200) })).max(50);
+    const menuResult = menuSchema.safeParse(decoded);
+    if (!menuResult.success) redirect("/admin/settings?error=menu");
+    menuItems = menuResult.data;
+  } catch {
+    redirect("/admin/settings?error=menu");
+  }
   const value = {
     siteName: data.siteName,
     logoUrl: data.logoUrl,
     primaryColor: data.primaryColor,
     sidebarColor: data.sidebarColor,
     accentColor: data.accentColor,
-    menuItems: JSON.parse(data.menuItems) as { id: string; label: string; href: string }[],
+    menuItems,
   };
 
   await db.insert(storeSettings).values({
