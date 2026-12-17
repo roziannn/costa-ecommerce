@@ -1,5 +1,5 @@
 import { and, asc, count, desc, eq, ilike, or } from "drizzle-orm";
-import { Plus, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 
@@ -9,7 +9,6 @@ import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import AdminDataTable, { type AdminTableColumn } from "@/components/admin/admin-data-table";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import EditCategoryModal from "@/components/admin/edit-category-modal";
 import AddCategoryModal from "@/components/admin/add-category-modal";
