@@ -49,6 +49,9 @@ export default async function AdminLayout({
     { id: "analytics", icon: "ChartNoAxesCombined", label: "Analytics", href: "/admin/analytics" },
     { id: "settings", icon: "Settings", label: "Settings", href: "/admin/settings" },
   ];
+  if (!menuItems.some((item) => item.href === "/admin/reviews")) {
+    menuItems.splice(5, 0, { id: "reviews", icon: "MessageSquareText", label: "Ulasan pelanggan", href: "/admin/reviews" });
+  }
   if (!menuItems.some((item) => item.href === "/admin/vouchers")) {
     menuItems.splice(3, 0, { id: "vouchers", icon: "TicketPercent", label: "Vouchers", href: "/admin/vouchers" });
   }
