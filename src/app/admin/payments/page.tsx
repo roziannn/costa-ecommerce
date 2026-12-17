@@ -1,0 +1,199 @@
+import { and, desc, eq, sql } from "drizzle-orm";
+import { redirect } from "next/navigation";
+import { auth } from "@clerk/nextjs/server";
+import { ArrowDownLeft, ArrowUpRight, Banknote, CreditCard, Wallet } from "lucide-react";
+
+import { db } from "@/db/client";
+import { paymentMethods, payments, paymentProviders, refunds, stores, orders } from "@/db/schema";
+import { requireStorePermission } from "@/lib/auth/authorization";
+import { getDemoAdminSession } from "@/lib/auth/demo-session";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import AdminDataTable, { type AdminTableColumn } from "@/components/admin/admin-data-table";
+
+type PaymentRow = {
+  id: string;
+  orderNumber: string;
+  customerEmail: string;
+  methodName: string;
+  providerName: string;
+  status: string;
+  amount: string;
+  currencyCode: string;
+  paidAt: Date | null;
+  createdAt: Date;
+};
+
+const money = (amount: string | number, currency = "IDR") =>
+  new Intl.NumberFormat("id-ID", { style: "currency", currency, maximumFractionDigits: 0 }).format(Number(amount) || 0);
+
+const dateTime = (value: Date | null) => value
+  ? new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(value)
+  : "—";
+
+function statusStyle(status: string) {
+  switch (status.toLowerCase()) {
+    case "paid": case "succeeded": case "success": case "completed":
+      return "border-emerald-200 bg-emerald-50 text-emerald-700";
+    case "pending": case "processing": case "requires_action":
+      return "border-amber-200 bg-amber-50 text-amber-700";
+    case "failed": case "expired": case "cancelled":
+      return "border-rose-200 bg-rose-50 text-rose-700";
+    case "refunded": case "partially_refunded":
+      return "border-violet-200 bg-violet-50 text-violet-700";
+    default:
+      return "border-border bg-muted text-muted-foreground";
+  }
+}
+
+async function getStoreId() {
+  const { userId } = await auth();
+  if (userId) return (await requireStorePermission("payments.manage")).store.id;
+  if (!(await getDemoAdminSession())) redirect("/admin-login");
+  const [store] = await db.select({ id: stores.id }).from(stores)
+    .where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
+  if (!store) throw new Error("Store not found.");
+  return store.id;
+}
+
+const columns: AdminTableColumn<PaymentRow>[] = [
+  {
+    key: "order", header: "Order",
+    render: (row) => <div><p className="font-semibold text-foreground">{row.orderNumber}</p><p className="mt-0.5 text-xs text-muted-foreground">{row.customerEmail}</p></div>,
+  },
+  {
+    key: "method", header: "Payment method",
+    render: (row) => <div><p className="text-sm text-foreground">{row.methodName}</p><p className="mt-0.5 text-xs text-muted-foreground">{row.providerName}</p></div>,
+  },
+  {
+    key: "amount", header: "Amount",
+    render: (row) => <span className="font-medium tabular-nums text-foreground">{money(row.amount, row.currencyCode)}</span>,
+  },
+  {
+    key: "status", header: "Status",
+    render: (row) => <span className={`inline-flex rounded-full border px-2.5 py-1 text-[11px] font-medium capitalize ${statusStyle(row.status)}`}>{row.status.replaceAll("_", " ")}</span>,
+  },
+  {
+    key: "paidAt", header: "Paid at",
+    render: (row) => <span className="text-xs text-muted-foreground">{dateTime(row.paidAt)}</span>,
+  },
+  {
+    key: "createdAt", header: "Created",
+    render: (row) => <span className="text-xs text-muted-foreground">{dateTime(row.createdAt)}</span>,
+  },
+];
+
+export default async function PaymentsPage({ searchParams }: { searchParams: Promise<{ status?: string; page?: string }> }) {
+  const [storeId, params] = await Promise.all([getStoreId(), searchParams]);
+  const pageSize = 10;
+  const page = Math.max(1, Number(params.page) || 1);
+  const allowedStatuses = ["pending", "paid", "failed", "refunded", "expired", "cancelled"];
+  const status = allowedStatuses.includes(params.status ?? "") ? params.status! : "";
+  const filter = status ? and(eq(payments.storeId, storeId), eq(payments.status, status)) : eq(payments.storeId, storeId);
+
+  const [summaryRows, paymentRows, methodRows, countRows] = await Promise.all([
+    db.select({
+      total: sql<string>`count(*)`,
+      paid: sql<string>`count(*) filter (where ${payments.status} = 'paid')`,
+      pending: sql<string>`count(*) filter (where ${payments.status} = 'pending')`,
+      failed: sql<string>`count(*) filter (where ${payments.status} in ('failed', 'expired', 'cancelled'))`,
+      revenue: sql<string>`coalesce(sum(${payments.amount}) filter (where ${payments.status} = 'paid'), 0)`,
+    }).from(payments).where(eq(payments.storeId, storeId)),
+    db.select({
+      id: payments.id, orderNumber: orders.orderNumber, customerEmail: orders.customerEmail,
+      methodName: paymentMethods.name, providerName: paymentProviders.displayName,
+      status: payments.status, amount: payments.amount, currencyCode: payments.currencyCode,
+      paidAt: payments.paidAt, createdAt: payments.createdAt,
+    }).from(payments)
+      .innerJoin(orders, eq(payments.orderId, orders.id))
+      .leftJoin(paymentMethods, eq(payments.paymentMethodId, paymentMethods.id))
+      .leftJoin(paymentProviders, eq(paymentMethods.providerId, paymentProviders.id))
+      .where(filter).orderBy(desc(payments.createdAt)).limit(pageSize).offset((page - 1) * pageSize),
+    db.select({
+      id: paymentMethods.id, name: paymentMethods.name, code: paymentMethods.code,
+      methodType: paymentMethods.methodType, isActive: paymentMethods.isActive,
+      providerName: paymentProviders.displayName,
+    }).from(paymentMethods)
+      .leftJoin(paymentProviders, eq(paymentMethods.providerId, paymentProviders.id))
+      .where(eq(paymentMethods.storeId, storeId)).orderBy(paymentMethods.sortOrder),
+    db.select({ count: sql<string>`count(*)` }).from(payments).where(filter),
+  ]);
+
+  const summary = summaryRows[0];
+  const totalCount = Number(countRows[0]?.count ?? 0);
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+  const rows: PaymentRow[] = paymentRows.map((row) => ({
+    ...row,
+    methodName: row.methodName ?? "Method unavailable",
+    providerName: row.providerName ?? "Manual / direct",
+  }));
+  const statCards = [
+    { label: "Total payments", value: Number(summary?.total ?? 0).toLocaleString("id-ID"), detail: "All payment records", icon: CreditCard },
+    { label: "Paid payments", value: Number(summary?.paid ?? 0).toLocaleString("id-ID"), detail: "Successfully paid", icon: ArrowDownLeft },
+    { label: "Pending payments", value: Number(summary?.pending ?? 0).toLocaleString("id-ID"), detail: "Awaiting payment", icon: Wallet },
+    { label: "Paid amount", value: money(summary?.revenue ?? 0), detail: "Paid transactions only", icon: Banknote },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">Payments</h1>
+        <p className="mt-1 text-xs text-muted-foreground">Monitor payment transactions, payment status, and available payment methods.</p>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {statCards.map((item) => {
+          const Icon = item.icon;
+          return <Card key={item.label} className="p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div><p className="text-xs text-muted-foreground">{item.label}</p><p className="mt-2 text-xl font-semibold tracking-tight text-foreground">{item.value}</p><p className="mt-1 text-[11px] text-muted-foreground">{item.detail}</p></div>
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted text-muted-foreground"><Icon size={17}/></span>
+            </div>
+          </Card>;
+        })}
+      </div>
+
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div><h2 className="text-sm font-semibold text-foreground">Payment transactions</h2><p className="mt-1 text-xs text-muted-foreground">Review incoming payments and their latest recorded status.</p></div>
+          <form className="flex items-center gap-2">
+            <label htmlFor="payment-status" className="text-xs text-muted-foreground">Status</label>
+            <select id="payment-status" name="status" defaultValue={status} className="h-9 rounded-md border border-input bg-background px-3 text-xs text-foreground" >
+              <option value="">All statuses</option>
+              {allowedStatuses.map((value) => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}
+            </select>
+            <button className="h-9 rounded-md border border-input bg-background px-3 text-xs font-medium text-foreground hover:bg-muted">Apply</button>
+          </form>
+        </div>
+        <AdminDataTable
+          rows={rows}
+          columns={columns}
+          page={page}
+          totalPages={totalPages}
+          totalCount={totalCount}
+          pageSize={pageSize}
+          basePath="/admin/payments"
+          status={status}
+          emptyTitle="No payment transactions yet"
+          emptyDescription="Payment records will appear here after customers place orders and start checkout."
+          minWidth="980px"
+        />
+      </section>
+
+      <section className="space-y-3">
+        <div><h2 className="text-sm font-semibold text-foreground">Payment methods</h2><p className="mt-1 text-xs text-muted-foreground">Payment methods configured for this store.</p></div>
+        <Card className="divide-y divide-border">
+          {methodRows.length ? methodRows.map((method) => (
+            <div key={method.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted text-muted-foreground"><ArrowUpRight size={16}/></span>
+                <div><p className="text-sm font-medium text-foreground">{method.name}</p><p className="mt-0.5 text-[11px] text-muted-foreground">{method.providerName ?? method.methodType} · {method.code}</p></div>
+              </div>
+              <Badge variant={method.isActive ? "success" : "secondary"}>{method.isActive ? "Active" : "Inactive"}</Badge>
+            </div>
+          )) : <div className="px-5 py-10 text-center"><p className="text-sm font-medium text-foreground">No payment methods configured</p><p className="mt-1 text-xs text-muted-foreground">Add a payment method to make it available during checkout.</p></div>}
+        </Card>
+      </section>
+    </div>
+  );
+}
