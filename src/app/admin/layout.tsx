@@ -45,15 +45,18 @@ export default async function AdminLayout({
     primaryColor: saved.primaryColor || "#171717",
     sidebarColor: saved.sidebarColor || "#ffffff",
     accentColor: saved.accentColor || "#f5f5f4",
-    menuItems: saved.menuItems || [
-      { id: "overview", icon: "LayoutDashboard", label: "Overview", href: "/admin" },
-      { id: "products", icon: "Package", label: "Products", href: "/admin/products" },
-      { id: "categories", icon: "Tags", label: "Categories", href: "/admin/categories" },
-      { id: "orders", icon: "ShoppingCart", label: "Orders", href: "/admin/orders" },
-      { id: "customers", icon: "Users", label: "Customers", href: "/admin/customers" },
-      { id: "payments", icon: "CreditCard", label: "Payments", href: "/admin/payments" },
-      { id: "analytics", icon: "ChartNoAxesCombined", label: "Analytics", href: "/admin/analytics" },
-      { id: "settings", icon: "Settings", label: "Settings", href: "/admin/settings" },
+    menuItems: [
+      ...(saved.menuItems || [
+        { id: "overview", icon: "LayoutDashboard", label: "Overview", href: "/admin" },
+        { id: "products", icon: "Package", label: "Products", href: "/admin/products" },
+        { id: "categories", icon: "Tags", label: "Categories", href: "/admin/categories" },
+        { id: "orders", icon: "ShoppingCart", label: "Orders", href: "/admin/orders" },
+        { id: "customers", icon: "Users", label: "Customers", href: "/admin/customers" },
+        { id: "payments", icon: "CreditCard", label: "Payments", href: "/admin/payments" },
+        { id: "analytics", icon: "ChartNoAxesCombined", label: "Analytics", href: "/admin/analytics" },
+        { id: "settings", icon: "Settings", label: "Settings", href: "/admin/settings" },
+      ]).filter((item) => item.href !== "/admin/pages"),
+      { id: "page-config", icon: "FileText", label: "Page Config", href: "/admin/pages" },
     ],
   };
   return <AdminShell isDemoSession={isDemoSession} settings={settings}>{children}</AdminShell>;
