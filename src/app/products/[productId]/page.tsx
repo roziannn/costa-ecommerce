@@ -193,7 +193,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                         <UserRound size={18} strokeWidth={1.7} />
                       </span>
                       <div>
-                        <p className="text-sm font-semibold text-slate-700">Pelanggan</p>
+                        <p className="text-sm font-semibold text-slate-700">{review.customerEmail}</p>
                         <p className="mt-1 text-[11px] text-slate-400">{new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric" }).format(review.createdAt)}</p>
                       </div>
                     </div>
