@@ -101,7 +101,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   return (
     <main className="min-h-screen bg-white text-slate-900">
-      <StorefrontNavbar />
+      <StorefrontNavbar siteName="Costa" logoUrl="" />
       <div className="mx-auto max-w-[1280px] px-5 py-8 sm:px-8 lg:px-12">
         <Link href="/#products" className="inline-flex items-center gap-2 text-xs font-medium text-slate-500 transition hover:text-black">
           <ArrowLeft size={15} /> Kembali ke produk
