@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { and, asc, count, desc, eq, ilike, or, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { Plus } from "lucide-react";
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
@@ -30,7 +30,7 @@ const date = (value: Date) => new Intl.DateTimeFormat("id-ID", { day: "2-digit",
 
 type ProductRow = {
   id: string; name: string; status: string; createdAt: Date; updatedAt: Date; sku: string | null;
-  price: string | null; discountPercent: string | null; stock: string | null; categoryName: string | null;
+  price: string | null; discountPercent: string | null; discountedPrice: string | null; stock: string | null; categoryName: string | null;
 };
 
 export default async function ProductsPage({ searchParams }: { searchParams: SearchParams }) {
@@ -58,7 +58,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
   const currentPage = Math.min(requestedPage, totalPages);
   const rows = await db.select({
     id: products.id, name: products.name, status: products.status, createdAt: products.createdAt, updatedAt: products.updatedAt,
-    sku: productVariants.sku, price: productVariants.price, discountPercent: productDiscounts.discountPercent,
+    sku: productVariants.sku, price: productVariants.price, discountPercent: productDiscounts.discountPercent,\n    discountedPrice: sql<string | null>`CASE WHEN ${productDiscounts.isActive} = true THEN ROUND(${productVariants.price} * (1 - ${productDiscounts.discountPercent} / 100), 0)::text ELSE NULL END`,
     stock: inventories.quantityOnHand, categoryName: categories.name,
   }).from(products)
     .leftJoin(productVariants, and(eq(productVariants.productId, products.id), eq(productVariants.isDefault, true)))
@@ -73,7 +73,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
     { key: "sku", header: "SKU", render: (row) => row.sku ?? "—" },
     { key: "category", header: "Category", render: (row) => row.categoryName ?? "Uncategorized" },
     { key: "price", header: "Price", headerClassName: "px-4 py-3.5 text-right", cellClassName: "px-4 py-3.5 text-right font-semibold tabular-nums text-foreground", render: (row) => money(row.price) },
-    { key: "discount", header: "Discount", headerClassName: "px-4 py-3.5 text-center", cellClassName: "px-4 py-4 text-center", render: (row) => row.discountPercent ? <Badge variant="destructive" className="border-0 text-[10px]">-{Math.round(Number(row.discountPercent))}%</Badge> : <span className="text-xs text-muted-foreground">—</span> },
+    { key: "discount", header: "Discount", headerClassName: "px-4 py-3.5 text-center", cellClassName: "px-4 py-4 text-center", render: (row) => row.discountPercent ? <Badge variant="destructive" className="border-0 text-[10px]">-{Math.round(Number(row.discountPercent))}%</Badge> : <span className="text-xs text-muted-foreground">—</span> },\n    { key: "discountedPrice", header: "Discounted Price", headerClassName: "px-4 py-3.5 text-right", cellClassName: "px-4 py-3.5 text-right font-semibold tabular-nums text-foreground", render: (row) => row.discountedPrice ? money(row.discountedPrice) : <span className="text-xs font-normal text-muted-foreground">—</span> },
     { key: "stock", header: "Stock", headerClassName: "px-4 py-3.5 text-right", cellClassName: "px-4 py-4 text-right tabular-nums", render: (row) => Number(row.stock ?? 0).toLocaleString("id-ID") },
     { key: "status", header: "Status", render: (row) => <Badge variant={row.status === "active" ? "success" : row.status === "draft" ? "warning" : "secondary"} className="min-w-[66px] justify-center">{row.status === "active" ? "Normal" : row.status === "draft" ? "Draft" : "Archived"}</Badge> },
     { key: "created", header: "Added date", cellClassName: "whitespace-nowrap px-4 py-4 text-xs text-muted-foreground", render: (row) => date(row.createdAt) },
@@ -91,7 +91,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
       {(params.created || params.updated) && <div className="rounded-lg border border-border bg-muted px-4 py-2.5 text-xs text-foreground">{params.created ? "Product created successfully." : "Product updated successfully."}</div>}
       <AdminDataTable
         rows={rows as ProductRow[]} columns={columns} page={currentPage} totalPages={totalPages} totalCount={totalCount}
-        basePath="/admin/products" query={query} status={status} sort={sort} minWidth="1080px"
+        basePath="/admin/products" query={query} status={status} sort={sort} minWidth="1200px"
         emptyTitle={query || status ? "No matching products" : "No products yet"}
         emptyDescription="Products you add will appear in this table."
         emptyAction={!query && !status ? <Link href="/admin/products/new" className={buttonVariants({ size: "sm", className: "mt-5" })}><Plus size={14}/> Add first product</Link> : undefined}
