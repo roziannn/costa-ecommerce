@@ -3,11 +3,14 @@ import Link from "next/link";
 import { and, asc, eq, notInArray, sql } from "drizzle-orm";
 import { ArrowLeft, ArrowRight, Check, Heart, Star } from "lucide-react";
 import { notFound } from "next/navigation";
+import { auth } from "@clerk/nextjs/server";
 
 import { db } from "@/db/client";
 import { categories, customers, inventories, orderItems, orders, productCategories, productDiscounts, productImages, productVariants, products, reviews, stores } from "@/db/schema";
 import StorefrontNavbar from "@/components/storefront/storefront-navbar";
 import AddToCartButton from "@/components/storefront/add-to-cart-button";
+import FavoriteToggle from "@/components/storefront/favorite-toggle";
+import { isFavorite } from "@/app/account/favorites/actions";
 
 const money = (value: string | null) =>
   new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value ?? 0));
@@ -16,6 +19,7 @@ const fallbackImage = "https://images.unsplash.com/photo-1523275335684-37898b6ba
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ productId: string }> }) {
   const { productId } = await params;
+  const { userId } = await auth();
   const [store] = await db.select({ id: stores.id }).from(stores)
     .where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
 
@@ -48,6 +52,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     .limit(1);
 
   if (!product) notFound();
+  const initialSaved = userId ? await isFavorite(product.id) : false;
 
   const images = await db.select({ url: productImages.url, altText: productImages.altText })
     .from(productImages)
@@ -152,9 +157,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             </div>
             <div className="mt-8 grid gap-3 sm:grid-cols-[1fr_auto]">
               <AddToCartButton variantId={product.variantId} disabled={!inStock}/>
-              <button type="button" aria-label="Simpan produk" className="inline-flex h-12 w-12 items-center justify-center border border-slate-200 text-slate-700 transition hover:border-slate-400 hover:text-black">
-                <Heart size={17} strokeWidth={1.6}/>
-              </button>
+              <FavoriteToggle productId={product.id} initialSaved={initialSaved} signedIn={Boolean(userId)}/>
             </div>
             <Link href="/#products" className="mt-10 inline-flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-black">Lanjut jelajahi produk <ArrowRight size={14}/></Link>
           </div>
