@@ -55,7 +55,6 @@ export default function AdminDataTable<T extends { id: string }>({
                 {columns.map((column) => (
                   <TableHead key={column.key} className={column.headerClassName ?? "h-11 px-4 text-xs font-medium text-muted-foreground"}>
                     {column.header}
-                    {column.header && <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-muted-foreground" />}
                   </TableHead>
                 ))}
               </TableRow>
