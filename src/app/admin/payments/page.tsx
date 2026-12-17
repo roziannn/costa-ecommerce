@@ -4,7 +4,7 @@ import { auth } from "@clerk/nextjs/server";
 import { ArrowDownLeft, ArrowUpRight, Banknote, CreditCard, Wallet } from "lucide-react";
 
 import { db } from "@/db/client";
-import { paymentMethods, payments, paymentProviders, refunds, stores, orders } from "@/db/schema";
+import { paymentMethods, payments, paymentProviders, stores, orders } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { Card } from "@/components/ui/card";
@@ -96,7 +96,6 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
       total: sql<string>`count(*)`,
       paid: sql<string>`count(*) filter (where ${payments.status} = 'paid')`,
       pending: sql<string>`count(*) filter (where ${payments.status} = 'pending')`,
-      failed: sql<string>`count(*) filter (where ${payments.status} in ('failed', 'expired', 'cancelled'))`,
       revenue: sql<string>`coalesce(sum(${payments.amount}) filter (where ${payments.status} = 'paid'), 0)`,
     }).from(payments).where(eq(payments.storeId, storeId)),
     db.select({
