@@ -192,8 +192,15 @@ export default async function AdminDashboardPage() {
     x: 12 + index * 58,
     y: 112 - (day.revenue / maxRevenue) * 88,
   }));
-  const linePoints = chartPoints.map((point) => `${point.x},${point.y}`).join(" ");
-  const areaPoints = `12,112 ${linePoints} 360,112`;
+  const linePath = chartPoints.reduce((path, point, index, points) => {
+    if (index === 0) return `M ${point.x} ${point.y}`;
+    const previous = points[index - 1];
+    const midpointX = (previous.x + point.x) / 2;
+    return `${path} Q ${previous.x} ${previous.y} ${midpointX} ${(previous.y + point.y) / 2}${index === points.length - 1 ? ` T ${point.x} ${point.y}` : ""}`;
+  }, "");
+  const firstPoint = chartPoints[0];
+  const lastPoint = chartPoints[chartPoints.length - 1];
+  const areaPath = `${linePath} L ${lastPoint.x} 112 L ${firstPoint.x} 112 Z`;
 
   const totalStatus = statusRows.reduce((total, row) => total + row.value, 0);
   const statusColors: Record<string, string> = {
@@ -247,14 +254,14 @@ export default async function AdminDashboardPage() {
               <p className="text-[28px] font-semibold tracking-tight text-foreground">{currency(days.reduce((total, day) => total + day.revenue, 0), store.defaultCurrency)}</p>
               <p className="mt-1 text-[11px] text-muted-foreground">Revenue recorded this week</p>
             </div>
-            <span className="rounded-lg bg-blue-50 px-2.5 py-1.5 text-[10px] font-semibold text-blue-700">7 days</span>
+            <span className="rounded-full border border-border/70 bg-muted/50 px-3 py-1.5 text-[10px] font-medium text-muted-foreground">Last 7 days</span>
           </div>
           <div className="relative mt-3 h-[190px] w-full">
             <div className="absolute inset-0 flex flex-col justify-between text-[10px] text-muted-foreground">
               {[1, 0.66, 0.33, 0].map((tick) => (
                 <div key={tick} className="flex items-center gap-3">
                   <span className="w-10 text-right">{compact(maxRevenue * tick)}</span>
-                  <div className="h-px flex-1 border-t border-dashed border-border" />
+                  <div className="h-px flex-1 bg-border/60" />
                 </div>
               ))}
             </div>
