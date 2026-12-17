@@ -6,12 +6,12 @@ import { db } from "@/db/client";
 import { stores, storeSettings } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
-import SettingsForm from "./settings-form";
+import SettingsForm, { type MenuIcon } from "./settings-form";
 import AdminToast from "@/components/admin/admin-toast";
 
 type Preferences = {
   siteName?: string; logoUrl?: string; primaryColor?: string; sidebarColor?: string; accentColor?: string;
-  menuItems?: { id: string; label: string; href: string; icon?: string }[];
+  menuItems?: { id: string; label: string; href: string; icon?: MenuIcon }[];
 };
 
 async function getStoreId() {
