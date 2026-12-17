@@ -91,7 +91,9 @@ function RegionSelect({
   );
 }
 
-export type CheckoutFormData = { name: string; email: string; phone: string; address: string; postalCode: string; notes: string; province: string; city: string; district: string };\n\nexport default function CheckoutForm({ onShippingDestinationChange, onFormChange }: { onShippingDestinationChange?: (destination: ShippingDestination | null) => void; onFormChange?: (data: CheckoutFormData) => void }) {
+export type CheckoutFormData = { name: string; email: string; phone: string; address: string; postalCode: string; notes: string; province: string; city: string; district: string };
+
+export default function CheckoutForm({ onShippingDestinationChange, onFormChange }: { onShippingDestinationChange?: (destination: ShippingDestination | null) => void; onFormChange?: (data: CheckoutFormData) => void }) {
   const [form, setForm] = useState({ name: "", email: "", phone: "", address: "", postalCode: "", notes: "" });
   const [provinces, setProvinces] = useState<Region[]>([]);
   const [regencies, setRegencies] = useState<Region[]>([]);
@@ -173,7 +175,11 @@ export type CheckoutFormData = { name: string; email: string; phone: string; add
     return () => controller.abort();
   }, [district, regency, province]);
 
-  const update = (key: keyof typeof form, value: string) => setForm((current) => ({ ...current, [key]: value }));\n\n  useEffect(() => {\n    onFormChange?.({ ...form, province: province?.name ?? "", city: regency?.name ?? "", district: district?.name ?? "" });\n  }, [form, province, regency, district, onFormChange]);
+  const update = (key: keyof typeof form, value: string) => setForm((current) => ({ ...current, [key]: value }));
+
+  useEffect(() => {
+    onFormChange?.({ ...form, province: province?.name ?? "", city: regency?.name ?? "", district: district?.name ?? "" });
+  }, [form, province, regency, district, onFormChange]);
 
   return (
     <form className="mt-6" onSubmit={(event) => event.preventDefault()}>
