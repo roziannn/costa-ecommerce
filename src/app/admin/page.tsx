@@ -223,14 +223,14 @@ export default async function AdminDashboardPage() {
           <h1 className="text-[26px] font-semibold tracking-tight text-foreground">Dashboard</h1>
           <p className="mt-1 text-sm text-muted-foreground">Welcome back! Here’s what’s happening with {store.name}.</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center gap-2 rounded-lg border border-border bg-card text-card-foreground px-3 py-2 text-xs text-muted-foreground">
-            <CalendarDays size={14} className="text-muted-foreground" />
-            {dateLabel(sevenDaysAgo)} – {dateLabel(today)}
-            <ChevronDown size={13} className="text-muted-foreground" />
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="inline-flex h-10 items-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-4 text-[13px] font-medium text-slate-600 shadow-sm">
+            <CalendarDays size={16} className="text-slate-500" />
+            <span>{dateLabel(sevenDaysAgo)} – {dateLabel(today)}</span>
+            <ChevronDown size={15} className="ml-0.5 text-slate-500" />
           </div>
-          <button type="button" className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-blue-200 hover:bg-blue-700">
-            <Plus size={14} /> Add widget
+          <button type="button" className="inline-flex h-10 items-center gap-2 rounded-full bg-blue-600 px-5 text-[13px] font-semibold text-white shadow-sm shadow-blue-200 transition-colors hover:bg-blue-700">
+            <Plus size={16} strokeWidth={2.2} /> Add widget
           </button>
         </div>
       </div>
