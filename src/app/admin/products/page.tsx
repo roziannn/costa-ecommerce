@@ -58,7 +58,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
   const currentPage = Math.min(requestedPage, totalPages);
   const rows = await db.select({
     id: products.id, name: products.name, status: products.status, createdAt: products.createdAt, updatedAt: products.updatedAt,
-    sku: productVariants.sku, price: productVariants.price, discountPercent: productDiscounts.discountPercent,\n    discountedPrice: sql<string | null>`CASE WHEN ${productDiscounts.isActive} = true THEN ROUND(${productVariants.price} * (1 - ${productDiscounts.discountPercent} / 100), 0)::text ELSE NULL END`,
+    sku: productVariants.sku, price: productVariants.price, discountPercent: productDiscounts.discountPercent,
+    discountedPrice: sql<string | null>`CASE WHEN ${productDiscounts.isActive} = true THEN ROUND(${productVariants.price} * (1 - ${productDiscounts.discountPercent} / 100), 0)::text ELSE NULL END`,
     stock: inventories.quantityOnHand, categoryName: categories.name,
   }).from(products)
     .leftJoin(productVariants, and(eq(productVariants.productId, products.id), eq(productVariants.isDefault, true)))
