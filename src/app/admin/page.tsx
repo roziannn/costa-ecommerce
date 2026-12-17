@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, sum } from "drizzle-orm";
+import { and, count, desc, eq, gte, lt, sum } from "drizzle-orm";
 import {
   ArrowUpRight,
   CalendarDays,
@@ -99,7 +99,15 @@ function Panel({
   );
 }
 
-export default async function AdminDashboardPage() {
+type DashboardSearchParams = Promise<{ startDate?: string; endDate?: string }>;
+
+export default async function AdminDashboardPage({ searchParams }: { searchParams: DashboardSearchParams }) {
+  const params = await searchParams;
+  const dateValue = (value?: string) => {
+    if (!value || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return null;
+    const parsed = new Date(value + "T00:00:00");
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  };
   const [store] = await db
     .select({ id: stores.id, name: stores.name, defaultCurrency: stores.defaultCurrency })
     .from(stores)
@@ -111,9 +119,22 @@ export default async function AdminDashboardPage() {
   }
 
   const today = new Date();
-  const sevenDaysAgo = new Date(today);
-  sevenDaysAgo.setDate(today.getDate() - 6);
-  sevenDaysAgo.setHours(0, 0, 0, 0);
+  const defaultEnd = new Date(today);
+  defaultEnd.setHours(0, 0, 0, 0);
+  const defaultStart = new Date(defaultEnd);
+  defaultStart.setDate(defaultStart.getDate() - 6);
+  const parsedStart = dateValue(params.startDate);
+  const parsedEnd = dateValue(params.endDate);
+  const validRange = parsedStart && parsedEnd && parsedStart <= parsedEnd;
+  const rangeStart = validRange ? parsedStart : defaultStart;
+  const rangeEnd = validRange ? parsedEnd : defaultEnd;
+  const rangeEndExclusive = new Date(rangeEnd);
+  rangeEndExclusive.setDate(rangeEndExclusive.getDate() + 1);
+  const inputDate = (date: Date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+  const startDateInput = inputDate(rangeStart);
+  const endDateInput = inputDate(rangeEnd);
+  const rangeDays = Math.min(31, Math.max(1, Math.floor((rangeEnd.getTime() - rangeStart.getTime()) / 86400000) + 1));
+  const dateFilter = (column: typeof orders.createdAt) => and(gte(column, rangeStart), lt(column, rangeEndExclusive));
 
   const [
     [productCount],
