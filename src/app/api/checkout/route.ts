@@ -148,12 +148,14 @@ export async function POST(request: NextRequest) {
     let voucherRecord: { id: string; code: string } | undefined;
     if (body.voucherId) {
       const [voucher] = await db.select({
-        id: vouchers.id, code: vouchers.code, discountType: vouchers.discountType, value: vouchers.value,
+        id: vouchers.id, code: vouchers.code, discountType: vouchers.discountType, value: vouchers.value, minOrderAmount: vouchers.minOrderAmount, maxOrderAmount: vouchers.maxOrderAmount,
         usageLimit: vouchers.usageLimit, usageCount: vouchers.usageCount, startsAt: vouchers.startsAt, endsAt: vouchers.endsAt,
       }).from(vouchers).where(and(eq(vouchers.id, body.voucherId), eq(vouchers.storeId, store.id), eq(vouchers.isActive, true))).limit(1);
       const now = new Date();
       if (!voucher || (voucher.startsAt && voucher.startsAt > now) || (voucher.endsAt && voucher.endsAt < now)
-        || (voucher.usageLimit !== null && Number(voucher.usageCount) >= Number(voucher.usageLimit))) {
+        || (voucher.usageLimit !== null && Number(voucher.usageCount) >= Number(voucher.usageLimit))
+        || (voucher.minOrderAmount !== null && subtotal < Number(voucher.minOrderAmount))
+        || (voucher.maxOrderAmount !== null && subtotal > Number(voucher.maxOrderAmount))) {
         return fail("Voucher sudah tidak berlaku atau kuotanya habis.", 409);
       }
       discount = discountFor(voucher.discountType, Number(voucher.value), subtotal);
