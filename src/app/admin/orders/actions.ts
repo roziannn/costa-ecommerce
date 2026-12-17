@@ -12,7 +12,6 @@ import { getDemoAdminSession } from "@/lib/auth/demo-session";
 const transitions: Record<string, string[]> = {
   paid: ["processing"],
   processing: ["shipped", "cancelled"],
-  shipped: ["completed"],
 };
 
 export async function updateOrderStatus(formData: FormData) {
