@@ -8,6 +8,7 @@ import {
   Plus,
   ShoppingBag,
   ShoppingCart,
+  CreditCard,
   Users,
 } from "lucide-react";
 
@@ -18,6 +19,7 @@ import {
   orderItems,
   orders,
   products,
+  payments,
   stores,
 } from "@/db/schema";
 import { DEFAULT_STORE_SLUG } from "@/lib/auth/authorization";
@@ -117,6 +119,8 @@ export default async function AdminDashboardPage() {
     [orderCount],
     [customerCount],
     [revenue],
+    [paymentCount],
+    paymentStatusRows,
     recentOrders,
     weeklyOrders,
     statusRows,
@@ -125,7 +129,9 @@ export default async function AdminDashboardPage() {
     db.select({ value: count() }).from(products).where(eq(products.storeId, store.id)),
     db.select({ value: count() }).from(orders).where(eq(orders.storeId, store.id)),
     db.select({ value: count() }).from(customers).where(eq(customers.storeId, store.id)),
-    db.select({ value: sum(orders.grandTotal) }).from(orders).where(eq(orders.storeId, store.id)),
+    db.select({ value: sum(payments.amount) }).from(payments).where(and(eq(payments.storeId, store.id), eq(payments.status, "paid"))),
+    db.select({ value: count() }).from(payments).where(eq(payments.storeId, store.id)),
+    db.select({ status: payments.status, value: count() }).from(payments).where(eq(payments.storeId, store.id)).groupBy(payments.status),
     db.select({
       id: orders.id,
       orderNumber: orders.orderNumber,
@@ -157,7 +163,8 @@ export default async function AdminDashboardPage() {
     { title: "Total products", value: compact(productCount.value), hint: "Products in your catalog", icon: Package, tone: "bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-200" },
     { title: "Total orders", value: compact(orderCount.value), hint: "Orders received", icon: ShoppingBag, tone: "bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-200" },
     { title: "Customers", value: compact(customerCount.value), hint: "Customer profiles", icon: Users, tone: "bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-200" },
-    { title: "Total revenue", value: currency(revenue.value, store.defaultCurrency), hint: "All recorded orders", icon: CircleDollarSign, tone: "bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-200" },
+    { title: "Paid revenue", value: currency(revenue.value, store.defaultCurrency), hint: "Successfully paid transactions", icon: CircleDollarSign, tone: "bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-200" },
+    { title: "Payments", value: compact(paymentCount.value), hint: "Payment transactions recorded", icon: CreditCard, tone: "bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-200" },
   ];
 
   const days = Array.from({ length: 7 }, (_, index) => {
@@ -228,7 +235,7 @@ export default async function AdminDashboardPage() {
         </div>
       </div>
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         {metrics.map((metric) => <StatCard key={metric.title} {...metric} />)}
       </section>
 
@@ -289,6 +296,22 @@ export default async function AdminDashboardPage() {
                   </div>
                 )) : <p className="text-xs text-muted-foreground">No order data yet.</p>}
               </div>
+            </div>
+          </Panel>
+
+          <Panel title="Payment status" subtitle="Distribution of payment transactions">
+            <div className="space-y-3">
+              {paymentStatusRows.length ? paymentStatusRows.map((row) => {
+                const colors: Record<string, string> = { paid: "bg-emerald-500", pending: "bg-amber-400", failed: "bg-rose-500", expired: "bg-slate-400", refunded: "bg-violet-500", cancelled: "bg-slate-400" };
+                const total = paymentStatusRows.reduce((sum, item) => sum + item.value, 0);
+                return <div key={row.status} className="space-y-1.5">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="capitalize text-muted-foreground">{row.status.replaceAll("_", " ")}</span>
+                    <span className="font-semibold text-foreground">{row.value}</span>
+                  </div>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className={`h-full rounded-full ${colors[row.status] ?? "bg-blue-500"}`} style={{ width: `${total ? (row.value / total) * 100 : 0}%` }}/></div>
+                </div>;
+              }) : <p className="text-xs text-muted-foreground">No payment records yet.</p>}
             </div>
           </Panel>
 
