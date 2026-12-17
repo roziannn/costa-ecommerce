@@ -88,7 +88,8 @@ export default function AdminShell({
 
         <div className={`py-5 ${collapsed ? "px-2" : "px-4"}`}>
           <nav className="grid gap-1">
-            {navigation.map((item) => {\n              const label = settings.menuLabels[item.href === "/admin" ? "overview" : item.href.split("/").pop() || ""] || item.label;
+            {navigation.map((item) => {
+              const label = settings.menuLabels[item.href === "/admin" ? "overview" : item.href.split("/").pop() || ""] || item.label;
               const Icon = item.icon;
               const active = item.href === "/admin"
                 ? pathname === "/admin"
