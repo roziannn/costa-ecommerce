@@ -223,6 +223,7 @@ export default async function AdminDashboardPage() {
 
   const peakDay = days.reduce((best, day) => day.orders > best.orders ? day : best, days[0]);
   const maxDayOrders = Math.max(...days.map((day) => day.orders), 1);
+  const maxTopQuantity = Math.max(...topItems.map((item) => Number(item.quantity ?? 0)), 1);
 
   return (
     <div className="space-y-6">
@@ -341,7 +342,31 @@ export default async function AdminDashboardPage() {
       <section className="grid gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(280px,0.9fr)]">
         <Panel title="Best selling products" subtitle="Top products by quantity sold" className="min-w-0">
           {topItems.length ? (
-            <div className="overflow-x-auto">
+            <>
+              <div className="mb-6 space-y-4">
+                <div className="flex items-center justify-between">
+                  <p className="text-[11px] font-medium text-muted-foreground">Product sales performance</p>
+                  <span className="text-[10px] text-muted-foreground">Units sold</span>
+                </div>
+                {topItems.map((item, index) => {
+                  const quantity = Number(item.quantity ?? 0);
+                  return (
+                    <div key={item.sku ?? item.name} className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-3 text-[11px]">
+                        <span className="min-w-0 truncate font-medium text-foreground">{item.name}</span>
+                        <span className="shrink-0 tabular-nums text-muted-foreground">{quantity.toLocaleString("id-ID")}</span>
+                      </div>
+                      <div className="h-2 overflow-hidden rounded-full bg-muted">
+                        <div className="h-full rounded-full" style={{ width: (quantity / maxTopQuantity) * 100 + "%", backgroundColor: ["#5879B8", "#7B93BD", "#9AABC9", "#B4C0D4", "#CBD3DF"][index] ?? "#5879B8" }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="mb-3 border-t border-border/70 pt-4">
+                <p className="text-[11px] font-medium text-muted-foreground">Sales breakdown</p>
+              </div>
+              <div className="overflow-x-auto">
               <table className="w-full min-w-[520px] text-left">
                 <thead>
                   <tr className="border-b border-border text-[10px] uppercase tracking-wide text-muted-foreground">
@@ -362,7 +387,8 @@ export default async function AdminDashboardPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+              </div>
+            </>
           ) : (
             <div className="py-10 text-center">
               <Package size={24} className="mx-auto text-slate-300" strokeWidth={1.7} />
