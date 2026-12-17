@@ -40,23 +40,25 @@ export default async function AdminLayout({
     siteName?: string; logoUrl?: string; primaryColor?: string; sidebarColor?: string; accentColor?: string; menuItems?: { id: string; label: string; href: string; icon?: string }[];
   };
   const menuItems = saved.menuItems || [
+    { id: "overview", icon: "LayoutDashboard", label: "Overview", href: "/admin" },
+    { id: "products", icon: "Package", label: "Products", href: "/admin/products" },
+    { id: "categories", icon: "Tags", label: "Categories", href: "/admin/categories" },
+    { id: "orders", icon: "ShoppingCart", label: "Orders", href: "/admin/orders" },
+    { id: "customers", icon: "Users", label: "Customers", href: "/admin/customers" },
+    { id: "payments", icon: "CreditCard", label: "Payments", href: "/admin/payments" },
+    { id: "analytics", icon: "ChartNoAxesCombined", label: "Analytics", href: "/admin/analytics" },
+    { id: "settings", icon: "Settings", label: "Settings", href: "/admin/settings" },
+  ];
+  if (!menuItems.some((item) => item.href === "/admin/vouchers")) {
+    menuItems.splice(3, 0, { id: "vouchers", icon: "TicketPercent", label: "Vouchers", href: "/admin/vouchers" });
+  }
+  const settings = {
     siteName: saved.siteName || "Costa Commerce",
     logoUrl: saved.logoUrl || "",
     primaryColor: saved.primaryColor || "#171717",
     sidebarColor: saved.sidebarColor || "#ffffff",
     accentColor: saved.accentColor || "#f5f5f4",
-    menuItems: saved.menuItems || [
-      { id: "overview", icon: "LayoutDashboard", label: "Overview", href: "/admin" },
-      { id: "products", icon: "Package", label: "Products", href: "/admin/products" },
-      { id: "categories", icon: "Tags", label: "Categories", href: "/admin/categories" },
-      { id: "vouchers", icon: "TicketPercent", label: "Vouchers", href: "/admin/vouchers" },
-      { id: "orders", icon: "ShoppingCart", label: "Orders", href: "/admin/orders" },
-      { id: "customers", icon: "Users", label: "Customers", href: "/admin/customers" },
-      { id: "payments", icon: "CreditCard", label: "Payments", href: "/admin/payments" },
-      { id: "analytics", icon: "ChartNoAxesCombined", label: "Analytics", href: "/admin/analytics" },
-      { id: "settings", icon: "Settings", label: "Settings", href: "/admin/settings" },
-    ];
-  if (!menuItems.some((item) => item.href === "/admin/vouchers")) menuItems.splice(3, 0, { id: "vouchers", icon: "TicketPercent", label: "Vouchers", href: "/admin/vouchers" });
-  const settings = { siteName: saved.siteName || "Costa Commerce", logoUrl: saved.logoUrl || "", primaryColor: saved.primaryColor || "#171717", sidebarColor: saved.sidebarColor || "#ffffff", accentColor: saved.accentColor || "#f5f5f4", menuItems };
+    menuItems,
+  };
   return <AdminShell isDemoSession={isDemoSession} settings={settings}>{children}</AdminShell>;
 }
