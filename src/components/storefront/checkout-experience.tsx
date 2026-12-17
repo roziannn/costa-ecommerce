@@ -38,10 +38,31 @@ export default function CheckoutExperience({ cart, vouchers, defaultItemWeightGr
   const [rates, setRates] = useState<ShippingRate[]>([]);
   const [selectedRate, setSelectedRate] = useState<ShippingRate | null>(null);
   const [calculating, setCalculating] = useState(false);
-  const [rateError, setRateError] = useState("");\n  const [formData, setFormData] = useState<CheckoutFormData>({ name: "", email: "", phone: "", address: "", postalCode: "", notes: "", province: "", city: "", district: "" });\n  const [voucherId, setVoucherId] = useState<string | null>(null);\n  const [submitting, setSubmitting] = useState(false);\n  const [checkoutError, setCheckoutError] = useState("");
+  const [rateError, setRateError] = useState("");
+  const [formData, setFormData] = useState<CheckoutFormData>({ name: "", email: "", phone: "", address: "", postalCode: "", notes: "", province: "", city: "", district: "" });
+  const [voucherId, setVoucherId] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [checkoutError, setCheckoutError] = useState("");
   const weight = useMemo(() => Math.max(1, Math.ceil(cart.items.reduce((sum, item) => sum + item.quantity * (item.weightGram || defaultItemWeightGram), 0))), [cart.items, defaultItemWeightGram]);
 
-  async function submitCheckout() {\n    if (!destination || !selectedRate) { setCheckoutError("Pilih alamat tujuan dan layanan pengiriman terlebih dahulu."); return; }\n    setSubmitting(true); setCheckoutError("");\n    try {\n      const response = await fetch("/api/checkout", {\n        method: "POST", headers: { "Content-Type": "application/json" },\n        body: JSON.stringify({ ...formData, destinationId: Number(destination.id ?? destination.destination_id), courierCode: selectedRate.courierCode, courierName: selectedRate.courierName, service: selectedRate.service, shippingCost: selectedRate.cost, voucherId }),\n      });\n      const result = await response.json() as { paymentUrl?: string; message?: string };\n      if (!response.ok || !result.paymentUrl) throw new Error(result.message || "Checkout gagal dibuat.");\n      window.location.assign(result.paymentUrl);\n    } catch (error) {\n      setCheckoutError(error instanceof Error ? error.message : "Checkout gagal diproses.");\n      setSubmitting(false);\n    }\n  }\n\n  async function calculateRates() {
+  async function submitCheckout() {
+    if (!destination || !selectedRate) { setCheckoutError("Pilih alamat tujuan dan layanan pengiriman terlebih dahulu."); return; }
+    setSubmitting(true); setCheckoutError("");
+    try {
+      const response = await fetch("/api/checkout", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...formData, destinationId: Number(destination.id ?? destination.destination_id), courierCode: selectedRate.courierCode, courierName: selectedRate.courierName, service: selectedRate.service, shippingCost: selectedRate.cost, voucherId }),
+      });
+      const result = await response.json() as { paymentUrl?: string; message?: string };
+      if (!response.ok || !result.paymentUrl) throw new Error(result.message || "Checkout gagal dibuat.");
+      window.location.assign(result.paymentUrl);
+    } catch (error) {
+      setCheckoutError(error instanceof Error ? error.message : "Checkout gagal diproses.");
+      setSubmitting(false);
+    }
+  }
+
+  async function calculateRates() {
     const destinationId = Number(destination?.id ?? destination?.destination_id);
     if (!destinationId) { setRateError("Pilih alamat tujuan dari hasil pencarian."); return; }
     setCalculating(true); setRateError(""); setRates([]); setSelectedRate(null);
@@ -113,9 +134,10 @@ export default function CheckoutExperience({ cart, vouchers, defaultItemWeightGr
 
         <section className="border border-slate-200 bg-white p-5 sm:p-7">
           <h2 className="text-sm font-semibold text-slate-950">Metode pembayaran</h2>
-          <p className="mt-1 text-[11px] text-slate-500">Metode pembayaran akan tersedia setelah konfigurasi toko diaktifkan.</p>
-          <div className="mt-6 flex items-start gap-3 border border-dashed border-slate-200 bg-slate-50 p-4">
-            <span className="text-[11px] leading-5 text-slate-500">Pembayaran belum dikonfigurasi. Pesanan belum dapat dikirim atau dibayar dari halaman ini.</span>
+          <p className="mt-1 text-[11px] text-slate-500">Pembayaran dilanjutkan melalui halaman DOKU Checkout.</p>
+          <div className="mt-6 border border-slate-200 bg-slate-50 p-4">
+            <p className="text-xs font-semibold text-slate-800">Metode pembayaran</p>
+            <p className="mt-2 text-[11px] leading-5 text-slate-500">Virtual Account, QRIS, dan e-wallet akan ditampilkan sesuai metode yang aktif pada akun DOKU Sandbox merchant.</p>
           </div>
         </section>
       </div>
