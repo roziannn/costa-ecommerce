@@ -1,4 +1,4 @@
-import { auth } from "@clerk/nextjs/server";
+import { auth } from "@clerk/nextjs/server";\nimport { and, eq } from "drizzle-orm";\n\nimport { db } from "@/db/client";\nimport { stores, storeSettings } from "@/db/schema";
 import { redirect } from "next/navigation";
 
 import {
@@ -27,5 +27,21 @@ export default async function AdminLayout({
     isDemoSession = true;
   }
 
-  return <AdminShell isDemoSession={isDemoSession}>{children}</AdminShell>;
+  const storeId = userId
+    ? (await requireStorePermission("store.read")).store.id
+    : (await db.select({ id: stores.id }).from(stores).where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1))[0]?.id;
+  const [preference] = storeId ? await db.select({ settingValue: storeSettings.settingValue }).from(storeSettings)
+    .where(and(eq(storeSettings.storeId, storeId), eq(storeSettings.settingKey, "admin_preferences"))).limit(1) : [];
+  const saved = (preference?.settingValue ?? {}) as {
+    siteName?: string; logoUrl?: string; primaryColor?: string; sidebarColor?: string; accentColor?: string; menuLabels?: Record<string, string>;
+  };
+  const settings = {
+    siteName: saved.siteName || "Costa Commerce",
+    logoUrl: saved.logoUrl || "",
+    primaryColor: saved.primaryColor || "#171717",
+    sidebarColor: saved.sidebarColor || "#ffffff",
+    accentColor: saved.accentColor || "#f5f5f4",
+    menuLabels: saved.menuLabels || {},
+  };
+  return <AdminShell isDemoSession={isDemoSession} settings={settings}>{children}</AdminShell>;
 }
