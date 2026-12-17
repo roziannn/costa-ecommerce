@@ -28,19 +28,37 @@ async function getOrCreateCart(storeId: string) {
     token = randomBytes(32).toString("hex");
     cookieStore.set(COOKIE_NAME, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 30 });
   }
-  const tokenHash = hashToken(token);
+
+  let tokenHash = hashToken(token);
   let [cart] = await db.select({ id: carts.id }).from(carts)
     .where(and(eq(carts.storeId, storeId), eq(carts.guestTokenHash, tokenHash), eq(carts.status, "active"))).limit(1);
-  if (!cart) {
-    [cart] = await db.insert(carts).values({ storeId, guestTokenHash: tokenHash, status: "active" })
-      .onConflictDoNothing().returning({ id: carts.id });
-    if (!cart) {
-      [cart] = await db.select({ id: carts.id }).from(carts)
-        .where(and(eq(carts.storeId, storeId), eq(carts.guestTokenHash, tokenHash), eq(carts.status, "active"))).limit(1);
-    }
+  if (cart) return cart;
+
+  // guest_token_hash is globally unique. If this browser token belongs to an
+  // inactive/old cart, rotate the cookie instead of repeatedly conflicting
+  // with the existing unique row.
+  const [previousCart] = await db.select({ id: carts.id, storeId: carts.storeId, status: carts.status })
+    .from(carts).where(eq(carts.guestTokenHash, tokenHash)).limit(1);
+
+  if (previousCart) {
+    token = randomBytes(32).toString("hex");
+    tokenHash = hashToken(token);
+    cookieStore.set(COOKIE_NAME, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 30 });
   }
-  if (!cart) throw new Error("Keranjang tidak dapat dibuat.");
-  return cart;
+
+  const [createdCart] = await db.insert(carts)
+    .values({ storeId, guestTokenHash: tokenHash, status: "active" })
+    .onConflictDoNothing()
+    .returning({ id: carts.id });
+
+  if (createdCart) return createdCart;
+
+  // Handle a concurrent request that created the same active cart first.
+  const [existingCart] = await db.select({ id: carts.id }).from(carts)
+    .where(and(eq(carts.storeId, storeId), eq(carts.guestTokenHash, tokenHash), eq(carts.status, "active"))).limit(1);
+
+  if (existingCart) return existingCart;
+  throw new Error("Keranjang tidak dapat dibuat. Silakan muat ulang halaman untuk membuat sesi keranjang baru.");
 }
 
 export type CartSnapshot = {
