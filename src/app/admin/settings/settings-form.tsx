@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2, GripVertical } from "lucide-react";
+import { Plus, Trash2, GripVertical, LayoutDashboard, House, Package, Tags, ShoppingCart, Users, CreditCard, ChartNoAxesCombined, Settings as SettingsIcon, Truck, Warehouse, FileText, TicketPercent, Store, Megaphone, Image, Mail, CalendarDays, ClipboardList, ChartPie } from "lucide-react";
 import { saveAdminSettings } from "./actions";
 
-type MenuItem = { id: string; label: string; href: string };
+type MenuIcon = "LayoutDashboard" | "House" | "Package" | "Tags" | "ShoppingCart" | "Users" | "CreditCard" | "ChartNoAxesCombined" | "Settings" | "Truck" | "Warehouse" | "FileText" | "TicketPercent" | "Store" | "Megaphone" | "Image" | "Mail" | "CalendarDays" | "ClipboardList" | "ChartPie";\ntype MenuItem = { id: string; label: string; href: string; icon: MenuIcon };
 type Settings = {
   siteName: string;
   logoUrl: string;
@@ -14,7 +14,7 @@ type Settings = {
   menuItems: MenuItem[];
 };
 
-function Field({ label, name, defaultValue, type = "text" }: { label: string; name: string; defaultValue: string; type?: string }) {
+const menuIconChoices: { value: MenuIcon; label: string; Icon: React.ComponentType<{ size?: number; className?: string }> }[] = [\n  { value: "LayoutDashboard", label: "Dashboard", Icon: LayoutDashboard }, { value: "House", label: "Home", Icon: House }, { value: "Package", label: "Products", Icon: Package }, { value: "Tags", label: "Categories", Icon: Tags }, { value: "ShoppingCart", label: "Orders", Icon: ShoppingCart }, { value: "Users", label: "Customers", Icon: Users }, { value: "CreditCard", label: "Payments", Icon: CreditCard }, { value: "ChartNoAxesCombined", label: "Analytics", Icon: ChartNoAxesCombined }, { value: "Settings", label: "Settings", Icon: SettingsIcon }, { value: "Truck", label: "Shipping", Icon: Truck }, { value: "Warehouse", label: "Inventory", Icon: Warehouse }, { value: "FileText", label: "Pages", Icon: FileText }, { value: "TicketPercent", label: "Discounts", Icon: TicketPercent }, { value: "Store", label: "Store", Icon: Store }, { value: "Megaphone", label: "Marketing", Icon: Megaphone }, { value: "Image", label: "Media", Icon: Image }, { value: "Mail", label: "Messages", Icon: Mail }, { value: "CalendarDays", label: "Calendar", Icon: CalendarDays }, { value: "ClipboardList", label: "Tasks", Icon: ClipboardList }, { value: "ChartPie", label: "Reports", Icon: ChartPie },\n];\n\nfunction Field({ label, name, defaultValue, type = "text" }: { label: string; name: string; defaultValue: string; type?: string }) {
   return <label className="grid gap-2 text-xs font-medium text-foreground">{label}<input name={name} type={type} defaultValue={defaultValue} required className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring" /></label>;
 }
 
@@ -34,8 +34,8 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
     });
     setDraggedId(null);
   };
-  const addMenu = () => setMenuItems((items) => [...items, { id: crypto.randomUUID(), label: "", href: "" }]);
-  const updateMenu = (id: string, field: "label" | "href", value: string) => setMenuItems((items) => items.map((item) => item.id === id ? { ...item, [field]: value } : item));
+  const addMenu = () => setMenuItems((items) => [...items, { id: crypto.randomUUID(), label: "", href: "", icon: "LayoutDashboard" }]);
+  const updateMenu = (id: string, field: "label" | "href" | "icon", value: string) => setMenuItems((items) => items.map((item) => item.id === id ? { ...item, [field]: value } : item));
   const removeMenu = (id: string) => setMenuItems((items) => items.filter((item) => item.id !== id));
 
   return (
@@ -75,7 +75,7 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
         <div className="mt-5 overflow-x-auto rounded-xl border border-border">
           <table className="w-full min-w-[680px] text-left">
             <thead className="bg-muted/60 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-              <tr><th className="w-12 px-3 py-3">Order</th><th className="px-3 py-3">Menu name</th><th className="px-3 py-3">Path</th><th className="w-14 px-3 py-3 text-center">Action</th></tr>
+              <tr><th className="w-12 px-3 py-3">Order</th><th className="px-3 py-3">Menu name</th><th className="px-3 py-3">Icon</th><th className="px-3 py-3">Path</th><th className="w-14 px-3 py-3 text-center">Action</th></tr>
             </thead>
             <tbody className="divide-y divide-border">
               {menuItems.map((item, index) => <tr key={item.id}
@@ -86,10 +86,10 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
                   <button type="button" draggable onDragStart={() => setDraggedId(item.id)} onDragEnd={() => setDraggedId(null)} aria-label={`Drag menu row ${index + 1}`} title="Drag to reorder" className="flex h-9 w-9 cursor-grab items-center justify-center rounded-lg text-muted-foreground hover:bg-muted active:cursor-grabbing"><GripVertical size={16}/></button>
                 </td>
                 <td className="px-3 py-2.5"><input value={item.label} onChange={(event) => updateMenu(item.id, "label", event.target.value)} placeholder="e.g. Inventory" className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring" /></td>
-                <td className="px-3 py-2.5"><input value={item.href} onChange={(event) => updateMenu(item.id, "href", event.target.value)} placeholder="/admin/custom-page" className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring" /></td>
+                <td className="px-3 py-2.5"><div className="flex items-center gap-2"><select value={item.icon || "LayoutDashboard"} onChange={(event) => updateMenu(item.id, "icon", event.target.value)} aria-label={`Icon for ${item.label || "menu"}`} className="h-9 min-w-0 flex-1 rounded-lg border border-input bg-background px-2 text-xs text-foreground outline-none focus:ring-2 focus:ring-ring">{menuIconChoices.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}</select>{(() => { const IconPreview = menuIconChoices.find((choice) => choice.value === item.icon)?.Icon ?? LayoutDashboard; return <IconPreview size={18} className="shrink-0 text-muted-foreground" />; })()}</div></td>\n                <td className="px-3 py-2.5"><input value={item.href} onChange={(event) => updateMenu(item.id, "href", event.target.value)} placeholder="/admin/custom-page" className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring" /></td>
                 <td className="px-3 py-2.5 text-center"><button type="button" onClick={() => removeMenu(item.id)} aria-label="Remove menu" className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"><Trash2 size={16}/></button></td>
               </tr>)}
-              {!menuItems.length && <tr><td colSpan={4} className="px-4 py-9 text-center text-xs text-muted-foreground">Belum ada menu. Klik Add menu untuk membuat menu pertama.</td></tr>}
+              {!menuItems.length && <tr><td colSpan={5} className="px-4 py-9 text-center text-xs text-muted-foreground">Belum ada menu. Klik Add menu untuk membuat menu pertama.</td></tr>}
             </tbody>
           </table>
         </div>
