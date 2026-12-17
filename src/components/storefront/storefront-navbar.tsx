@@ -81,7 +81,7 @@ export default function StorefrontNavbar({ siteName, logoUrl }: { siteName: stri
               <option value="id">Indonesia</option><option value="en">English</option>
             </select>
           </label>
-          {isSignedIn ? <div className="flex items-center gap-3"><UserButton afterSignOutUrl="/"/><span className="text-xs text-slate-500">Akun saya</span></div> : <Link href="/sign-in" className="flex items-center justify-center gap-2 rounded-full bg-slate-950 px-5 py-3 text-sm font-semibold text-white">Masuk <ArrowRight size={15}/></Link>}
+          {isSignedIn ? <div className="flex items-center gap-3"><UserButton /><span className="text-xs text-slate-500">Akun saya</span></div> : <Link href="/sign-in" className="flex items-center justify-center gap-2 rounded-full bg-slate-950 px-5 py-3 text-sm font-semibold text-white">Masuk <ArrowRight size={15}/></Link>}
         </div>
       </div>}
     </header>
