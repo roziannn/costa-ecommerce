@@ -225,12 +225,12 @@ export default async function AdminDashboardPage() {
           <p className="mt-1 text-sm text-muted-foreground">Welcome back! Here’s what’s happening with {store.name}.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <Button type="button" variant="outline" className="h-10 gap-2.5 rounded-xl border-slate-200 bg-white px-4 text-[13px] font-medium text-slate-600 shadow-sm hover:bg-slate-50 hover:text-slate-700">
+          <Button type="button" variant="outline" size="default" className="gap-2.5 rounded-xl border-slate-200 bg-white text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-700">
             <CalendarDays size={16} className="text-slate-500" />
             <span>{dateLabel(sevenDaysAgo)} – {dateLabel(today)}</span>
             <ChevronDown size={15} className="ml-0.5 text-slate-500" />
           </Button>
-          <Button type="button" className="h-10 gap-2 rounded-full bg-blue-600 px-5 text-[13px] font-semibold text-white shadow-sm shadow-blue-200 hover:bg-blue-700">
+          <Button type="button" size="default" className="gap-2 rounded-full bg-blue-600 px-4 text-xs font-semibold text-white shadow-sm shadow-blue-200 hover:bg-blue-700">
             <Plus size={16} strokeWidth={2.2} /> Add widget
           </Button>
         </div>
