@@ -18,8 +18,10 @@ function calculateDiscount(voucher: CheckoutVoucher | null, subtotal: number) {
   return Math.max(0, Math.min(Math.round(amount), subtotal));
 }
 
-export default function CheckoutOrderSummary({ cart, vouchers, shippingRate }: {
+export default function CheckoutOrderSummary({ cart, vouchers, shippingRate, onVoucherChange, onCheckout, isSubmitting, checkoutError, canCheckout }: {
   cart: CartSnapshot; vouchers: CheckoutVoucher[]; shippingRate: ShippingRate | null;
+  onVoucherChange?: (voucher: CheckoutVoucher | null) => void; onCheckout?: () => void;
+  isSubmitting?: boolean; checkoutError?: string; canCheckout?: boolean;
 }) {
   const [voucher, setVoucher] = useState<CheckoutVoucher | null>(null);
   const discount = useMemo(() => calculateDiscount(voucher, cart.subtotal), [voucher, cart.subtotal]);
@@ -45,8 +47,12 @@ export default function CheckoutOrderSummary({ cart, vouchers, shippingRate }: {
         {voucher && <div className="mt-3 flex items-center justify-between text-xs"><span className="flex items-center gap-1.5 text-emerald-700"><Tag size={12}/> Diskon voucher ({voucher.code})</span><span className="font-medium text-emerald-700">- {money(discount)}</span></div>}
         <div className="mt-3 flex items-center justify-between text-xs"><span className="flex items-center gap-1.5 text-slate-500"><Truck size={13}/> Pengiriman{shippingRate ? ` · ${shippingRate.courierName} ${shippingRate.service}` : ""}</span><span className="font-medium text-slate-900">{shippingRate ? money(shippingRate.cost) : "Pilih layanan"}</span></div>
         <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4"><span className="text-sm font-semibold text-slate-900">Total sementara</span><span className="text-base font-semibold text-slate-950">{money(total)}</span></div>
-        <p className="mt-3 text-[10px] leading-5 text-slate-400">Total ini merupakan estimasi checkout. Pesanan belum dibuat dan pembayaran belum diproses.</p>
-        <div className="mt-5 flex items-center justify-center gap-2 bg-slate-100 px-4 py-3 text-[10px] font-medium text-slate-500"><LockKeyhole size={13}/> Checkout belum mengirim pesanan</div>
+        <p className="mt-3 text-[10px] leading-5 text-slate-400">Pembayaran dilanjutkan melalui halaman DOKU Checkout. Channel yang tampil mengikuti aktivasi merchant.</p>
+        {checkoutError && <p role="alert" className="mt-3 text-xs text-rose-600">{checkoutError}</p>}
+        <button type="button" disabled={!canCheckout || isSubmitting} onClick={onCheckout} className="mt-5 flex h-12 w-full items-center justify-center gap-2 bg-slate-950 px-4 text-xs font-semibold text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40">
+          {isSubmitting ? "Menghubungkan ke DOKU..." : "Buat pesanan & bayar"}
+        </button>
+        <div className="mt-3 flex items-center justify-center gap-2 text-[10px] text-slate-400"><LockKeyhole size={12}/> Pembayaran aman melalui DOKU</div>
       </div>
     </aside>
   );
