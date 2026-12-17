@@ -14,7 +14,7 @@ const links = [
   { label: "Tentang", href: "#about" },
 ];
 
-export default function StorefrontNavbar() {
+export default function StorefrontNavbar({ siteName, logoUrl }: { siteName: string; logoUrl: string }) {
   const [open, setOpen] = useState(false);
   const [language, setLanguage] = useState<"id" | "en">("id");
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
