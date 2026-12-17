@@ -205,7 +205,7 @@ export default async function AdminDashboardPage() {
   const totalStatus = statusRows.reduce((total, row) => total + row.value, 0);
   const statusColors: Record<string, string> = {
     pending: "#f59e0b",
-    confirmed: "#3b82f6",
+    confirmed: "#5879B8",
     processing: "#8b5cf6",
     shipped: "#06b6d4",
     delivered: "#10b981",
@@ -268,14 +268,14 @@ export default async function AdminDashboardPage() {
             <svg viewBox="0 0 372 124" preserveAspectRatio="none" className="absolute bottom-5 left-12 h-[150px] w-[calc(100%-3rem)] overflow-visible">
               <defs>
                 <linearGradient id="revenueFill" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.22" />
-                  <stop offset="100%" stopColor="#3b82f6" stopOpacity="0.01" />
+                  <stop offset="0%" stopColor="#5879B8" stopOpacity="0.22" />
+                  <stop offset="100%" stopColor="#5879B8" stopOpacity="0.01" />
                 </linearGradient>
               </defs>
-              <polygon points={areaPoints} fill="url(#revenueFill)" />
-              <polyline points={linePoints} fill="none" stroke="#3b82f6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+              <path d={areaPath} fill="url(#revenueFill)" />
+              <path d={linePath} fill="none" stroke="#5879B8" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
               {chartPoints.map((point, index) => (
-                <circle key={index} cx={point.x} cy={point.y} r="3.5" fill="#ffffff" stroke="#3b82f6" strokeWidth="2" />
+                <circle key={index} cx={point.x} cy={point.y} r="2.6" fill="white" stroke="#5879B8" strokeWidth="1.7" vectorEffect="non-scaling-stroke" />
               ))}
             </svg>
             <div className="absolute bottom-0 left-12 right-0 flex justify-between text-[10px] text-muted-foreground">
