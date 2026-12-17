@@ -14,6 +14,7 @@ import {
 
 import { db } from "@/db/client";
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import {
   customers,
   orderItems,
@@ -224,14 +225,14 @@ export default async function AdminDashboardPage() {
           <p className="mt-1 text-sm text-muted-foreground">Welcome back! Here’s what’s happening with {store.name}.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex h-10 items-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-4 text-[13px] font-medium text-slate-600 shadow-sm">
+          <Button type="button" variant="outline" className="h-10 gap-2.5 rounded-xl border-slate-200 bg-white px-4 text-[13px] font-medium text-slate-600 shadow-sm hover:bg-slate-50 hover:text-slate-700">
             <CalendarDays size={16} className="text-slate-500" />
             <span>{dateLabel(sevenDaysAgo)} – {dateLabel(today)}</span>
             <ChevronDown size={15} className="ml-0.5 text-slate-500" />
-          </div>
-          <button type="button" className="inline-flex h-10 items-center gap-2 rounded-full bg-blue-600 px-5 text-[13px] font-semibold text-white shadow-sm shadow-blue-200 transition-colors hover:bg-blue-700">
+          </Button>
+          <Button type="button" className="h-10 gap-2 rounded-full bg-blue-600 px-5 text-[13px] font-semibold text-white shadow-sm shadow-blue-200 hover:bg-blue-700">
             <Plus size={16} strokeWidth={2.2} /> Add widget
-          </button>
+          </Button>
         </div>
       </div>
 
