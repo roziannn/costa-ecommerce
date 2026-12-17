@@ -73,7 +73,8 @@ export default async function CustomersPage({ searchParams }: { searchParams: Se
     : "Never";
 
   const columns: AdminTableColumn<CustomerRow>[] = [
-    { key: "customer", header: "Customer", render: (row) => <div className="min-w-0"><p className="font-medium text-foreground">{row.fullName || "Unnamed customer"}</p><p className="mt-0.5 text-xs text-muted-foreground">{row.email}</p></div> },
+    { key: "customer", header: "Customer", render: (row) => <span className="font-medium text-foreground">{row.fullName || "Unnamed customer"}</span> },
+    { key: "email", header: "Email", cellClassName: "whitespace-nowrap text-xs text-muted-foreground", render: (row) => row.email },
     { key: "status", header: "Status", render: (row) => <Badge variant={row.status === "active" ? "success" : "secondary"} className="min-w-[66px] justify-center">{row.status === "active" ? "Active" : "Inactive"}</Badge> },
     { key: "registered", header: "Registered date", cellClassName: "whitespace-nowrap px-4 py-4 text-xs text-muted-foreground", render: (row) => formatDate(row.createdAt) },
     { key: "lastActive", header: "Last active", cellClassName: "whitespace-nowrap px-4 py-4 text-xs text-muted-foreground", render: (row) => formatDate(row.lastActiveAt) },
