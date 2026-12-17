@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { and, asc, eq, notInArray, sql } from "drizzle-orm";
-import { ArrowLeft, ArrowRight, Check, Heart, Star } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Star } from "lucide-react";
 import { notFound } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 
