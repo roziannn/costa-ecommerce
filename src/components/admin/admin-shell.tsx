@@ -25,7 +25,7 @@ export default function AdminShell({
 }: {
   children: React.ReactNode;
   isDemoSession: boolean;
-  settings: { siteName: string; logoUrl: string; primaryColor: string; sidebarColor: string; accentColor: string; menuItems: { id: string; label: string; href: string }[] };
+  settings: { siteName: string; logoUrl: string; primaryColor: string; sidebarColor: string; accentColor: string; menuItems: { id: string; label: string; href: string; icon?: string }[] };
 }) {
   const [collapsed, setCollapsed] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -73,7 +73,7 @@ export default function AdminShell({
         <div className={`py-5 ${collapsed ? "px-2" : "px-4"}`}>
           <nav className="grid gap-1">
             {settings.menuItems.map((item) => {
-              const Icon = LayoutDashboard;
+              const iconMap: Record<string, React.ComponentType<{ size?: number; strokeWidth?: number }>> = { LayoutDashboard, House, Package, Tags, ShoppingCart, Users, CreditCard, ChartNoAxesCombined, Settings, Truck, Warehouse, FileText, TicketPercent, Store, Megaphone, Image, Mail, CalendarDays, ClipboardList, ChartPie };\n              const Icon = iconMap[item.icon || "LayoutDashboard"] ?? LayoutDashboard;
               const active = item.href === "/admin"
                 ? pathname === "/admin"
                 : pathname === item.href || pathname.startsWith(`${item.href}/`);
