@@ -5,7 +5,7 @@ import { Plus, Trash2, GripVertical, LayoutDashboard, House, Package, Tags, Shop
 import { saveAdminSettings } from "./actions";
 
 type MenuIcon = "LayoutDashboard" | "House" | "Package" | "Tags" | "ShoppingCart" | "Users" | "CreditCard" | "ChartNoAxesCombined" | "Settings" | "Truck" | "Warehouse" | "FileText" | "TicketPercent" | "Store" | "Megaphone" | "Image" | "Mail" | "CalendarDays" | "ClipboardList" | "ChartPie";
-type MenuItem = { id: string; label: string; href: string; icon: MenuIcon };
+type MenuItem = { id: string; label: string; href: string; icon?: MenuIcon };
 type Settings = {
   siteName: string;
   logoUrl: string;
@@ -40,7 +40,7 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
     setDraggedId(null);
   };
   const addMenu = () => setMenuItems((items) => [...items, { id: crypto.randomUUID(), label: "", href: "", icon: "LayoutDashboard" }]);
-  const updateMenu = (id: string, field: "label" | "href" | "icon", value: string) => setMenuItems((items) => items.map((item) => item.id === id ? { ...item, [field]: value } : item));
+  const updateMenu = (id: string, field: "label" | "href" | "icon", value: string) => setMenuItems((items) => items.map((item) => item.id === id ? field === "icon" ? { ...item, icon: value as MenuIcon } : { ...item, [field]: value } : item));
   const removeMenu = (id: string) => setMenuItems((items) => items.filter((item) => item.id !== id));
 
   return (
