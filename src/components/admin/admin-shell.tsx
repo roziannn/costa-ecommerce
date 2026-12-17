@@ -18,17 +18,6 @@ import {
 } from "lucide-react";
 import { SignOutButton } from "@clerk/nextjs";
 
-const navigation = [
-  { label: "Overview", href: "/admin", icon: LayoutDashboard },
-  { label: "Products", href: "/admin/products", icon: Package },
-  { label: "Categories", href: "/admin/categories", icon: Boxes },
-  { label: "Orders", href: "/admin/orders", icon: ShoppingBag },
-  { label: "Customers", href: "/admin/customers", icon: Users },
-  { label: "Payments", href: "/admin/payments", icon: CreditCard },
-  { label: "Analytics", href: "/admin/analytics", icon: PieChart },
-  { label: "Settings", href: "/admin/settings", icon: Settings },
-];
-
 export default function AdminShell({
   children,
   isDemoSession,
@@ -83,15 +72,14 @@ export default function AdminShell({
 
         <div className={`py-5 ${collapsed ? "px-2" : "px-4"}`}>
           <nav className="grid gap-1">
-            {navigation.map((item) => {
-              const label = settings.menuLabels[item.href === "/admin" ? "overview" : item.href.split("/").pop() || ""] || item.label;
-              const Icon = item.icon;
+            {settings.menuItems.map((item) => {
+              const Icon = LayoutDashboard;
               const active = item.href === "/admin"
                 ? pathname === "/admin"
                 : pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
                 <Link
-                  key={item.href}
+                  key={item.id}
                   href={item.href}
                   title={collapsed ? item.label : undefined}
                   className={`relative flex items-center rounded-xl py-2.5 text-[13px] font-medium transition-colors duration-150 hover:bg-accent hover:text-accent-foreground ${collapsed ? "justify-center px-2" : "gap-3 px-3"} ${active ? "bg-accent text-accent-foreground before:absolute before:left-1 before:top-1/2 before:h-6 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-slate-900" : "text-muted-foreground"}`}
