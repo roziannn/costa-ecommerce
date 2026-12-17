@@ -12,7 +12,9 @@ function getDiscount(voucher: CheckoutVoucher, subtotal: number) {
 }
 function getDescription(voucher: CheckoutVoucher) {
   const type = voucher.discountType.toLowerCase();
-  return type.includes("percent") || type.includes("percentage") || type.includes("persen") ? "Diskon " + voucher.value + "% untuk pesananmu" : "Potongan " + money(voucher.value) + " untuk pesananmu";
+  const discount = type.includes("percent") || type.includes("percentage") || type.includes("persen") ? "Diskon " + voucher.value + "% untuk pesananmu" : "Potongan " + money(voucher.value) + " untuk pesananmu";
+  const conditions = [voucher.minOrderAmount ? "Min. belanja " + money(voucher.minOrderAmount) : "", voucher.maxOrderAmount ? "Maks. belanja " + money(voucher.maxOrderAmount) : ""].filter(Boolean).join(" · ");
+  return conditions ? discount + " · " + conditions : discount;
 }
 
 export default function VoucherSelector({ vouchers, subtotal, onSelect }: { vouchers: CheckoutVoucher[]; subtotal: number; onSelect: (voucher: CheckoutVoucher | null) => void }) {
@@ -25,8 +27,8 @@ export default function VoucherSelector({ vouchers, subtotal, onSelect }: { vouc
     setSelected(voucher); onSelect(voucher); setInput(voucher.code); setMessage("Voucher berhasil dipilih."); setOpen(false);
   };
   const applyCode = () => {
-    const match = vouchers.find((v) => v.code.toLowerCase() === input.trim().toLowerCase());
-    if (!match) { setSelected(null); onSelect(null); setMessage("Kode voucher tidak tersedia atau sudah tidak berlaku."); return; }
+    const match = vouchers.find((v) => v.code.toLowerCase() === input.trim().toLowerCase() && (!v.minOrderAmount || subtotal >= v.minOrderAmount) && (!v.maxOrderAmount || subtotal <= v.maxOrderAmount));
+    if (!match) { setSelected(null); onSelect(null); setMessage("Kode tidak tersedia atau subtotal belum memenuhi ketentuan voucher."); return; }
     chooseVoucher(match);
   };
   const removeVoucher = () => { setSelected(null); onSelect(null); setInput(""); setMessage(""); };
@@ -55,7 +57,7 @@ export default function VoucherSelector({ vouchers, subtotal, onSelect }: { vouc
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-5">
             {vouchers.length ? vouchers.map((voucher) => <article key={voucher.id} className={"flex items-center justify-between gap-3 border p-4 " + (selected?.id === voucher.id ? "border-slate-900 bg-slate-50" : "border-slate-200")}>
               <div className="flex min-w-0 items-start gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center bg-slate-100 text-slate-800"><Tag size={16}/></span><div className="min-w-0"><p className="text-xs font-bold tracking-wide text-slate-950">{voucher.code}</p><p className="mt-1 text-[11px] text-slate-600">{getDescription(voucher)}</p>{voucher.endsAt && <p className="mt-1 text-[10px] text-slate-400">Berlaku sampai {new Date(voucher.endsAt).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</p>}</div></div>
-              <button type="button" onClick={() => chooseVoucher(voucher)} className="shrink-0 border border-slate-900 px-3 py-2 text-[10px] font-semibold text-slate-900 transition hover:bg-slate-900 hover:text-white">{selected?.id === voucher.id ? "Terpilih" : "Pakai"}</button>
+              <button type="button" disabled={(voucher.minOrderAmount !== null && subtotal < voucher.minOrderAmount) || (voucher.maxOrderAmount !== null && subtotal > voucher.maxOrderAmount)} onClick={() => chooseVoucher(voucher)} className="shrink-0 border border-slate-900 px-3 py-2 text-[10px] font-semibold text-slate-900 transition hover:bg-slate-900 hover:text-white">{selected?.id === voucher.id ? "Terpilih" : (voucher.minOrderAmount !== null && subtotal < voucher.minOrderAmount) || (voucher.maxOrderAmount !== null && subtotal > voucher.maxOrderAmount) ? "Belum memenuhi" : "Pakai"}</button>
             </article>) : <div className="py-12 text-center"><Tag size={24} className="mx-auto text-slate-300"/><p className="mt-3 text-xs font-semibold text-slate-700">Belum ada voucher tersedia</p><p className="mt-1 text-[10px] text-slate-400">Voucher aktif dari Costa akan muncul di sini.</p></div>}
           </div>
           <footer className="border-t border-slate-200 p-4"><button type="button" onClick={() => setOpen(false)} className="h-11 w-full bg-slate-950 text-xs font-semibold text-white transition hover:bg-slate-800">Selesai</button></footer>
