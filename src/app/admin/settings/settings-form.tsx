@@ -4,8 +4,8 @@ import { useState } from "react";
 import { Plus, Trash2, GripVertical, LayoutDashboard, House, Package, Tags, ShoppingCart, Users, CreditCard, ChartNoAxesCombined, Settings as SettingsIcon, Truck, Warehouse, FileText, TicketPercent, Store, Megaphone, Image, Mail, CalendarDays, ClipboardList, ChartPie } from "lucide-react";
 import { saveAdminSettings } from "./actions";
 
-type MenuIcon = "LayoutDashboard" | "House" | "Package" | "Tags" | "ShoppingCart" | "Users" | "CreditCard" | "ChartNoAxesCombined" | "Settings" | "Truck" | "Warehouse" | "FileText" | "TicketPercent" | "Store" | "Megaphone" | "Image" | "Mail" | "CalendarDays" | "ClipboardList" | "ChartPie";
-type MenuItem = { id: string; label: string; href: string; icon?: MenuIcon };
+export type MenuIcon = "LayoutDashboard" | "House" | "Package" | "Tags" | "ShoppingCart" | "Users" | "CreditCard" | "ChartNoAxesCombined" | "Settings" | "Truck" | "Warehouse" | "FileText" | "TicketPercent" | "Store" | "Megaphone" | "Image" | "Mail" | "CalendarDays" | "ClipboardList" | "ChartPie";
+export type MenuItem = { id: string; label: string; href: string; icon?: MenuIcon };
 type Settings = {
   siteName: string;
   logoUrl: string;
