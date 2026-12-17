@@ -20,6 +20,20 @@ function Field({ label, name, defaultValue, type = "text" }: { label: string; na
 
 export default function SettingsForm({ settings }: { settings: Settings }) {
   const [menuItems, setMenuItems] = useState<MenuItem[]>(settings.menuItems);
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const moveMenu = (targetId: string) => {
+    if (!draggedId || draggedId === targetId) return;
+    setMenuItems((items) => {
+      const from = items.findIndex((item) => item.id === draggedId);
+      const to = items.findIndex((item) => item.id === targetId);
+      if (from < 0 || to < 0) return items;
+      const next = [...items];
+      const [moved] = next.splice(from, 1);
+      next.splice(to, 0, moved);
+      return next;
+    });
+    setDraggedId(null);
+  };
   const addMenu = () => setMenuItems((items) => [...items, { id: crypto.randomUUID(), label: "", href: "" }]);
   const updateMenu = (id: string, field: "label" | "href", value: string) => setMenuItems((items) => items.map((item) => item.id === id ? { ...item, [field]: value } : item));
   const removeMenu = (id: string) => setMenuItems((items) => items.filter((item) => item.id !== id));
@@ -58,14 +72,26 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
           <div><h2 className="text-sm font-semibold text-foreground">Sidebar menu</h2><p className="mt-1 text-xs text-muted-foreground">Buat menu sendiri. Tentukan nama yang tampil dan URL path sesuai route Next.js yang kamu buat.</p></div>
           <button type="button" onClick={addMenu} className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-xs font-semibold text-foreground hover:bg-muted"><Plus size={15}/> Add menu</button>
         </div>
-        <div className="mt-5 space-y-3">
-          {menuItems.map((item, index) => <div key={item.id} className="grid gap-3 rounded-xl border border-border bg-background p-3 sm:grid-cols-[20px_1fr_1fr_36px] sm:items-end">
-            <div className="hidden h-10 items-center text-muted-foreground sm:flex"><GripVertical size={16}/></div>
-            <label className="grid gap-2 text-xs font-medium text-foreground">{`Menu name ${index + 1}`}<input value={item.label} onChange={(event) => updateMenu(item.id, "label", event.target.value)} placeholder="e.g. Inventory" className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring" /></label>
-            <label className="grid gap-2 text-xs font-medium text-foreground">Path<input value={item.href} onChange={(event) => updateMenu(item.id, "href", event.target.value)} placeholder="/admin/custom-page" className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring" /></label>
-            <button type="button" onClick={() => removeMenu(item.id)} aria-label="Remove menu" className="flex h-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"><Trash2 size={16}/></button>
-          </div>)}
-          {!menuItems.length && <p className="rounded-xl border border-dashed border-border py-8 text-center text-xs text-muted-foreground">Belum ada menu. Klik Add menu untuk membuat menu pertama.</p>}
+        <div className="mt-5 overflow-x-auto rounded-xl border border-border">
+          <table className="w-full min-w-[680px] text-left">
+            <thead className="bg-muted/60 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <tr><th className="w-12 px-3 py-3">Order</th><th className="px-3 py-3">Menu name</th><th className="px-3 py-3">Path</th><th className="w-14 px-3 py-3 text-center">Action</th></tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {menuItems.map((item, index) => <tr key={item.id}
+                onDragOver={(event) => { event.preventDefault(); }}
+                onDrop={(event) => { event.preventDefault(); moveMenu(item.id); }}
+                className={`bg-card transition-colors ${draggedId === item.id ? "opacity-40" : "hover:bg-muted/30"}`}>
+                <td className="px-3 py-2.5">
+                  <button type="button" draggable onDragStart={() => setDraggedId(item.id)} onDragEnd={() => setDraggedId(null)} aria-label={`Drag menu row ${index + 1}`} title="Drag to reorder" className="flex h-9 w-9 cursor-grab items-center justify-center rounded-lg text-muted-foreground hover:bg-muted active:cursor-grabbing"><GripVertical size={16}/></button>
+                </td>
+                <td className="px-3 py-2.5"><input value={item.label} onChange={(event) => updateMenu(item.id, "label", event.target.value)} placeholder="e.g. Inventory" className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring" /></td>
+                <td className="px-3 py-2.5"><input value={item.href} onChange={(event) => updateMenu(item.id, "href", event.target.value)} placeholder="/admin/custom-page" className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring" /></td>
+                <td className="px-3 py-2.5 text-center"><button type="button" onClick={() => removeMenu(item.id)} aria-label="Remove menu" className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"><Trash2 size={16}/></button></td>
+              </tr>)}
+              {!menuItems.length && <tr><td colSpan={4} className="px-4 py-9 text-center text-xs text-muted-foreground">Belum ada menu. Klik Add menu untuk membuat menu pertama.</td></tr>}
+            </tbody>
+          </table>
         </div>
       </section>
 
