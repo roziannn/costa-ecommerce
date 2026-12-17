@@ -51,7 +51,7 @@ export default function AdminDataTable<T extends { id: string }>({
         <div className="overflow-x-auto">
           <Table className="text-sm" style={{ minWidth }}>
             <TableHeader>
-              <TableRow className="border-b bg-muted/50 hover:bg-muted/50">
+              <TableRow className="border-b border-border bg-muted/50 hover:bg-muted/50">
                 {columns.map((column) => (
                   <TableHead key={column.key} className={column.headerClassName ?? "h-11 px-4 text-xs font-medium text-muted-foreground"}>
                     {column.header}
@@ -61,7 +61,7 @@ export default function AdminDataTable<T extends { id: string }>({
             </TableHeader>
             <TableBody>
               {rows.map((row, index) => (
-                <TableRow key={row.id} className="text-sm text-foreground transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
+                <TableRow key={row.id} className="border-b border-border text-sm text-foreground transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
                   {columns.map((column) => (
                     <TableCell key={column.key} className={column.cellClassName ?? "px-4 py-3 align-middle"}>
                       {column.render(row, (page - 1) * pageSize + index)}
