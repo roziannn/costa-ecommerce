@@ -188,7 +188,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               {reviewRows.map((review) => (
                 <article key={review.id} className="grid gap-3 py-6 sm:grid-cols-[190px_1fr] sm:gap-8">
                   <div>
-                    <p className="text-sm font-semibold text-slate-900">{review.customerEmail.replace(/(^.).*(@.*$)/, "$1•••$2")}</p>
+                    <div className="flex items-center gap-3">\n                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500"><UserRound size={18} strokeWidth={1.7}/></span>\n                      <div><p className="text-sm font-semibold text-slate-700">Pelanggan</p><p className="mt-1 text-[11px] text-slate-400">{new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric" }).format(review.createdAt)}</p></div>\n                    </div>\n                    {/* date is shown with the customer avatar above */}
                     <p className="mt-1 text-[11px] text-slate-400">{new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric" }).format(review.createdAt)}</p>
                   </div>
                   <div>
@@ -203,7 +203,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             </div>
           ) : (
             <div className="mt-8 border border-dashed border-slate-200 px-6 py-12 text-center">
-              <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-slate-50"><Star size={17} className="text-slate-400"/></div>
+              <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-slate-100"><UserRound size={17} className="text-slate-400"/></div>
               <h3 className="mt-4 text-sm font-semibold text-slate-800">Belum ada ulasan</h3>
               <p className="mt-1 text-xs text-slate-500">Jadilah pelanggan pertama yang membagikan pengalamanmu.</p>
             </div>
