@@ -49,7 +49,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
     newest: [desc(products.createdAt)], oldest: [asc(products.createdAt)], name_asc: [asc(products.name)], name_desc: [desc(products.name)],
     price_asc: [asc(productVariants.price)], price_desc: [desc(productVariants.price)],
     stock_asc: [asc(inventories.quantityOnHand)], stock_desc: [desc(inventories.quantityOnHand)],
-  }[sort];
+  }[sort] ?? [desc(products.createdAt)];
 
   const [totalResult] = await db.select({ value: count() }).from(products)
     .leftJoin(productVariants, and(eq(productVariants.productId, products.id), eq(productVariants.isDefault, true))).where(and(...filters));
