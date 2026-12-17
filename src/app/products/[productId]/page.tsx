@@ -71,18 +71,20 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     ));
 
   const [ratingSummary] = await db.select({
-    average: sql<string>`coalesce(avg(distinct ${orderRatings.rating}::numeric), 0)`,
-    count: sql<string>`count(distinct ${orderRatings.id})`,
+    average: sql<string>`coalesce(avg(${orderRatings.rating}::numeric), 0)`,
+    count: sql<string>`count(${orderRatings.id})`,
   })
     .from(orderRatings)
-    .innerJoin(orders, eq(orders.id, orderRatings.orderId))
-    .innerJoin(orderItems, eq(orderItems.orderId, orders.id))
     .where(and(
-      eq(orderItems.productId, product.id),
       eq(orderRatings.storeId, store.id),
+      sql`exists (
+        select 1 from "CORE_OrderItems" oi
+        where oi.order_id = ${orderRatings.orderId}
+          and oi.product_id = ${product.id}
+      )`,
     ));
 
-  const reviewRows = await db.selectDistinct({
+  const reviewRows = await db.select({
     id: orderRatings.id,
     rating: orderRatings.rating,
     body: orderRatings.comment,
@@ -90,11 +92,13 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     customerEmail: orderRatings.customerEmail,
   })
     .from(orderRatings)
-    .innerJoin(orders, eq(orders.id, orderRatings.orderId))
-    .innerJoin(orderItems, eq(orderItems.orderId, orders.id))
     .where(and(
-      eq(orderItems.productId, product.id),
       eq(orderRatings.storeId, store.id),
+      sql`exists (
+        select 1 from "CORE_OrderItems" oi
+        where oi.order_id = ${orderRatings.orderId}
+          and oi.product_id = ${product.id}
+      )`,
     ))
     .orderBy(desc(orderRatings.createdAt))
     .limit(12);
