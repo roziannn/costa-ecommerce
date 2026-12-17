@@ -6,6 +6,7 @@ import { stores, vouchers } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { createVoucher, updateVoucher, deleteVoucher } from "./actions";
+import { VoucherValidityFields } from "./voucher-validity-fields";
 
 async function getStore() {
   const { userId } = await auth();
@@ -24,8 +25,8 @@ function VoucherFields({ voucher }: { voucher?: typeof vouchers.$inferSelect }) 
     <label className="space-y-1 text-xs"><span>Kuota penggunaan (opsional)</span><input name="usageLimit" type="number" min="1" defaultValue={voucher?.usageLimit ?? ""} placeholder="Tidak dibatasi" className="h-10 w-full rounded-md border border-border bg-background px-3"/></label>
     <label className="space-y-1 text-xs"><span>Minimum belanja (Rp)</span><input name="minOrderAmount" type="number" min="0" defaultValue={voucher?.minOrderAmount ?? ""} placeholder="Tidak ada minimum" className="h-10 w-full rounded-md border border-border bg-background px-3"/></label>
     <label className="space-y-1 text-xs"><span>Maksimum belanja (Rp)</span><input name="maxOrderAmount" type="number" min="0" defaultValue={voucher?.maxOrderAmount ?? ""} placeholder="Tidak ada maksimum" className="h-10 w-full rounded-md border border-border bg-background px-3"/></label>
-    <label className="space-y-1 text-xs"><span>Mulai berlaku</span><input name="startsAt" type="datetime-local" defaultValue={voucher?.startsAt ? new Date(voucher.startsAt.getTime()-voucher.startsAt.getTimezoneOffset()*60000).toISOString().slice(0,16) : ""} className="h-10 w-full rounded-md border border-border bg-background px-3"/></label>
-    <label className="space-y-1 text-xs"><span>Berakhir</span><input name="endsAt" type="datetime-local" defaultValue={voucher?.endsAt ? new Date(voucher.endsAt.getTime()-voucher.endsAt.getTimezoneOffset()*60000).toISOString().slice(0,16) : ""} className="h-10 w-full rounded-md border border-border bg-background px-3"/></label>
+
+    <div className="sm:col-span-2"><VoucherValidityFields startsAt={voucher?.startsAt} endsAt={voucher?.endsAt}/></div>
   </div>;
 }
 export default async function VouchersPage({ searchParams }: { searchParams: Promise<{ created?: string; updated?: string; deleted?: string; error?: string }> }) {
