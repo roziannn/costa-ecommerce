@@ -224,7 +224,8 @@ export async function POST(request: NextRequest) {
     });
 
     try {
-      const appUrl = (process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin).replace(/\/$/, "");
+      // Use the origin that actually received this checkout request so Preview/staging and Production callbacks stay on their respective domains.
+      const appUrl = request.nextUrl.origin.replace(/\/$/, "");
       const doku = await createDokuCheckout({
         order: {
           amount: grandTotal, invoice_number: invoiceNumber, currency: "IDR",
