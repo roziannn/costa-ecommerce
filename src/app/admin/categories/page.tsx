@@ -87,7 +87,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: S
         basePath="/admin/categories" query={query} minWidth="850px"
         emptyTitle={query ? "No matching categories" : "No categories yet"}
         emptyDescription="Categories you create will appear in this table."
-        toolbar={<div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><form action="/admin/categories" method="get" className="flex items-center"><div className="relative w-full sm:w-[330px]"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/><Input aria-label="Search categories" name="q" defaultValue={query} placeholder="Search categories..." className="h-9 w-full rounded-md border border-border bg-card pl-9 pr-3 text-[11px] text-foreground outline-none placeholder:text-muted-foreground focus:border-blue-300 focus:ring-2 focus:ring-blue-50"/></div></form><AddCategoryModal parentCategories={parentRows}/></div>}
+        toolbar={<div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><form action="/admin/categories" method="get" className="flex items-center"><div className="relative w-full sm:w-[330px]"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/><Input aria-label="Search categories" name="q" defaultValue={query} placeholder="Search categories..." className="h-9 w-full rounded-md border border-border bg-card pl-9 pr-3 text-[11px] text-foreground outline-none placeholder:text-muted-foreground focus:border-stone-400 focus:ring-2 focus:ring-stone-100"/></div></form><AddCategoryModal parentCategories={parentRows}/></div>}
       />
     </div>
   );
