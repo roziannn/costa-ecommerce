@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Menu, Package, Search, Truck, X } from "lucide-react";
+import { ArrowRight, Heart, Menu, Package, Search, Truck, X } from "lucide-react";
 import CartDrawer from "@/components/storefront/cart-drawer";
 import { UserButton, useUser } from "@clerk/nextjs";
 
@@ -68,6 +68,7 @@ export default function StorefrontNavbar({ siteName, logoUrl }: { siteName: stri
             {isLoaded && (isSignedIn ? <UserButton>
               <UserButton.MenuItems>
                 <UserButton.Link label="Transaksi Saya" labelIcon={<Package size={16} />} href="/account/orders" />
+                <UserButton.Link label="My Favorite" labelIcon={<Heart size={16} />} href="/account/favorites" />
               </UserButton.MenuItems>
             </UserButton> : <Link href="/sign-in" className="rounded-full bg-slate-950 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-700">Masuk</Link>)}
           </div>
