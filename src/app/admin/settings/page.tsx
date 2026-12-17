@@ -7,6 +7,7 @@ import { stores, storeSettings } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import SettingsForm from "./settings-form";
+import AdminToast from "@/components/admin/admin-toast";
 
 type Preferences = {
   siteName?: string; logoUrl?: string; primaryColor?: string; sidebarColor?: string; accentColor?: string;
@@ -50,8 +51,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   return (
     <div className="space-y-5">
       <div><h1 className="text-xl font-semibold tracking-tight text-foreground">Settings</h1><p className="mt-1 text-xs text-muted-foreground">Kelola branding website dan tampilan dashboard admin.</p></div>
-      {params.saved && <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800">Settings berhasil disimpan.</p>}
-      {params.error && <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">Data tidak valid. Periksa kembali isian settings.</p>}
+      {params.saved && <AdminToast message="Settings berhasil disimpan." /> }
+      {params.error && <AdminToast variant="error" message="Data tidak valid. Periksa kembali isian settings." /> }
       <SettingsForm settings={settings} />
     </div>
   );
