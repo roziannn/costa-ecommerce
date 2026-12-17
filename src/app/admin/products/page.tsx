@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { and, asc, count, desc, eq, ilike, or, type SQL } from "drizzle-orm";
-import { ArrowUpRight, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 
@@ -68,7 +68,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
     .where(and(...filters)).orderBy(...orderBy).limit(pageSize).offset((currentPage - 1) * pageSize);
 
   const columns: AdminTableColumn<ProductRow>[] = [
-    { key: "name", header: "Product name", render: (row) => <span className="font-medium text-foreground">{row.name}</span> },
+    { key: "name", header: "Product name", render: (row) => <Link href={`/admin/products/${row.id}/edit`} className="font-medium text-foreground transition-colors hover:text-primary hover:underline hover:underline-offset-4">{row.name}</Link> },
     { key: "sku", header: "SKU", render: (row) => row.sku ?? "—" },
     { key: "category", header: "Category", render: (row) => row.categoryName ?? "Uncategorized" },
     { key: "price", header: "Price", headerClassName: "px-4 py-3.5 text-right", cellClassName: "px-4 py-3.5 text-right font-semibold tabular-nums text-foreground", render: (row) => money(row.price) },
@@ -77,7 +77,6 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
     { key: "status", header: "Status", render: (row) => <Badge variant={row.status === "active" ? "success" : row.status === "draft" ? "warning" : "secondary"} className="min-w-[66px] justify-center">{row.status === "active" ? "Normal" : row.status === "draft" ? "Draft" : "Archived"}</Badge> },
     { key: "created", header: "Added date", cellClassName: "whitespace-nowrap px-4 py-4 text-xs text-muted-foreground", render: (row) => date(row.createdAt) },
     { key: "updated", header: "Updated at", cellClassName: "whitespace-nowrap px-4 py-3.5 text-xs text-muted-foreground", render: (row) => date(row.updatedAt) },
-    { key: "actions", header: " ", headerClassName: "w-16 px-4 py-3.5", cellClassName: "px-4 py-4 text-right", render: (row) => <Link href={`/admin/products/${row.id}/edit`} aria-label={`Edit ${row.name}`} className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"><ArrowUpRight size={15}/></Link> },
   ];
 
   return (
