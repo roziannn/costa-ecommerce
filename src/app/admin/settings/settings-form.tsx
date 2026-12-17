@@ -61,10 +61,9 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
         <div className="mt-5 space-y-3">
           {menuItems.map((item, index) => <div key={item.id} className="grid gap-3 rounded-xl border border-border bg-background p-3 sm:grid-cols-[20px_1fr_1fr_36px] sm:items-end">
             <div className="hidden h-10 items-center text-muted-foreground sm:flex"><GripVertical size={16}/></div>
-            <Field label={`Menu name ${index + 1}`} name={`menu-label-${item.id}`} defaultValue={item.label} />
+            <label className="grid gap-2 text-xs font-medium text-foreground">{`Menu name ${index + 1}`}<input value={item.label} onChange={(event) => updateMenu(item.id, "label", event.target.value)} placeholder="e.g. Inventory" className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring" /></label>
             <label className="grid gap-2 text-xs font-medium text-foreground">Path<input value={item.href} onChange={(event) => updateMenu(item.id, "href", event.target.value)} placeholder="/admin/custom-page" className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring" /></label>
             <button type="button" onClick={() => removeMenu(item.id)} aria-label="Remove menu" className="flex h-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"><Trash2 size={16}/></button>
-            <input type="hidden" name={`menu-label-value-${item.id}`} value={item.label} />
           </div>)}
           {!menuItems.length && <p className="rounded-xl border border-dashed border-border py-8 text-center text-xs text-muted-foreground">Belum ada menu. Klik Add menu untuk membuat menu pertama.</p>}
         </div>
