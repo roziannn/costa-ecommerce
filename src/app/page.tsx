@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { and, desc, eq, ilike, or } from "drizzle-orm";
+import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { ArrowRight, ArrowUpRight, BadgeCheck, Box, ChevronRight, Clock3, Heart, Instagram, PackageCheck, ShieldCheck, Truck } from "lucide-react";
 
 import { db } from "@/db/client";
-import { categories, inventories, productCategories, productImages, productVariants, products, stores } from "@/db/schema";
+import { categories, inventories, productCategories, productDiscounts, productImages, productVariants, products, stores } from "@/db/schema";
 import StorefrontNavbar from "@/components/storefront/storefront-navbar";
 
 type SearchParams = Promise<{ q?: string }>;
@@ -43,10 +43,11 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
 
   const productRows = store ? await db.select({
     id: products.id, name: products.name, slug: products.slug, description: products.description, isFeatured: products.isFeatured,
-    price: productVariants.price, compareAtPrice: productVariants.compareAtPrice, sku: productVariants.sku,
+    price: sql<string>`CASE WHEN ${productDiscounts.isActive} = true THEN ROUND(${productVariants.price} * (1 - ${productDiscounts.discountPercent} / 100), 2)::text ELSE ${productVariants.price} END`, compareAtPrice: sql<string | null>`CASE WHEN ${productDiscounts.isActive} = true THEN ${productVariants.price}::text ELSE NULL END`, sku: productVariants.sku,
     stock: inventories.quantityOnHand, categoryName: categories.name, imageUrl: productImages.url,
   }).from(products)
     .innerJoin(productVariants, and(eq(productVariants.productId, products.id), eq(productVariants.storeId, store.id), eq(productVariants.isDefault, true), eq(productVariants.isActive, true)))
+    .leftJoin(productDiscounts, and(eq(productDiscounts.productId, products.id), eq(productDiscounts.storeId, store.id), eq(productDiscounts.isActive, true)))
     .leftJoin(inventories, and(eq(inventories.variantId, productVariants.id), eq(inventories.storeId, store.id)))
     .leftJoin(productCategories, eq(productCategories.productId, products.id))
     .leftJoin(categories, and(eq(categories.id, productCategories.categoryId), eq(categories.storeId, store.id)))
