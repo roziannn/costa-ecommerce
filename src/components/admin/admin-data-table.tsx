@@ -45,7 +45,7 @@ export default function AdminDataTable<T extends { id: string }>({
   const disabledClass = "pointer-events-none opacity-40";
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border/80 bg-card text-card-foreground">
+    <div className="overflow-hidden rounded-xl border border-border/80 bg-card text-card-foreground shadow-sm">
       {toolbar && <div className="flex flex-col gap-3 border-b border-border/70 bg-card px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">{toolbar}</div>}
       {rows.length ? (
         <div className="overflow-x-auto">
