@@ -49,11 +49,11 @@ export default function AdminDataTable<T extends { id: string }>({
       {toolbar && <div className="flex flex-col gap-3 border-b border-border/70 bg-card px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">{toolbar}</div>}
       {rows.length ? (
         <div className="overflow-x-auto">
-          <Table className="text-sm" style={{ minWidth }}>
+          <Table className="text-[13px]" style={{ minWidth }}>
             <TableHeader>
               <TableRow className="border-b border-border/70 bg-muted/30 hover:bg-muted/30">
                 {columns.map((column) => (
-                  <TableHead key={column.key} className={column.headerClassName ?? "h-11 px-4 text-xs font-medium text-muted-foreground"}>
+                  <TableHead key={column.key} className={column.headerClassName ?? "h-11 px-4 text-xs font-medium tracking-[0.01em] text-muted-foreground"}>
                     {column.header}
                   </TableHead>
                 ))}
@@ -63,7 +63,7 @@ export default function AdminDataTable<T extends { id: string }>({
               {rows.map((row, index) => (
                 <TableRow key={row.id} className="border-b border-border/60 text-sm text-foreground transition-colors hover:bg-muted/40 data-[state=selected]:bg-muted">
                   {columns.map((column) => (
-                    <TableCell key={column.key} className={column.cellClassName ?? "px-4 py-3 align-middle"}>
+                    <TableCell key={column.key} className={column.cellClassName ?? "px-4 py-3.5 align-middle"}>
                       {column.render(row, (page - 1) * pageSize + index)}
                     </TableCell>
                   ))}
