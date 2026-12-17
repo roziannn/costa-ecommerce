@@ -195,7 +195,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
 
   const days = Array.from({ length: rangeDays }, (_, index) => {
     const date = new Date(rangeStart);
-    date.setDate(sevenDaysAgo.getDate() + index);
+    date.setDate(rangeStart.getDate() + index);
     return {
       date,
       label: new Intl.DateTimeFormat("id-ID", { weekday: "short" }).format(date),
