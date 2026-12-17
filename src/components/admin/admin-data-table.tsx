@@ -45,13 +45,13 @@ export default function AdminDataTable<T extends { id: string }>({
   const disabledClass = "pointer-events-none opacity-40";
 
   return (
-    <div className="overflow-hidden rounded-md border border-border bg-card text-card-foreground shadow-sm">
-      {toolbar && <div className="flex flex-col gap-2 border-b border-border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between">{toolbar}</div>}
+    <div className="overflow-hidden rounded-xl border border-border/80 bg-card text-card-foreground">
+      {toolbar && <div className="flex flex-col gap-3 border-b border-border/70 bg-card px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">{toolbar}</div>}
       {rows.length ? (
         <div className="overflow-x-auto">
           <Table className="text-sm" style={{ minWidth }}>
             <TableHeader>
-              <TableRow className="border-b border-border bg-muted/50 hover:bg-muted/50">
+              <TableRow className="border-b border-border/70 bg-muted/30 hover:bg-muted/30">
                 {columns.map((column) => (
                   <TableHead key={column.key} className={column.headerClassName ?? "h-11 px-4 text-xs font-medium text-muted-foreground"}>
                     {column.header}
@@ -61,7 +61,7 @@ export default function AdminDataTable<T extends { id: string }>({
             </TableHeader>
             <TableBody>
               {rows.map((row, index) => (
-                <TableRow key={row.id} className="border-b border-border text-sm text-foreground transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
+                <TableRow key={row.id} className="border-b border-border/60 text-sm text-foreground transition-colors hover:bg-muted/40 data-[state=selected]:bg-muted">
                   {columns.map((column) => (
                     <TableCell key={column.key} className={column.cellClassName ?? "px-4 py-3 align-middle"}>
                       {column.render(row, (page - 1) * pageSize + index)}
@@ -79,7 +79,7 @@ export default function AdminDataTable<T extends { id: string }>({
           {emptyAction}
         </div>
       )}
-      <div className="flex flex-col gap-3 border-t border-border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-t border-border/70 bg-card px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
         <span className="text-xs text-muted-foreground">
           Showing {totalCount === 0 ? 0 : (page - 1) * pageSize + 1}–{Math.min(page * pageSize, totalCount)} of {totalCount} records
         </span>
