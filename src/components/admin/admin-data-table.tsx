@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
@@ -41,19 +41,19 @@ export default function AdminDataTable<T extends { id: string }>({
     return basePath + "?" + params.toString();
   };
 
-  const pageLinkClass = "inline-flex h-8 items-center gap-1.5 rounded-md border border-input bg-background px-3 text-xs font-medium text-foreground shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground";
+  const pageLinkClass = "inline-flex h-8 items-center gap-1.5 rounded-md border border-input bg-background px-3 text-xs font-medium text-foreground shadow-sm transition-colors hover:bg-muted hover:text-foreground";
   const disabledClass = "pointer-events-none opacity-40";
 
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-card text-card-foreground">
-      {toolbar && <div className="flex flex-col gap-2 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">{toolbar}</div>}
+    <div className="overflow-hidden rounded-md border border-border bg-card text-card-foreground shadow-sm">
+      {toolbar && <div className="flex flex-col gap-2 border-b border-border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between">{toolbar}</div>}
       {rows.length ? (
         <div className="overflow-x-auto">
-          <Table style={{ minWidth }}>
+          <Table className="text-sm" style={{ minWidth }}>
             <TableHeader>
-              <TableRow className="bg-muted/50 hover:bg-muted/50">
+              <TableRow className="border-b bg-muted/50 hover:bg-muted/50">
                 {columns.map((column) => (
-                  <TableHead key={column.key} className={column.headerClassName ?? "px-4 py-3.5"}>
+                  <TableHead key={column.key} className={column.headerClassName ?? "h-11 px-4 text-xs font-medium text-muted-foreground"}>
                     {column.header}
                     {column.header && <ChevronDown size={13} strokeWidth={1.8} className="ml-1 inline-block align-middle text-muted-foreground" />}
                   </TableHead>
@@ -62,9 +62,9 @@ export default function AdminDataTable<T extends { id: string }>({
             </TableHeader>
             <TableBody>
               {rows.map((row, index) => (
-                <TableRow key={row.id} className="text-xs text-muted-foreground">
+                <TableRow key={row.id} className="text-sm text-foreground transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
                   {columns.map((column) => (
-                    <TableCell key={column.key} className={column.cellClassName ?? "px-4 py-4"}>
+                    <TableCell key={column.key} className={column.cellClassName ?? "px-4 py-3 align-middle"}>
                       {column.render(row, (page - 1) * pageSize + index)}
                     </TableCell>
                   ))}
@@ -80,17 +80,17 @@ export default function AdminDataTable<T extends { id: string }>({
           {emptyAction}
         </div>
       )}
-      <div className="flex flex-col gap-3 border-t border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-t border-border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <span className="text-xs text-muted-foreground">
           Showing {totalCount === 0 ? 0 : (page - 1) * pageSize + 1}–{Math.min(page * pageSize, totalCount)} of {totalCount} records
         </span>
         <div className="flex items-center justify-end gap-2">
           <Link href={pageHref(Math.max(1, page - 1))} aria-disabled={page === 1} tabIndex={page === 1 ? -1 : 0} className={pageLinkClass + (page === 1 ? " " + disabledClass : "")}>
-            <ChevronDown size={13} className="rotate-90" /> Previous
+            <ChevronLeft size={14} /> Previous
           </Link>
           <span className="min-w-12 text-center text-xs tabular-nums text-muted-foreground">{page} / {totalPages}</span>
           <Link href={pageHref(Math.min(totalPages, page + 1))} aria-disabled={page === totalPages} tabIndex={page === totalPages ? -1 : 0} className={pageLinkClass + (page === totalPages ? " " + disabledClass : "")}>
-            Next <ChevronDown size={13} className="-rotate-90" />
+            Next <ChevronRight size={14} />
           </Link>
         </div>
       </div>
