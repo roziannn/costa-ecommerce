@@ -27,7 +27,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     name: products.name,
     slug: products.slug,
     description: products.description,
-    price: sql<string>`CASE WHEN ${productDiscounts.isActive} = true THEN ROUND(${productVariants.price} * (1 - ${productDiscounts.discountPercent} / 100), 2)::text ELSE ${productVariants.price} END`,
+    price: sql<string>`CASE WHEN ${productDiscounts.isActive} = true THEN ROUND(${productVariants.price} * (1 - ${productDiscounts.discountPercent} / 100), 2)::text ELSE ${productVariants.price}::text END`,
     compareAtPrice: sql<string | null>`CASE WHEN ${productDiscounts.isActive} = true THEN ${productVariants.price}::text ELSE NULL END`,
     sku: productVariants.sku,
     stock: inventories.quantityOnHand,
