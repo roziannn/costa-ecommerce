@@ -65,7 +65,7 @@ export default function StorefrontNavbar({ siteName, logoUrl }: { siteName: stri
               <input name="q" aria-label="Cari produk" placeholder="Cari produk..." className="h-10 w-40 rounded-full border border-slate-200 bg-slate-50 pl-9 pr-4 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:bg-white lg:w-48" />
             </form>
             <CartDrawer />
-            {isLoaded && (isSignedIn ? <UserButton afterSignOutUrl="/" /> : <Link href="/sign-in" className="rounded-full bg-slate-950 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-700">Masuk</Link>)}
+            {isLoaded && (isSignedIn ? <UserButton /> : <Link href="/sign-in" className="rounded-full bg-slate-950 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-700">Masuk</Link>)}
           </div>
 
           <button type="button" onClick={() => setOpen(!open)} aria-label={open ? "Tutup menu" : "Buka menu"} className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-700 md:hidden">{open ? <X size={19}/> : <Menu size={19}/>}</button>
@@ -77,7 +77,7 @@ export default function StorefrontNavbar({ siteName, logoUrl }: { siteName: stri
         <form action="/" method="get" className="relative mt-4"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/><input name="q" placeholder="Cari produk..." className="h-11 w-full rounded-full border border-slate-200 bg-slate-50 pl-9 pr-4 text-sm outline-none focus:border-slate-400"/></form>
         <div className="mt-4 flex items-center justify-between">
           <label className="flex items-center gap-2 text-xs font-medium text-slate-600">Bahasa
-            <select aria-label="Pilih bahasa" value={language} onChange={(event) => setLanguage(event.target.value)} className="rounded-md border border-slate-200 bg-white px-2 py-2 text-xs font-semibold text-slate-800">
+            <select aria-label="Pilih bahasa" value={language} onChange={(event) => setLanguage(event.target.value as "id" | "en")} className="rounded-md border border-slate-200 bg-white px-2 py-2 text-xs font-semibold text-slate-800">
               <option value="id">Indonesia</option><option value="en">English</option>
             </select>
           </label>
