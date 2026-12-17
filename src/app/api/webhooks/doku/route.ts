@@ -100,11 +100,14 @@ export async function POST(request: NextRequest) {
   const now = new Date();
 
   await db.transaction(async (tx) => {
-    await tx.update(payments).set({
+    const [updatedPayment] = await tx.update(payments).set({
       status: nextPaymentStatus,
       paidAt: isPaid ? now : null,
       updatedAt: now,
-    }).where(and(eq(payments.id, record.paymentId), eq(payments.status, "pending")));
+    }).where(and(eq(payments.id, record.paymentId), eq(payments.status, "pending")))
+      .returning({ id: payments.id });
+
+    if (!updatedPayment) return;
 
     await tx.update(orders).set({
       status: nextOrderStatus,
@@ -123,7 +126,7 @@ export async function POST(request: NextRequest) {
       providerTransactionId: notification.transaction?.transaction_id
         ?? notification.transaction?.original_request_id
         ?? null,
-      rawResponse: notification as Record<string, unknown>,
+      rawResponse: notification as unknown as Record<string, unknown>,
     }).where(eq(paymentTransactions.paymentId, record.paymentId));
   });
 
