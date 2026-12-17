@@ -39,7 +39,7 @@ export default async function AdminLayout({
   const saved = (preference?.settingValue ?? {}) as {
     siteName?: string; logoUrl?: string; primaryColor?: string; sidebarColor?: string; accentColor?: string; menuItems?: { id: string; label: string; href: string; icon?: string }[];
   };
-  const settings = {
+  const menuItems = saved.menuItems || [
     siteName: saved.siteName || "Costa Commerce",
     logoUrl: saved.logoUrl || "",
     primaryColor: saved.primaryColor || "#171717",
@@ -55,7 +55,8 @@ export default async function AdminLayout({
       { id: "payments", icon: "CreditCard", label: "Payments", href: "/admin/payments" },
       { id: "analytics", icon: "ChartNoAxesCombined", label: "Analytics", href: "/admin/analytics" },
       { id: "settings", icon: "Settings", label: "Settings", href: "/admin/settings" },
-    ],
-  };
+    ];
+  if (!menuItems.some((item) => item.href === "/admin/vouchers")) menuItems.splice(3, 0, { id: "vouchers", icon: "TicketPercent", label: "Vouchers", href: "/admin/vouchers" });
+  const settings = { siteName: saved.siteName || "Costa Commerce", logoUrl: saved.logoUrl || "", primaryColor: saved.primaryColor || "#171717", sidebarColor: saved.sidebarColor || "#ffffff", accentColor: saved.accentColor || "#f5f5f4", menuItems };
   return <AdminShell isDemoSession={isDemoSession} settings={settings}>{children}</AdminShell>;
 }
