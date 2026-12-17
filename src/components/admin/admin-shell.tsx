@@ -66,7 +66,7 @@ export default function AdminShell({
         <div className={`flex h-[72px] items-center border-b border-border ${collapsed ? "justify-center px-2" : "justify-between px-5"}`}>
           {!collapsed && (
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-600 text-white"><ShoppingBag size={19} strokeWidth={1.9} /></div>
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-950 text-white"><ShoppingBag size={19} strokeWidth={1.9} /></div>
               <div>
                 <p className="text-sm font-bold tracking-tight text-foreground">Costa Commerce</p>
                 <p className="text-[11px] text-muted-foreground">Store administration</p>
@@ -78,7 +78,7 @@ export default function AdminShell({
             onClick={() => setCollapsed((value) => !value)}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-accent hover:text-accent-foreground"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-stone-100 hover:text-stone-950"
           >
             {collapsed ? <PanelLeftOpen size={17} strokeWidth={1.8} /> : <PanelLeftClose size={17} strokeWidth={1.8} />}
           </button>
@@ -96,7 +96,7 @@ export default function AdminShell({
                   key={item.href}
                   href={item.href}
                   title={collapsed ? item.label : undefined}
-                  className={`relative flex items-center rounded-xl py-2.5 text-[13px] font-semibold transition-colors duration-150 hover:bg-accent hover:text-accent-foreground ${collapsed ? "justify-center px-2" : "gap-3 px-3"} ${active ? "bg-accent text-accent-foreground before:absolute before:left-1 before:top-1/2 before:h-6 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-[#2563c7]" : "text-muted-foreground"}`}
+                  className={`relative flex items-center rounded-xl py-2.5 text-[13px] font-semibold transition-colors duration-150 hover:bg-accent hover:text-accent-foreground ${collapsed ? "justify-center px-2" : "gap-3 px-3"} ${active ? "bg-accent text-accent-foreground before:absolute before:left-1 before:top-1/2 before:h-6 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-slate-900" : "text-muted-foreground"}`}
                 >
                   <Icon size={18} strokeWidth={1.9} />
                   {!collapsed && <span>{item.label}</span>}
@@ -124,7 +124,7 @@ export default function AdminShell({
               type="search"
               placeholder="Search anything..."
               aria-label="Search admin"
-              className="h-10 w-full rounded-full border border-input bg-muted pl-10 pr-14 text-xs text-popover-foreground outline-none transition placeholder:text-slate-400 focus:border-ring focus:bg-background focus:ring-2 focus:ring-ring"
+              className="h-10 w-full rounded-full border border-input bg-muted pl-10 pr-14 text-xs text-popover-foreground outline-none transition placeholder:text-slate-400 focus:border-stone-400 focus:bg-background focus:ring-2 focus:ring-stone-200"
             />
             <kbd className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md border border-border bg-background px-1.5 py-0.5 text-[9px] font-medium text-slate-400">⌘K</kbd>
           </div>
@@ -133,7 +133,7 @@ export default function AdminShell({
             <button type="button" onClick={toggleTheme} aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"} title={darkMode ? "Light mode" : "Dark mode"} className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-accent-foreground">
               {darkMode ? <Sun size={17} strokeWidth={1.8} /> : <Moon size={17} strokeWidth={1.8} />}
             </button>
-            <button type="button" aria-label="Notifications" className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-100 bg-white text-muted-foreground transition-colors hover:bg-slate-50 hover:text-slate-800">
+            <button type="button" aria-label="Notifications" className="relative flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:bg-stone-100 hover:text-stone-900">
               <Bell size={17} strokeWidth={1.8} />
             </button>
             <div className="relative ml-1">
@@ -142,7 +142,7 @@ export default function AdminShell({
                 aria-label="Open profile menu"
                 aria-expanded={profileOpen}
                 onClick={() => setProfileOpen((value) => !value)}
-                className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-border bg-muted text-foreground transition-colors hover:bg-amber-100"
+                className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-border bg-muted text-foreground transition-colors hover:bg-stone-100"
               >
                 <UserRound size={21} strokeWidth={1.8} />
               </button>
