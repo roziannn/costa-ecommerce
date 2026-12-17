@@ -133,7 +133,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
   const inputDate = (date: Date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
   const startDateInput = inputDate(rangeStart);
   const endDateInput = inputDate(rangeEnd);
-  const rangeDays = Math.min(31, Math.max(1, Math.floor((rangeEnd.getTime() - rangeStart.getTime()) / 86400000) + 1));
+  const rangeDays = Math.max(1, Math.floor((rangeEnd.getTime() - rangeStart.getTime()) / 86400000) + 1);
   const dateFilter = (column: typeof orders.createdAt) => and(gte(column, rangeStart), lt(column, rangeEndExclusive));
 
   const [
@@ -218,7 +218,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
 
   const maxRevenue = Math.max(...days.map((day) => day.revenue), 1);
   const chartPoints = days.map((day, index) => ({
-    x: 12 + index * 58,
+    x: rangeDays === 1 ? 186 : 12 + index * (348 / (rangeDays - 1)),
     y: 112 - (day.revenue / maxRevenue) * 88,
   }));
   const linePath = chartPoints.reduce((path, point, index, points) => {
