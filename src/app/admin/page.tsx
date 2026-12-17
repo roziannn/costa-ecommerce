@@ -124,6 +124,7 @@ export default async function AdminDashboardPage() {
     paymentStatusRows,
     recentOrders,
     weeklyOrders,
+    weeklyOrderRows,
     statusRows,
     topItems,
   ] = await Promise.all([
@@ -146,6 +147,9 @@ export default async function AdminDashboardPage() {
       amount: payments.amount,
       createdAt: payments.createdAt,
     }).from(payments).where(and(eq(payments.storeId, store.id), eq(payments.status, "paid"), gte(payments.createdAt, sevenDaysAgo))).orderBy(payments.createdAt),
+    db.select({ createdAt: orders.createdAt }).from(orders)
+      .where(and(eq(orders.storeId, store.id), gte(orders.createdAt, sevenDaysAgo)))
+      .orderBy(orders.createdAt),
     db.select({ status: orders.status, value: count() }).from(orders).where(eq(orders.storeId, store.id)).groupBy(orders.status),
     db.select({
       name: orderItems.productNameSnapshot,
@@ -183,8 +187,12 @@ export default async function AdminDashboardPage() {
     const day = days.find((item) => item.date.toDateString() === order.createdAt.toDateString());
     if (day) {
       day.revenue += Number(order.amount);
-      day.orders += 1;
     }
+  }
+
+  for (const order of weeklyOrderRows) {
+    const day = days.find((item) => item.date.toDateString() === order.createdAt.toDateString());
+    if (day) day.orders += 1;
   }
 
   const maxRevenue = Math.max(...days.map((day) => day.revenue), 1);
@@ -281,6 +289,23 @@ export default async function AdminDashboardPage() {
             </svg>
             <div className="absolute bottom-0 left-12 right-0 flex justify-between text-[10px] text-muted-foreground">
               {days.map((day) => <span key={day.label + day.date.toISOString()}>{day.label}</span>)}
+            </div>
+          </div>
+          <div className="mt-7 border-t border-border/70 pt-5">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <div><h3 className="text-xs font-semibold text-foreground">Daily orders</h3><p className="mt-1 text-[10px] text-muted-foreground">Order volume over the same 7-day period</p></div>
+              <div className="text-right"><p className="text-sm font-semibold tabular-nums text-foreground">{days.reduce((total, day) => total + day.orders, 0)}</p><p className="text-[10px] text-muted-foreground">Total orders</p></div>
+            </div>
+            <div className="flex h-[104px] items-end justify-between gap-3 px-2">
+              {days.map((day) => (
+                <div key={day.label + day.date.toISOString()} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2">
+                  <span className="text-[10px] font-medium tabular-nums text-muted-foreground">{day.orders}</span>
+                  <div className="flex h-[68px] w-full items-end justify-center">
+                    <div className="w-full max-w-10 rounded-t-md bg-blue-500/80 transition-all" style={{ height: (day.orders ? Math.max((day.orders / Math.max(...days.map((item) => item.orders), 1)) * 100, 8) : 3) + "%" }} />
+                  </div>
+                  <span className="text-[10px] text-muted-foreground">{day.label}</span>
+                </div>
+              ))}
             </div>
           </div>
         </Panel>
