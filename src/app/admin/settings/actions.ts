@@ -11,7 +11,7 @@ import { stores, storeSettings } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 
-const schema = z.object({
+const menuIconValues = ["LayoutDashboard", "House", "Package", "Tags", "ShoppingCart", "Users", "CreditCard", "ChartNoAxesCombined", "Settings", "Truck", "Warehouse", "FileText", "TicketPercent", "Store", "Megaphone", "Image", "Mail", "CalendarDays", "ClipboardList", "ChartPie"] as const;\n\nconst schema = z.object({
   siteName: z.string().trim().min(2).max(100),
   logoUrl: z.union([z.string().url().max(1000), z.literal("")]),
   primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
@@ -36,10 +36,10 @@ export async function saveAdminSettings(formData: FormData) {
   if (!parsed.success) redirect("/admin/settings?error=validation");
 
   const data = parsed.data;
-  let menuItems: { id: string; label: string; href: string }[];
+  let menuItems: { id: string; label: string; href: string; icon: typeof menuIconValues[number] }[];
   try {
     const decoded: unknown = JSON.parse(data.menuItems);
-    const menuSchema = z.array(z.object({ id: z.string().min(1).max(80), label: z.string().trim().min(1).max(40), href: z.string().min(1).max(200).refine((path) => path.startsWith("/") && !path.startsWith("//") && !path.includes(" "), "Path must be a local Next.js route") })).max(50);
+    const menuSchema = z.array(z.object({ id: z.string().min(1).max(80), icon: z.enum(menuIconValues).default("LayoutDashboard"), label: z.string().trim().min(1).max(40), href: z.string().min(1).max(200).refine((path) => path.startsWith("/") && !path.startsWith("//") && !path.includes(" "), "Path must be a local Next.js route") })).max(50);
     const menuResult = menuSchema.safeParse(decoded);
     if (!menuResult.success) redirect("/admin/settings?error=menu");
     menuItems = menuResult.data;
