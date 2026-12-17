@@ -142,9 +142,9 @@ export default async function AdminDashboardPage() {
       createdAt: orders.createdAt,
     }).from(orders).where(eq(orders.storeId, store.id)).orderBy(desc(orders.createdAt)).limit(6),
     db.select({
-      grandTotal: orders.grandTotal,
-      createdAt: orders.createdAt,
-    }).from(orders).where(and(eq(orders.storeId, store.id), gte(orders.createdAt, sevenDaysAgo))).orderBy(orders.createdAt),
+      amount: payments.amount,
+      createdAt: payments.createdAt,
+    }).from(payments).where(and(eq(payments.storeId, store.id), eq(payments.status, "paid"), gte(payments.createdAt, sevenDaysAgo))).orderBy(payments.createdAt),
     db.select({ status: orders.status, value: count() }).from(orders).where(eq(orders.storeId, store.id)).groupBy(orders.status),
     db.select({
       name: orderItems.productNameSnapshot,
@@ -181,7 +181,7 @@ export default async function AdminDashboardPage() {
   for (const order of weeklyOrders) {
     const day = days.find((item) => item.date.toDateString() === order.createdAt.toDateString());
     if (day) {
-      day.revenue += Number(order.grandTotal);
+      day.revenue += Number(order.amount);
       day.orders += 1;
     }
   }
