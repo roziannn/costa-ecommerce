@@ -284,7 +284,7 @@ export default async function AdminDashboardPage() {
               <path d={areaPath} fill="url(#revenueFill)" />
               <path d={linePath} fill="none" stroke="#5879B8" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
               {chartPoints.map((point, index) => (
-                <circle key={index} cx={point.x} cy={point.y} r="2.6" fill="white" stroke="#5879B8" strokeWidth="1.7" vectorEffect="non-scaling-stroke" />
+                <ellipse key={index} cx={point.x} cy={point.y} rx="1.35" ry="2.6" fill="white" stroke="#5879B8" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
               ))}
             </svg>
             <div className="absolute bottom-0 left-12 right-0 flex justify-between text-[10px] text-muted-foreground">
