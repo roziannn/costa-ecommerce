@@ -10,7 +10,7 @@ import SettingsForm from "./settings-form";
 
 type Preferences = {
   siteName?: string; logoUrl?: string; primaryColor?: string; sidebarColor?: string; accentColor?: string;
-  menuItems?: { id: string; label: string; href: string }[];
+  menuItems?: { id: string; label: string; href: string; icon?: string }[];
 };
 
 async function getStoreId() {
@@ -35,14 +35,14 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     sidebarColor: saved.sidebarColor || "#ffffff",
     accentColor: saved.accentColor || "#f5f5f4",
     menuItems: saved.menuItems || [
-      { id: "overview", label: "Overview", href: "/admin" },
-      { id: "products", label: "Products", href: "/admin/products" },
-      { id: "categories", label: "Categories", href: "/admin/categories" },
-      { id: "orders", label: "Orders", href: "/admin/orders" },
-      { id: "customers", label: "Customers", href: "/admin/customers" },
-      { id: "payments", label: "Payments", href: "/admin/payments" },
-      { id: "analytics", label: "Analytics", href: "/admin/analytics" },
-      { id: "settings", label: "Settings", href: "/admin/settings" },
+      { id: "overview", icon: "LayoutDashboard", label: "Overview", href: "/admin" },
+      { id: "products", icon: "Package", label: "Products", href: "/admin/products" },
+      { id: "categories", icon: "Tags", label: "Categories", href: "/admin/categories" },
+      { id: "orders", icon: "ShoppingCart", label: "Orders", href: "/admin/orders" },
+      { id: "customers", icon: "Users", label: "Customers", href: "/admin/customers" },
+      { id: "payments", icon: "CreditCard", label: "Payments", href: "/admin/payments" },
+      { id: "analytics", icon: "ChartNoAxesCombined", label: "Analytics", href: "/admin/analytics" },
+      { id: "settings", icon: "Settings", label: "Settings", href: "/admin/settings" },
     ],
   };
   const params = await searchParams;
