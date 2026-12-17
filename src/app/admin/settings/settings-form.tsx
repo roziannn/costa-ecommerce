@@ -1,34 +1,40 @@
 "use client";
 
+import { useState } from "react";
+import { Plus, Trash2, GripVertical } from "lucide-react";
 import { saveAdminSettings } from "./actions";
 
+type MenuItem = { id: string; label: string; href: string };
 type Settings = {
   siteName: string;
   logoUrl: string;
   primaryColor: string;
   sidebarColor: string;
   accentColor: string;
-  menuLabels: Record<string, string>;
+  menuItems: MenuItem[];
 };
-
-const menuFields = [
-  ["menuOverview", "overview", "Overview"],
-  ["menuProducts", "products", "Products"],
-  ["menuCategories", "categories", "Categories"],
-  ["menuOrders", "orders", "Orders"],
-  ["menuCustomers", "customers", "Customers"],
-  ["menuPayments", "payments", "Payments"],
-  ["menuAnalytics", "analytics", "Analytics"],
-  ["menuSettings", "settings", "Settings"],
-] as const;
 
 function Field({ label, name, defaultValue, type = "text" }: { label: string; name: string; defaultValue: string; type?: string }) {
   return <label className="grid gap-2 text-xs font-medium text-foreground">{label}<input name={name} type={type} defaultValue={defaultValue} required className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring" /></label>;
 }
 
 export default function SettingsForm({ settings }: { settings: Settings }) {
+  const [menuItems, setMenuItems] = useState<MenuItem[]>(settings.menuItems);
+  const addMenu = () => setMenuItems((items) => [...items, { id: crypto.randomUUID(), label: "", href: "" }]);
+  const updateMenu = (id: string, field: "label" | "href", value: string) => setMenuItems((items) => items.map((item) => item.id === id ? { ...item, [field]: value } : item));
+  const removeMenu = (id: string) => setMenuItems((items) => items.filter((item) => item.id !== id));
+
   return (
-    <form action={saveAdminSettings} className="space-y-5">
+    <form action={saveAdminSettings} className="space-y-5" onSubmit={(event) => {
+      if (menuItems.some((item) => !item.label.trim() || !item.href.startsWith("/"))) {
+        event.preventDefault();
+        alert("Isi nama menu dan path yang diawali / untuk setiap menu.");
+        return;
+      }
+      const input = event.currentTarget.elements.namedItem("menuItems") as HTMLInputElement;
+      input.value = JSON.stringify(menuItems);
+    }}>
+      <input type="hidden" name="menuItems" defaultValue={JSON.stringify(menuItems)} />
       <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
         <h2 className="text-sm font-semibold text-foreground">Website branding</h2>
         <p className="mt-1 text-xs text-muted-foreground">Atur identitas yang tampil di website dan area admin.</p>
@@ -48,10 +54,19 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
       </section>
 
       <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
-        <h2 className="text-sm font-semibold text-foreground">Sidebar menu labels</h2>
-        <p className="mt-1 text-xs text-muted-foreground">Ubah label menu sesuai kebutuhan. Tujuan/link menu tetap sama.</p>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          {menuFields.map(([name,key,fallback]) => <Field key={name} label={fallback} name={name} defaultValue={settings.menuLabels[key] || fallback} />)}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div><h2 className="text-sm font-semibold text-foreground">Sidebar menu</h2><p className="mt-1 text-xs text-muted-foreground">Buat menu sendiri. Tentukan nama yang tampil dan URL path sesuai route Next.js yang kamu buat.</p></div>
+          <button type="button" onClick={addMenu} className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-xs font-semibold text-foreground hover:bg-muted"><Plus size={15}/> Add menu</button>
+        </div>
+        <div className="mt-5 space-y-3">
+          {menuItems.map((item, index) => <div key={item.id} className="grid gap-3 rounded-xl border border-border bg-background p-3 sm:grid-cols-[20px_1fr_1fr_36px] sm:items-end">
+            <div className="hidden h-10 items-center text-muted-foreground sm:flex"><GripVertical size={16}/></div>
+            <Field label={`Menu name ${index + 1}`} name={`menu-label-${item.id}`} defaultValue={item.label} />
+            <label className="grid gap-2 text-xs font-medium text-foreground">Path<input value={item.href} onChange={(event) => updateMenu(item.id, "href", event.target.value)} placeholder="/admin/custom-page" className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring" /></label>
+            <button type="button" onClick={() => removeMenu(item.id)} aria-label="Remove menu" className="flex h-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"><Trash2 size={16}/></button>
+            <input type="hidden" name={`menu-label-value-${item.id}`} value={item.label} />
+          </div>)}
+          {!menuItems.length && <p className="rounded-xl border border-dashed border-border py-8 text-center text-xs text-muted-foreground">Belum ada menu. Klik Add menu untuk membuat menu pertama.</p>}
         </div>
       </section>
 
