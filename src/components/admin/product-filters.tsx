@@ -1,6 +1,7 @@
 "use client";
 
 import { Search } from "lucide-react";
+import type { ChangeEvent } from "react";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 
@@ -11,7 +12,7 @@ type ProductFiltersProps = {
 };
 
 export default function ProductFilters({ query, status, sort }: ProductFiltersProps) {
-  const submitOnChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+  const submitOnChange = (event: ChangeEvent<HTMLSelectElement>) => {
     event.currentTarget.form?.requestSubmit();
   };
 
