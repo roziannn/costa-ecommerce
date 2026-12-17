@@ -2,7 +2,8 @@ import Link from "next/link";
 import { and, eq } from "drizzle-orm";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft, Printer } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import PrintInvoiceButton from "../print-invoice-button";
 import { db } from "@/db/client";
 import { orderAddresses, orderItems, orders, payments, paymentMethods, shipments, stores } from "@/db/schema";
 
