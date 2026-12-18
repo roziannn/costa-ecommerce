@@ -7,10 +7,6 @@ import { Mark } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import LinkExtension from "@tiptap/extension-link";
 import Underline from "@tiptap/extension-underline";
-import Blockquote from "@tiptap/extension-blockquote";
-import BulletList from "@tiptap/extension-bullet-list";
-import OrderedList from "@tiptap/extension-ordered-list";
-import ListItem from "@tiptap/extension-list-item";
 import {
   ArrowLeft, Eye, Save, Link2, Bold, Italic, Underline as UnderlineIcon,
   List, ListOrdered, Heading1, Heading2, Heading3, Quote, Undo2, Redo2, Unlink,
@@ -54,11 +50,7 @@ export default function ArticleEditor({ article, error = "" }: {
 
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({ blockquote: false, bulletList: false, orderedList: false, listItem: false }),
-      Blockquote,
-      BulletList,
-      OrderedList,
-      ListItem,
+      StarterKit,
       Underline,
       TextStyle,
       LinkExtension.configure({
