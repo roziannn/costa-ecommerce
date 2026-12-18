@@ -5,9 +5,9 @@ import { useState } from "react";
 import { ArrowDown, ArrowUp, ImagePlus, Loader2, Star, Trash2, UploadCloud } from "lucide-react";
 
 type ProductImage = { id: string; url: string; altText: string | null; sortOrder: string };
-type Props = { productId: string; initialImages: ProductImage[] };
+type Props = { productId: string; initialImages: ProductImage[]; publicBaseUrl: string };
 
-export default function ProductImageManager({ productId, initialImages }: Props) {
+export default function ProductImageManager({ productId, initialImages, publicBaseUrl }: Props) {
   const [images, setImages] = useState(initialImages);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -58,9 +58,7 @@ export default function ProductImageManager({ productId, initialImages }: Props)
   }
 
   async function removeImage(image: ProductImage) {
-    const key = decodeURIComponent(image.url.split("/").slice(-4).join("/"));
-    const publicBase = process.env.NEXT_PUBLIC_TIGRIS_PUBLIC_BASE_URL;
-    const objectKey = publicBase ? image.url.replace(publicBase.replace(/\/$/, "") + "/", "").split("/").map(decodeURIComponent).join("/") : "";
+    const objectKey = publicBaseUrl ? image.url.replace(publicBaseUrl.replace(/\/$/, "") + "/", "").split("/").map(decodeURIComponent).join("/") : "";
     if (!objectKey) { setMessage("URL publik Tigris belum cocok. Gambar tidak dihapus."); return; }
     setBusy(true);
     try {
