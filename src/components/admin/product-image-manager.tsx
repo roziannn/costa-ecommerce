@@ -20,7 +20,7 @@ export default function ProductImageManager({ productId, initialImages, publicBa
     setBusy(true); setMessage("");
     try {
       const selected = kind === "thumbnail" ? [files[0]] : Array.from(files);
-      for (const file of selected) {
+      for (const [fileIndex, file] of selected.entries()) {\n        setUploadProgress(0);\n        setUploadLabel(selected.length > 1 ? `Mengunggah ${fileIndex + 1} dari ${selected.length}: ${file.name}` : `Mengunggah: ${file.name}`);
         if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type) || file.size > 8 * 1024 * 1024) {
           throw new Error("Gunakan JPG, PNG, WebP, atau AVIF maksimal 8 MB per gambar.");
         }
@@ -45,7 +45,7 @@ export default function ProductImageManager({ productId, initialImages, publicBa
       setMessage(kind === "thumbnail" ? "Thumbnail berhasil diperbarui." : "Gambar gallery berhasil diunggah.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Upload gagal.");
-    } finally { setBusy(false); }
+    } finally { setBusy(false); setUploadLabel(""); }
   }
 
   async function persistOrder(nextGallery: ProductImage[], nextThumbnail = thumbnail) {
