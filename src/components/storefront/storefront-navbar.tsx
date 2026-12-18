@@ -12,6 +12,7 @@ const links = [
   { label: "Promo", href: "/promo" },
   { label: "Kategori", href: "#categories" },
   { label: "Tentang", href: "#about" },
+  { label: "Article", href: "/articles" },
 ];
 
 export default function StorefrontNavbar({ siteName, logoUrl }: { siteName: string; logoUrl: string }) {
