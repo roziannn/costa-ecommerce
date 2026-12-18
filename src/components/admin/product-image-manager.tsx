@@ -13,13 +13,14 @@ export default function ProductImageManager({ productId, initialImages, publicBa
   const [message, setMessage] = useState("");
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadLabel, setUploadLabel] = useState("");
+  const [uploadKind, setUploadKind] = useState<"thumbnail" | "gallery" | null>(null);
   const thumbnail = images.find((image) => Number(image.sortOrder) === -1) ?? null;
   const gallery = images.filter((image) => Number(image.sortOrder) !== -1)
     .sort((a, b) => Number(a.sortOrder) - Number(b.sortOrder));
 
   async function uploadFiles(files: FileList | null, kind: "thumbnail" | "gallery") {
     if (!files?.length) return;
-    setBusy(true); setMessage("");
+    setBusy(true); setMessage(""); setUploadKind(kind);
     try {
       const selected = kind === "thumbnail" ? [files[0]] : Array.from(files);
       for (const [fileIndex, file] of selected.entries()) {
@@ -66,7 +67,7 @@ export default function ProductImageManager({ productId, initialImages, publicBa
       setMessage(kind === "thumbnail" ? "Thumbnail berhasil diperbarui." : "Gambar gallery berhasil diunggah.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Upload gagal.");
-    } finally { setBusy(false); setUploadLabel(""); }
+    } finally { setBusy(false); setUploadLabel(""); setUploadKind(null); }
   }
 
   async function persistOrder(nextGallery: ProductImage[], nextThumbnail = thumbnail) {
@@ -101,18 +102,6 @@ export default function ProductImageManager({ productId, initialImages, publicBa
 
   return (
     <div className="space-y-5">
-      {busy && uploadLabel && (
-        <div className="rounded-xl border border-border bg-muted/30 p-3" role="status" aria-live="polite">
-          <div className="mb-2 flex items-center justify-between gap-3">
-            <p className="min-w-0 truncate text-xs font-medium">{uploadLabel}</p>
-            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{uploadProgress}%</span>
-          </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Upload progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadProgress}>
-            <div className="h-full rounded-full bg-primary transition-[width] duration-150 ease-out" style={{ width: `${uploadProgress}%` }}/>
-          </div>
-          <p className="mt-2 text-[11px] text-muted-foreground">Jangan tutup halaman sampai proses upload selesai.</p>
-        </div>
-      )}
       <section className="rounded-xl border border-border p-4">
         <div className="flex items-center justify-between gap-3">
           <div><h3 className="text-sm font-semibold">Thumbnail utama</h3><p className="mt-1 text-xs text-muted-foreground">Gambar utama yang mewakili produk.</p></div>
@@ -121,6 +110,18 @@ export default function ProductImageManager({ productId, initialImages, publicBa
             <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" disabled={busy} onChange={(event) => { void uploadFiles(event.target.files, "thumbnail"); event.currentTarget.value = ""; }}/>
           </label>
         </div>
+        {busy && uploadKind === "thumbnail" && uploadLabel && (
+          <div className="mt-3 rounded-lg border border-border bg-muted/30 p-3" role="status" aria-live="polite">
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <p className="min-w-0 truncate text-xs font-medium">{uploadLabel}</p>
+              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{uploadProgress}%</span>
+            </div>
+            <div className="h-2 w-full overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Upload progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadProgress}>
+              <div className="h-full rounded-full bg-primary transition-[width] duration-150 ease-out" style={{ width: `${uploadProgress}%` }}/>
+            </div>
+            <p className="mt-2 text-[11px] text-muted-foreground">Jangan tutup halaman sampai proses upload selesai.</p>
+          </div>
+        )}
         {thumbnail ? (
           <div className="mt-4 flex items-center gap-4">
             <div className="relative h-28 w-28 overflow-hidden rounded-lg border bg-muted"><Image src={thumbnail.url} alt={thumbnail.altText || "Product thumbnail"} fill unoptimized className="object-cover"/></div>
@@ -138,6 +139,18 @@ export default function ProductImageManager({ productId, initialImages, publicBa
             <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" disabled={busy} onChange={(event) => { void uploadFiles(event.target.files, "gallery"); event.currentTarget.value = ""; }}/>
           </label>
         </div>
+        {busy && uploadKind === "gallery" && uploadLabel && (
+          <div className="mt-3 rounded-lg border border-border bg-muted/30 p-3" role="status" aria-live="polite">
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <p className="min-w-0 truncate text-xs font-medium">{uploadLabel}</p>
+              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{uploadProgress}%</span>
+            </div>
+            <div className="h-2 w-full overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Upload progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadProgress}>
+              <div className="h-full rounded-full bg-primary transition-[width] duration-150 ease-out" style={{ width: `${uploadProgress}%` }}/>
+            </div>
+            <p className="mt-2 text-[11px] text-muted-foreground">Jangan tutup halaman sampai proses upload selesai.</p>
+          </div>
+        )}
         {gallery.length ? <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {gallery.map((image, index) => <div key={image.id} className="overflow-hidden rounded-lg border border-border">
             <div className="relative aspect-square bg-muted"><Image src={image.url} alt={image.altText || "Product gallery image"} fill unoptimized className="object-cover"/></div>
