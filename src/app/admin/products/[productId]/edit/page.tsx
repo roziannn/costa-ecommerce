@@ -5,11 +5,12 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 
 import { db } from "@/db/client";
-import { categories, inventories, productCategories, productDiscounts, productVariants, products, stores } from "@/db/schema";
+import { categories, inventories, productCategories, productDiscounts, productImages, productVariants, products, stores } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { updateProduct } from "../../actions";
 import DiscountFields from "@/components/admin/discount-fields";
+import ProductImageManager from "@/components/admin/product-image-manager";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
@@ -59,6 +60,9 @@ export default async function EditProductPage({
     db.select({ id: categories.id, name: categories.name }).from(categories)
       .where(and(eq(categories.storeId, storeId), eq(categories.isActive, true))).orderBy(categories.name),
   ]);
+
+  const imageRows = await db.select({ id: productImages.id, url: productImages.url, altText: productImages.altText, sortOrder: productImages.sortOrder }).from(productImages)
+    .where(and(eq(productImages.productId, product.id), eq(productImages.storeId, storeId))).orderBy(productImages.sortOrder);
 
   const [inventory] = variant ? await db.select({ stock: inventories.quantityOnHand }).from(inventories)
     .where(and(eq(inventories.variantId, variant.id), eq(inventories.storeId, storeId))).limit(1) : [undefined];
@@ -112,7 +116,7 @@ export default async function EditProductPage({
             </div>
           </Card>
         </div>
-        <aside>
+        <aside className="space-y-5">
           <Card className="rounded-lg border border-border bg-card text-card-foreground p-5">
             <h2 className="text-sm font-semibold text-foreground">Publish</h2>
             <div className="mt-4"><Label htmlFor="status" className={labelClass}>Product status</Label><Select id="status" name="status" defaultValue={product.status} className={fieldClass}><option value="draft">Draft</option><option value="active">Active</option><option value="archived">Archived</option></Select></div>
@@ -121,6 +125,9 @@ export default async function EditProductPage({
               <Button type="submit" className="w-full">Save changes</Button>
               <Link href="/admin/products" className={buttonVariants({ variant: "outline", className: "w-full text-muted-foreground" })}>Cancel</Link>
             </div>
+          </Card>
+          <Card className="rounded-lg border border-border bg-card text-card-foreground p-4">
+            <ProductImageManager productId={product.id} initialImages={imageRows} publicBaseUrl={process.env.TIGRIS_PUBLIC_BASE_URL ?? ""}/>
           </Card>
         </aside>
       </form>
