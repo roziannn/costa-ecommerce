@@ -7,6 +7,7 @@ import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { createVoucher, updateVoucher, deleteVoucher } from "./actions";
 import { VoucherValidityFields } from "./voucher-validity-fields";
+import AdminFlashMessage from "@/components/admin/admin-flash-message";
 
 async function getStore() {
   const { userId } = await auth();
@@ -34,10 +35,10 @@ export default async function VouchersPage({ searchParams }: { searchParams: Pro
   const rows = await db.select().from(vouchers).where(eq(vouchers.storeId, store.id)).orderBy(desc(vouchers.createdAt));
   return <div className="space-y-6">
     <div><h1 className="text-xl font-semibold">Voucher</h1><p className="mt-1 text-xs text-muted-foreground">Kelola kode promo, diskon, ketentuan belanja, kuota, dan periode berlaku.</p></div>
-    {params.created && <p className="rounded-md bg-emerald-50 p-3 text-xs text-emerald-700">Voucher berhasil dibuat.</p>}
-    {params.updated && <p className="rounded-md bg-emerald-50 p-3 text-xs text-emerald-700">Voucher berhasil diperbarui.</p>}
-    {params.deleted && <p className="rounded-md bg-emerald-50 p-3 text-xs text-emerald-700">Voucher dihapus.</p>}
-    {params.error && <p className="rounded-md bg-rose-50 p-3 text-xs text-rose-700">{params.error === "duplicate" ? "Kode voucher sudah digunakan." : "Data voucher tidak valid."}</p>}
+    {params.created && <AdminFlashMessage message="Voucher berhasil dibuat."/>}
+    {params.updated && <AdminFlashMessage message="Voucher berhasil diperbarui."/>}
+    {params.deleted && <AdminFlashMessage message="Voucher berhasil dihapus."/>}
+    {params.error && <AdminFlashMessage variant="error" message={params.error === "duplicate" ? "Kode voucher sudah digunakan." : "Data voucher tidak valid."}/>}
     <section className="rounded-lg border border-border bg-card p-5"><h2 className="mb-4 text-sm font-semibold">Tambah voucher</h2><form action={createVoucher} className="space-y-4"><VoucherFields/><button className="h-10 rounded-md bg-primary px-4 text-xs font-semibold text-primary-foreground">Simpan voucher</button></form></section>
     <section className="space-y-4"><h2 className="text-sm font-semibold">Daftar voucher ({rows.length})</h2>
       {rows.length === 0 && <p className="rounded-lg border border-dashed border-border p-8 text-center text-xs text-muted-foreground">Belum ada voucher.</p>}
