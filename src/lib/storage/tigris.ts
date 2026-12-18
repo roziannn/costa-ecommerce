@@ -53,7 +53,7 @@ export function createTigrisUploadUrl(key: string, contentType: string) {
   };
   const query = Object.entries(params).sort(([a], [b]) => a.localeCompare(b))
     .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join("&");
-  const canonicalHeaders = `content-type:${contentType.trim()}\nhost:${host}\n`;
+  const canonicalHeaders = `content-type:${contentType.trim()}\nhost:${host}`;
   const canonicalRequest = ["PUT", path, query, canonicalHeaders, "content-type;host", "UNSIGNED-PAYLOAD"].join("\n");
   const stringToSign = [algorithm, amzDate, scope, sha256(canonicalRequest)].join("\n");
   const signature = createHmac("sha256", signingKey(cfg.secretKey, date)).update(stringToSign).digest("hex");
@@ -74,7 +74,7 @@ export async function deleteTigrisObject(key: string) {
   const scope = `${date}/${region}/${service}/aws4_request`;
   const path = `/${encodePath(key)}`;
   const host = `${cfg.bucket}.${cfg.endpoint.host}`;
-  const canonicalHeaders = `host:${host}\nx-amz-content-sha256:UNSIGNED-PAYLOAD\nx-amz-date:${amzDate}\n`;
+  const canonicalHeaders = `host:${host}\nx-amz-content-sha256:UNSIGNED-PAYLOAD\nx-amz-date:${amzDate}`;
   const signedHeaders = "host;x-amz-content-sha256;x-amz-date";
   const canonicalRequest = ["DELETE", path, "", canonicalHeaders, signedHeaders, "UNSIGNED-PAYLOAD"].join("\n");
   const stringToSign = [algorithm, amzDate, scope, sha256(canonicalRequest)].join("\n");
