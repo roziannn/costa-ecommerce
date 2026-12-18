@@ -8,10 +8,11 @@ import StarterKit from "@tiptap/starter-kit";
 import LinkExtension from "@tiptap/extension-link";
 import Underline from "@tiptap/extension-underline";
 import TextAlign from "@tiptap/extension-text-align";
+import ImageExtension from "@tiptap/extension-image";
 import {
   ArrowLeft, Eye, Save, Link2, Bold, Italic, Underline as UnderlineIcon,
   List, ListOrdered, Heading1, Heading2, Heading3, Quote, Undo2, Redo2, Unlink,
-  AlignLeft, AlignCenter, AlignRight, AlignJustify,
+  AlignLeft, AlignCenter, AlignRight, AlignJustify, ImagePlus,
 } from "lucide-react";
 import { saveArticle } from "@/app/admin/articles/actions";
 import { Card } from "@/components/ui/card";
@@ -51,6 +52,9 @@ export default function ArticleEditor({ article, error = "" }: {
   const [content, setContent] = useState(article?.content ?? "");
   const [showLinkInput, setShowLinkInput] = useState(false);
   const [linkUrl, setLinkUrl] = useState("");
+  const [showImageInput, setShowImageInput] = useState(false);
+  const [imageUrl, setImageUrl] = useState("");
+  const [imageAlt, setImageAlt] = useState("");
 
   const editor = useEditor({
     extensions: [
@@ -58,6 +62,7 @@ export default function ArticleEditor({ article, error = "" }: {
       Underline,
       TextStyle,
       TextAlign.configure({ types: ["heading", "paragraph"] }),
+      ImageExtension.configure({ inline: false, allowBase64: false }),
       LinkExtension.configure({
         openOnClick: false,
         autolink: true,
@@ -104,6 +109,29 @@ export default function ArticleEditor({ article, error = "" }: {
     const href = /^(https?:|mailto:|tel:)/i.test(value) ? value : `https://${value}`;
     editor.chain().focus().extendMarkRange("link").setLink({ href }).run();
     setShowLinkInput(false);
+  }
+
+  function openImageInput() {
+    setImageUrl("");
+    setImageAlt("");
+    setShowImageInput(value => !value);
+    setShowLinkInput(false);
+  }
+
+  function insertImage() {
+    if (!editor || !imageUrl.trim()) return;
+    let src = imageUrl.trim();
+    if (!/^https?:\/\//i.test(src)) src = `https://${src}`;
+    try {
+      const parsed = new URL(src);
+      if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return;
+    } catch {
+      return;
+    }
+    editor.chain().focus().setImage({ src, alt: imageAlt.trim() || "Gambar artikel" }).run();
+    setShowImageInput(false);
+    setImageUrl("");
+    setImageAlt("");
   }
 
   function removeLink() {
@@ -163,6 +191,7 @@ export default function ArticleEditor({ article, error = "" }: {
                 <button type="button" onMouseDown={event => event.preventDefault()} title="Quote" aria-label="Quote" disabled={!editor} onClick={() => editor?.chain().focus().toggleBlockquote().run()} className={buttonClass}><Quote size={15}/></button>
                 <button type="button" onMouseDown={event => event.preventDefault()} title="Insert link" aria-label="Insert link" disabled={!editor} onClick={openLinkInput} className={buttonClass}><Link2 size={15}/></button>
                 <button type="button" onMouseDown={event => event.preventDefault()} title="Remove link" aria-label="Remove link" disabled={!editor} onClick={() => editor?.chain().focus().unsetLink().run()} className={buttonClass}><Unlink size={15}/></button>
+                <button type="button" onMouseDown={event => event.preventDefault()} title="Sisipkan gambar" aria-label="Sisipkan gambar" disabled={!editor} onClick={openImageInput} className={`${buttonClass} ${showImageInput ? "bg-background text-foreground shadow-sm" : ""}`}><ImagePlus size={15}/></button>
                 <span className="mx-1 h-5 border-l border-border"/>
                 <button type="button" onMouseDown={event => event.preventDefault()} title="Undo" aria-label="Undo" disabled={!editor?.can().undo()} onClick={() => editor?.chain().focus().undo().run()} className={buttonClass}><Undo2 size={15}/></button>
                 <button type="button" onMouseDown={event => event.preventDefault()} title="Redo" aria-label="Redo" disabled={!editor?.can().redo()} onClick={() => editor?.chain().focus().redo().run()} className={buttonClass}><Redo2 size={15}/></button>
@@ -183,6 +212,20 @@ export default function ArticleEditor({ article, error = "" }: {
                   <button type="button" onClick={applyLink} className="h-9 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-90">Terapkan</button>
                   <button type="button" onClick={removeLink} className="h-9 rounded-md border border-border px-3 text-xs hover:bg-muted">Hapus tautan</button>
                   <button type="button" onClick={() => setShowLinkInput(false)} className="h-9 rounded-md px-2 text-xs text-muted-foreground hover:bg-muted">Batal</button>
+                </div>
+              )}
+              {showImageInput && (
+                <div className="flex flex-wrap items-end gap-2 border-b border-border bg-background px-3 py-3">
+                  <div className="min-w-[220px] flex-1 space-y-1">
+                    <label htmlFor="article-image-url" className="block text-xs font-medium text-muted-foreground">URL gambar</label>
+                    <input id="article-image-url" type="url" value={imageUrl} onChange={event => setImageUrl(event.target.value)} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); insertImage(); } if (event.key === "Escape") setShowImageInput(false); }} placeholder="https://contoh.com/gambar.jpg" className="h-9 w-full rounded-md border border-input bg-background px-3 text-xs outline-none focus:ring-2 focus:ring-ring"/>
+                  </div>
+                  <div className="min-w-[150px] flex-1 space-y-1">
+                    <label htmlFor="article-image-alt" className="block text-xs font-medium text-muted-foreground">Alt text (opsional)</label>
+                    <input id="article-image-alt" type="text" value={imageAlt} onChange={event => setImageAlt(event.target.value)} placeholder="Deskripsi gambar" className="h-9 w-full rounded-md border border-input bg-background px-3 text-xs outline-none focus:ring-2 focus:ring-ring"/>
+                  </div>
+                  <button type="button" onClick={insertImage} disabled={!imageUrl.trim()} className="h-9 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50">Sisipkan</button>
+                  <button type="button" onClick={() => setShowImageInput(false)} className="h-9 rounded-md px-2 text-xs text-muted-foreground hover:bg-muted">Batal</button>
                 </div>
               )}
               <EditorContent editor={editor}/>
@@ -211,6 +254,8 @@ export default function ArticleEditor({ article, error = "" }: {
       .article-tiptap-editor.tiptap ol { list-style: decimal; padding-left: 1.5rem; margin: .75rem 0; }
       .article-tiptap-editor.tiptap blockquote { border-left: 3px solid #a1a1aa; padding-left: 1rem; color: #71717a; margin: 1rem 0; }
       .article-tiptap-editor.tiptap a { color: #2563eb; text-decoration: underline; }
+      .article-tiptap-editor.tiptap img { display: block; max-width: 100%; height: auto; margin: 1rem auto; border-radius: .5rem; }
+      .article-tiptap-editor.tiptap img.ProseMirror-selectednode { outline: 2px solid var(--ring); }
     `}</style>
   </div>;
 }
