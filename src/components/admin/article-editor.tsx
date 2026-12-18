@@ -58,6 +58,8 @@ export default function ArticleEditor({ article, error = "" }: {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imageUploading, setImageUploading] = useState(false);
   const [imageProgress, setImageProgress] = useState(0);
+  const [coverImage, setCoverImage] = useState(article?.coverImage ?? "");
+  const [coverUploading, setCoverUploading] = useState(false);
   const imageSelection = useRef<number | null>(null);
 
   const editor = useEditor({
@@ -66,7 +68,6 @@ export default function ArticleEditor({ article, error = "" }: {
       Underline,
       TextStyle,
       TextAlign.configure({ types: ["heading", "paragraph"] }),
-      ImageExtension.configure({ inline: false, allowBase64: false }),
       ImageExtension.configure({ inline: false, allowBase64: false }),
       LinkExtension.configure({
         openOnClick: false,
@@ -279,7 +280,45 @@ export default function ArticleEditor({ article, error = "" }: {
         </Card>
         <Card className="space-y-4 p-5">
           <h2 className="text-sm font-semibold">Tampilan artikel</h2>
-          <div><label className="mb-1.5 block text-xs font-semibold">URL gambar cover</label><input type="url" name="coverImage" defaultValue={article?.coverImage ?? ""} placeholder="https://..." className="h-10 w-full rounded-lg border border-input bg-background px-3 text-xs outline-none focus:ring-2 focus:ring-ring"/></div>
+          <div className="space-y-2">
+            <label htmlFor="article-cover-file" className="block text-xs font-semibold">Gambar cover artikel</label>
+            <input type="hidden" name="coverImage" value={coverImage}/>
+            {coverImage && <div className="relative overflow-hidden rounded-lg border border-border bg-muted">
+              <img src={coverImage} alt="Preview cover artikel" className="aspect-[16/9] w-full object-cover"/>
+              <button type="button" disabled={coverUploading} onClick={() => setCoverImage("")} className="absolute right-2 top-2 rounded-md bg-black/70 px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-black/85 disabled:opacity-50">Hapus cover</button>
+            </div>}
+            <input id="article-cover-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={coverUploading} onChange={async event => {
+              const file = event.target.files?.[0];
+              if (!file) return;
+              if (!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+                window.alert("Pilih gambar JPG, PNG, WebP, atau AVIF maksimal 5 MB.");
+                event.target.value = "";
+                return;
+              }
+              setCoverUploading(true);
+              try {
+                const response = await fetch("/api/admin/articles/images/upload", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contentType: file.type, size: file.size }) });
+                const signed = await response.json();
+                if (!response.ok) throw new Error(signed.message || "Gagal menyiapkan upload cover.");
+                await new Promise<void>((resolve, reject) => {
+                  const xhr = new XMLHttpRequest();
+                  xhr.open("PUT", signed.uploadUrl);
+                  xhr.setRequestHeader("Content-Type", file.type);
+                  xhr.addEventListener("load", () => xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error("Upload cover gagal. Periksa CORS Tigris.")));
+                  xhr.addEventListener("error", () => reject(new Error("Upload gagal. Periksa koneksi dan CORS Tigris.")));
+                  xhr.send(file);
+                });
+                setCoverImage(signed.publicUrl);
+              } catch (error) {
+                window.alert(error instanceof Error ? error.message : "Gagal mengunggah cover.");
+                event.target.value = "";
+              } finally {
+                setCoverUploading(false);
+              }
+            }} className="block w-full text-xs file:mr-3 file:h-9 file:rounded-md file:border-0 file:bg-muted file:px-3 file:text-xs file:font-medium"/>
+            {coverUploading && <p className="text-[11px] text-muted-foreground">Mengunggah cover ke Tigris...</p>}
+            <p className="text-[10px] text-muted-foreground">JPG, PNG, WebP, atau AVIF · Maksimal 5 MB. Rasio 16:9 disarankan.</p>
+          </div>
           <div><label className="mb-1.5 block text-xs font-semibold">Kategori</label><input name="category" required maxLength={100} defaultValue={article?.category ?? "Inspiration"} placeholder="Living, Workspace, Care Guide..." className="h-10 w-full rounded-lg border border-input bg-background px-3 text-xs outline-none focus:ring-2 focus:ring-ring"/></div>
           <div><label className="mb-1.5 block text-xs font-semibold">Estimasi baca</label><input name="readTime" required maxLength={40} defaultValue={article?.readTime ?? "4 menit membaca"} className="h-10 w-full rounded-lg border border-input bg-background px-3 text-xs outline-none focus:ring-2 focus:ring-ring"/></div>
         </Card>
