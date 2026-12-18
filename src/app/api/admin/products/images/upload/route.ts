@@ -31,7 +31,6 @@ export async function POST(request: NextRequest) {
     const contentType = String(body.contentType ?? "");
     const size = Number(body.size);
     const kind = body.kind === "thumbnail" ? "thumbnail" : "gallery";
-    const extension = String(body.fileName ?? "").split(".").pop()?.toLowerCase() ?? "";
     const allowedTypes: Record<string, string> = {
       "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif",
     };
@@ -42,7 +41,7 @@ export async function POST(request: NextRequest) {
     const [product] = await db.select({ id: products.id }).from(products)
       .where(and(eq(products.id, productId), eq(products.storeId, storeId))).limit(1);
     if (!product) return NextResponse.json({ message: "Produk tidak ditemukan." }, { status: 404 });
-    const safeName = `${crypto.randomUUID()}.${allowedTypes[contentType] || extension}`;
+    const safeName = `${crypto.randomUUID()}.${allowedTypes[contentType]}`;
     const key = `products/${productId}/${kind}/${safeName}`;
     const signed = createTigrisUploadUrl(key, contentType);
     return NextResponse.json({ ...signed, key, contentType });
