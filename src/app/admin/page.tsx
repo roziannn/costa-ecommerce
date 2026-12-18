@@ -299,7 +299,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
               <p className="text-[28px] font-semibold tracking-tight text-foreground">{currency(days.reduce((total, day) => total + day.revenue, 0), store.defaultCurrency)}</p>
               <p className="mt-1 text-[11px] text-muted-foreground">Revenue in selected period</p>
             </div>
-            <span className="rounded-full border border-border/70 bg-muted/50 px-3 py-1.5 text-[10px] font-medium text-muted-foreground"{rangeDays} days</span>
+            <span className="rounded-full border border-border/70 bg-muted/50 px-3 py-1.5 text-[10px] font-medium text-muted-foreground">{rangeDays} days</span>
           </div>
           <div className="relative mt-3 h-[190px] w-full">
             <div className="absolute inset-0 flex flex-col justify-between text-[10px] text-muted-foreground">
