@@ -47,6 +47,8 @@ export default function ArticleEditor({ article, error = "" }: {
   const [title, setTitle] = useState(article?.title ?? "");
   const [slug, setSlug] = useState(article?.slug ?? "");
   const [content, setContent] = useState(article?.content ?? "");
+  const [showLinkInput, setShowLinkInput] = useState(false);
+  const [linkUrl, setLinkUrl] = useState("");
 
   const editor = useEditor({
     extensions: [
@@ -82,13 +84,29 @@ export default function ArticleEditor({ article, error = "" }: {
     setSlug(createSlug(value));
   }
 
-  function insertLink() {
+  function openLinkInput() {
     if (!editor) return;
-    const previous = editor.getAttributes("link").href as string | undefined;
-    const url = window.prompt("Masukkan URL tautan:", previous ?? "https://");
-    if (url === null) return;
-    if (!url.trim()) editor.chain().focus().extendMarkRange("link").unsetLink().run();
-    else editor.chain().focus().extendMarkRange("link").setLink({ href: url.trim() }).run();
+    setLinkUrl((editor.getAttributes("link").href as string | undefined) ?? "");
+    setShowLinkInput(value => !value);
+  }
+
+  function applyLink() {
+    if (!editor) return;
+    const value = linkUrl.trim();
+    if (!value) {
+      editor.chain().focus().extendMarkRange("link").unsetLink().run();
+      setShowLinkInput(false);
+      return;
+    }
+    const href = /^(https?:|mailto:|tel:)/i.test(value) ? value : `https://${value}`;
+    editor.chain().focus().extendMarkRange("link").setLink({ href }).run();
+    setShowLinkInput(false);
+  }
+
+  function removeLink() {
+    editor?.chain().focus().extendMarkRange("link").unsetLink().run();
+    setLinkUrl("");
+    setShowLinkInput(false);
   }
 
   const buttonClass = "flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition hover:bg-background hover:text-foreground disabled:opacity-35";
@@ -135,12 +153,30 @@ export default function ArticleEditor({ article, error = "" }: {
                 <button type="button" onMouseDown={event => event.preventDefault()} title="Bullet list" aria-label="Bullet list" disabled={!editor} onClick={() => { if (!editor) return; editor.chain().focus().toggleBulletList().run(); }} className={`${buttonClass} ${editor?.isActive("bulletList") ? "bg-background text-foreground shadow-sm" : ""}`}><List size={15}/></button>
                 <button type="button" onMouseDown={event => event.preventDefault()} title="Numbered list" aria-label="Numbered list" disabled={!editor} onClick={() => editor?.chain().focus().toggleOrderedList().run()} className={buttonClass}><ListOrdered size={15}/></button>
                 <button type="button" onMouseDown={event => event.preventDefault()} title="Quote" aria-label="Quote" disabled={!editor} onClick={() => editor?.chain().focus().toggleBlockquote().run()} className={buttonClass}><Quote size={15}/></button>
-                <button type="button" onMouseDown={event => event.preventDefault()} title="Insert link" aria-label="Insert link" disabled={!editor} onClick={insertLink} className={buttonClass}><Link2 size={15}/></button>
+                <button type="button" onMouseDown={event => event.preventDefault()} title="Insert link" aria-label="Insert link" disabled={!editor} onClick={openLinkInput} className={buttonClass}><Link2 size={15}/></button>
                 <button type="button" onMouseDown={event => event.preventDefault()} title="Remove link" aria-label="Remove link" disabled={!editor} onClick={() => editor?.chain().focus().unsetLink().run()} className={buttonClass}><Unlink size={15}/></button>
                 <span className="mx-1 h-5 border-l border-border"/>
                 <button type="button" onMouseDown={event => event.preventDefault()} title="Undo" aria-label="Undo" disabled={!editor?.can().undo()} onClick={() => editor?.chain().focus().undo().run()} className={buttonClass}><Undo2 size={15}/></button>
                 <button type="button" onMouseDown={event => event.preventDefault()} title="Redo" aria-label="Redo" disabled={!editor?.can().redo()} onClick={() => editor?.chain().focus().redo().run()} className={buttonClass}><Redo2 size={15}/></button>
               </div>
+              {showLinkInput && (
+                <div className="flex flex-wrap items-center gap-2 border-b border-border bg-background px-3 py-3">
+                  <label htmlFor="article-link-url" className="shrink-0 text-xs font-medium text-muted-foreground">URL tautan</label>
+                  <input
+                    id="article-link-url"
+                    type="url"
+                    value={linkUrl}
+                    onChange={event => setLinkUrl(event.target.value)}
+                    onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); applyLink(); } if (event.key === "Escape") setShowLinkInput(false); }}
+                    placeholder="https://contoh.com"
+                    className="h-9 min-w-[180px] flex-1 rounded-md border border-input bg-background px-3 text-xs outline-none focus:ring-2 focus:ring-ring"
+                    autoFocus
+                  />
+                  <button type="button" onClick={applyLink} className="h-9 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-90">Terapkan</button>
+                  <button type="button" onClick={removeLink} className="h-9 rounded-md border border-border px-3 text-xs hover:bg-muted">Hapus tautan</button>
+                  <button type="button" onClick={() => setShowLinkInput(false)} className="h-9 rounded-md px-2 text-xs text-muted-foreground hover:bg-muted">Batal</button>
+                </div>
+              )}
               <EditorContent editor={editor}/>
               <div className="border-t border-border px-4 py-2 text-[10px] text-muted-foreground">Format teks, heading, daftar, kutipan, dan tautan. Perubahan tersimpan saat artikel disimpan.</div>
             </div>
