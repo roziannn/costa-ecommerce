@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 import { db } from "@/db/client";
-import { articles, stores } from "@/db/schema";
+import { articles, articleCategories, stores } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import ArticleEditor from "@/components/admin/article-editor";
@@ -19,5 +19,6 @@ export default async function EditArticle({params,searchParams}:{params:Promise<
  const [{articleId},query,storeId]=await Promise.all([params,searchParams,getStoreId()]);
  const [article]=await db.select().from(articles).where(and(eq(articles.id,articleId),eq(articles.storeId,storeId))).limit(1);
  if(!article)notFound();
- return <ArticleEditor article={article} error={query.error??""}/>;
+ const categories = await db.select({ name: articleCategories.name }).from(articleCategories).where(eq(articleCategories.storeId,storeId)).orderBy(articleCategories.name);
+ return <ArticleEditor article={article} categories={categories.map(category => category.name)} error={query.error??""}/>;
 }
