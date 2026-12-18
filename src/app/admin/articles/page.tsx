@@ -4,7 +4,7 @@ import { Plus, FileText, ExternalLink, Search } from "lucide-react";
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 import { db } from "@/db/client";
-import { articles, stores } from "@/db/schema";
+import { articles, articleCategories, stores } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { buttonVariants } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { deleteArticle } from "./actions";
 import AdminFlashMessage from "@/components/admin/admin-flash-message";
+import ArticleCategoryManager from "@/components/admin/article-category-manager";
 
 async function getStoreId() {
  const {userId}=await auth();
@@ -23,10 +24,13 @@ async function getStoreId() {
 }
 export default async function ArticlesAdminPage({searchParams}:{searchParams:Promise<{saved?:string;deleted?:string;error?:string}>}) {
  const [storeId,params]=await Promise.all([getStoreId(),searchParams]);
- const rows=await db.select().from(articles).where(eq(articles.storeId,storeId)).orderBy(desc(articles.updatedAt));
+ const [rows,categories]=await Promise.all([
+  db.select().from(articles).where(eq(articles.storeId,storeId)).orderBy(desc(articles.updatedAt)),
+  db.select().from(articleCategories).where(eq(articleCategories.storeId,storeId)).orderBy(articleCategories.name),
+ ]);
  const published=rows.filter(x=>x.status==="published").length;
  return <div className="space-y-5">
-  <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-xl font-semibold tracking-tight text-foreground">Articles</h1><p className="mt-1 text-xs text-muted-foreground">Kelola artikel, cerita, dan inspirasi untuk The Costa Journal.</p></div><Link href="/admin/articles/new" className={buttonVariants()}><Plus size={15}/> Tulis artikel</Link></div>
+  <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-xl font-semibold tracking-tight text-foreground">Articles</h1><p className="mt-1 text-xs text-muted-foreground">Kelola artikel, cerita, dan inspirasi untuk The Costa Journal.</p></div><div className="flex flex-wrap items-center gap-2"><ArticleCategoryManager categories={categories}/><Link href="/admin/articles/new" className={buttonVariants()}><Plus size={15}/> Tulis artikel</Link></div></div>
   {params.saved&&<AdminFlashMessage message="Artikel berhasil disimpan."/>}{params.deleted&&<AdminFlashMessage message="Artikel berhasil dihapus."/>}{params.error&&<AdminFlashMessage variant="error" message={params.error==="duplicate"?"URL artikel sudah digunakan.":"Terjadi kesalahan saat memproses artikel."}/>}
   <div className="grid gap-3 sm:grid-cols-3"><Card className="p-4"><p className="text-xs text-muted-foreground">Total artikel</p><p className="mt-2 text-2xl font-semibold">{rows.length}</p></Card><Card className="p-4"><p className="text-xs text-muted-foreground">Published</p><p className="mt-2 text-2xl font-semibold">{published}</p></Card><Card className="p-4"><p className="text-xs text-muted-foreground">Draft</p><p className="mt-2 text-2xl font-semibold">{rows.length-published}</p></Card></div>
   <Card className="overflow-hidden">
