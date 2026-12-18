@@ -1,97 +1,142 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { ArrowRight, Heart, Menu, Package, Search, Truck, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowRight, Heart, Menu, Package, Search, Truck, X, ChevronDown } from "lucide-react";
 import CartDrawer from "@/components/storefront/cart-drawer";
 import { UserButton, useUser } from "@clerk/nextjs";
 
-const links = [
-  { label: "Beranda", href: "#home" },
-  { label: "Produk", href: "/products" },
-  { label: "Promo", href: "/promo" },
-  { label: "Kategori", href: "#categories" },
-  { label: "Tentang", href: "#about" },
-  { label: "Article", href: "/articles" },
-];
+type Language = "id" | "en";
 
-export default function StorefrontNavbar({ siteName, logoUrl }: { siteName: string; logoUrl: string }) {
-  const [open, setOpen] = useState(false);
-  const [language, setLanguage] = useState<"id" | "en">("id");
-  const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
-  const { isSignedIn, isLoaded } = useUser();
+const copy = {
+  id: {
+    announcement: "Temukan pilihan favoritmu dan nikmati pengalaman belanja yang nyaman bersama Costa.",
+    links: ["Beranda", "Produk", "Promo", "Kategori", "Tentang", "Artikel"],
+    search: "Cari produk...",
+    login: "Masuk",
+    language: "Bahasa",
+    orders: "Transaksi Saya",
+    favorites: "Favorit Saya",
+    account: "Akun saya",
+  },
+  en: {
+    announcement: "Discover thoughtful finds and enjoy a more considered shopping experience with Costa.",
+    links: ["Home", "Shop", "Offers", "Categories", "About", "Journal"],
+    search: "Search products...",
+    login: "Sign in",
+    language: "Language",
+    orders: "My Orders",
+    favorites: "My Favorites",
+    account: "My account",
+  },
+};
 
-  const Flag = ({ code }: { code: "id" | "en" }) => code === "id" ? (
-    <svg aria-label="Bendera Indonesia" role="img" viewBox="0 0 24 16" className="h-3.5 w-5 overflow-hidden rounded-[2px] shadow-[0_0_0_1px_rgba(0,0,0,0.12)]">
+const linkTargets = ["#home", "/products", "/promo", "#categories", "#about", "/articles"];
+
+function Flag({ code }: { code: Language }) {
+  return code === "id" ? (
+    <svg aria-label="Indonesian flag" role="img" viewBox="0 0 24 16" className="h-3.5 w-5 shrink-0 overflow-hidden rounded-[2px] shadow-[0_0_0_1px_rgba(0,0,0,0.12)]">
       <rect width="24" height="8" fill="#E31B23"/><rect y="8" width="24" height="8" fill="#fff"/>
     </svg>
   ) : (
-    <svg aria-label="Bendera Inggris" role="img" viewBox="0 0 60 30" className="h-3.5 w-5 overflow-hidden rounded-[2px] shadow-[0_0_0_1px_rgba(0,0,0,0.12)]">
+    <svg aria-label="United Kingdom flag" role="img" viewBox="0 0 60 30" className="h-3.5 w-5 shrink-0 overflow-hidden rounded-[2px] shadow-[0_0_0_1px_rgba(0,0,0,0.12)]">
       <rect width="60" height="30" fill="#012169"/><path d="M0 0 60 30M60 0 0 30" stroke="#fff" strokeWidth="6"/><path d="M0 0 60 30M60 0 0 30" stroke="#C8102E" strokeWidth="2.4"/><path d="M30 0v30M0 15h60" stroke="#fff" strokeWidth="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" strokeWidth="6"/>
     </svg>
+  );
+}
+
+export default function StorefrontNavbar({ siteName, logoUrl }: { siteName: string; logoUrl: string }) {
+  const [open, setOpen] = useState(false);
+  const [language, setLanguage] = useState<Language>("id");
+  const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
+  const { isSignedIn, isLoaded } = useUser();
+  const t = copy[language];
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem("costa-storefront-language");
+    if (saved === "id" || saved === "en") setLanguage(saved);
+  }, []);
+
+  const changeLanguage = (next: Language) => {
+    setLanguage(next);
+    window.localStorage.setItem("costa-storefront-language", next);
+    setLanguageMenuOpen(false);
+  };
+
+  const LanguagePicker = ({ mobile = false }: { mobile?: boolean }) => (
+    <div className="relative">
+      <button type="button" aria-label={t.language} aria-expanded={languageMenuOpen} onClick={() => setLanguageMenuOpen((value) => !value)}
+        className={`flex h-8 items-center gap-2 rounded-full px-2.5 text-[11px] font-semibold transition ${mobile ? "border border-white/15 bg-white/10 text-white hover:bg-white/15" : "text-white hover:bg-white/10"}`}>
+        <Flag code={language}/><span>{language.toUpperCase()}</span><ChevronDown size={12} className={`transition ${languageMenuOpen ? "rotate-180" : ""}`}/>
+      </button>
+      {languageMenuOpen && <div className="absolute right-0 top-full z-[80] mt-2 min-w-36 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 text-slate-800 shadow-xl">
+        <button type="button" onClick={() => changeLanguage("id")} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-xs transition hover:bg-slate-50"><Flag code="id"/> Indonesia {language === "id" && <span className="ml-auto">✓</span>}</button>
+        <button type="button" onClick={() => changeLanguage("en")} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-xs transition hover:bg-slate-50"><Flag code="en"/> English {language === "en" && <span className="ml-auto">✓</span>}</button>
+      </div>}
+    </div>
   );
 
   return (
     <header className="sticky top-0 z-50">
-      <div className="relative flex min-h-10 items-center justify-center bg-[#111111] px-3 py-2 text-center text-[10px] font-medium tracking-wide text-white sm:px-5 sm:text-xs">
-        <div className="flex items-center gap-2">
-          <Truck size={15} strokeWidth={1.7} />
-          <span>Temukan pilihan favoritmu dan nikmati pengalaman belanja yang nyaman bersama Costa.</span>
+      <div className="relative flex min-h-10 items-center justify-between gap-3 bg-[#111111] px-3 py-2 text-[10px] font-medium tracking-wide text-white sm:justify-center sm:px-5 sm:text-xs">
+        <div className="flex min-w-0 items-center gap-2 sm:mx-auto">
+          <Truck size={15} strokeWidth={1.7} className="shrink-0"/>
+          <span className="line-clamp-1">{t.announcement}</span>
         </div>
-        <div className="absolute right-3 top-1/2 hidden -translate-y-1/2 sm:block">
-          <button type="button" aria-label="Pilih bahasa" aria-expanded={languageMenuOpen} onClick={() => setLanguageMenuOpen(!languageMenuOpen)} className="flex items-center gap-2 rounded-full px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-white/10">
-            <Flag code={language}/><span>{language.toUpperCase()}</span><span className="text-[9px] opacity-70">▾</span>
-          </button>
-          {languageMenuOpen && <div className="absolute right-0 top-full z-50 mt-2 min-w-36 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 text-slate-800 shadow-lg">
-            <button type="button" onClick={() => { setLanguage("id"); setLanguageMenuOpen(false); }} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-xs hover:bg-slate-50"><Flag code="id"/> Indonesia {language === "id" && <span className="ml-auto">✓</span>}</button>
-            <button type="button" onClick={() => { setLanguage("en"); setLanguageMenuOpen(false); }} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-xs hover:bg-slate-50"><Flag code="en"/> English {language === "en" && <span className="ml-auto">✓</span>}</button>
-          </div>}
+        <div className="shrink-0 sm:absolute sm:right-3 sm:top-1/2 sm:-translate-y-1/2">
+          <LanguagePicker mobile/>
         </div>
       </div>
 
-      <div className="border-b border-white/60 bg-white/65 shadow-[0_8px_30px_rgba(15,23,42,0.04)] backdrop-blur-2xl backdrop-saturate-150">
-        <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
-          <Link href="/" className="group flex flex-col items-start leading-none" aria-label="Costa home">
+      <div className="border-b border-white/60 bg-white/90 shadow-[0_8px_30px_rgba(15,23,42,0.04)] backdrop-blur-2xl backdrop-saturate-150">
+        <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between px-4 sm:h-[76px] sm:px-8 lg:px-12">
+          <Link href="/" className="group flex flex-col items-start leading-none" aria-label={`${siteName} home`}>
             <span className="text-[30px] font-black tracking-[-0.055em] text-black">costa</span>
             <span className="mt-1.5 text-[9px] font-normal tracking-[0.16em] text-black">goods & living</span>
           </Link>
 
-          <nav className="hidden items-center gap-9 md:flex">
-            {links.map((link) => <Link key={link.label} href={link.href} className="text-[13px] font-semibold tracking-normal text-slate-700 transition hover:text-slate-950">{link.label}</Link>)}
+          <nav className="hidden items-center gap-7 lg:flex">
+            {linkTargets.map((href, index) => <Link key={href} href={href} className="text-[13px] font-semibold tracking-normal text-slate-700 transition hover:text-slate-950">{t.links[index]}</Link>)}
           </nav>
 
           <div className="hidden items-center gap-3 md:flex">
             <form action="/" method="get" className="relative mr-1">
-              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input name="q" aria-label="Cari produk" placeholder="Cari produk..." className="h-10 w-40 rounded-full border border-slate-200 bg-slate-50 pl-9 pr-4 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:bg-white lg:w-48" />
+              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/>
+              <input name="q" aria-label={t.search} placeholder={t.search} className="h-10 w-40 rounded-full border border-slate-200 bg-slate-50 pl-9 pr-4 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:bg-white lg:w-48"/>
             </form>
-            <CartDrawer />
+            <CartDrawer/>
             {isLoaded && (isSignedIn ? <UserButton>
               <UserButton.MenuItems>
-                <UserButton.Link label="Transaksi Saya" labelIcon={<Package size={16} />} href="/account/orders" />
-                <UserButton.Link label="My Favorite" labelIcon={<Heart size={16} />} href="/account/favorites" />
+                <UserButton.Link label={t.orders} labelIcon={<Package size={16}/>} href="/account/orders"/>
+                <UserButton.Link label={t.favorites} labelIcon={<Heart size={16}/>} href="/account/favorites"/>
               </UserButton.MenuItems>
-            </UserButton> : <Link href="/sign-in" className="rounded-full bg-slate-950 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-700">Masuk</Link>)}
+            </UserButton> : <Link href="/sign-in" className="rounded-full bg-slate-950 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-700">{t.login}</Link>)}
           </div>
 
-          <button type="button" onClick={() => setOpen(!open)} aria-label={open ? "Tutup menu" : "Buka menu"} className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-700 md:hidden">{open ? <X size={19}/> : <Menu size={19}/>}</button>
+          <div className="flex items-center gap-2 md:hidden">
+            <CartDrawer/>
+            <button type="button" onClick={() => setOpen((value) => !value)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-700">{open ? <X size={19}/> : <Menu size={19}/>}</button>
+          </div>
         </div>
       </div>
 
-      {open && <div className="border-t border-slate-100 bg-white px-5 pb-5 pt-3 md:hidden">
-        <nav className="flex flex-col">{links.map((link) => <Link key={link.label} href={link.href} onClick={() => setOpen(false)} className="border-b border-slate-100 py-3 text-sm font-semibold tracking-normal text-slate-700">{link.label}</Link>)}</nav>
-        <form action="/" method="get" className="relative mt-4"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/><input name="q" placeholder="Cari produk..." className="h-11 w-full rounded-full border border-slate-200 bg-slate-50 pl-9 pr-4 text-sm outline-none focus:border-slate-400"/></form>
-        <div className="mt-4 flex items-center justify-between">
-          <label className="flex items-center gap-2 text-xs font-medium text-slate-600">Bahasa
-            <select aria-label="Pilih bahasa" value={language} onChange={(event) => setLanguage(event.target.value as "id" | "en")} className="rounded-md border border-slate-200 bg-white px-2 py-2 text-xs font-semibold text-slate-800">
-              <option value="id">Indonesia</option><option value="en">English</option>
-            </select>
-          </label>
-          {isSignedIn ? <div className="flex items-center gap-3"><UserButton>
-            <UserButton.MenuItems>
-              <UserButton.Link label="Transaksi Saya" labelIcon={<Package size={16} />} href="/account/orders" />
-            </UserButton.MenuItems>
-          </UserButton><span className="text-xs text-slate-500">Akun saya</span></div> : <Link href="/sign-in" className="flex items-center justify-center gap-2 rounded-full bg-slate-950 px-5 py-3 text-sm font-semibold text-white">Masuk <ArrowRight size={15}/></Link>}
+      {open && <div className="max-h-[calc(100dvh-7rem)] overflow-y-auto border-t border-slate-100 bg-white px-5 pb-6 pt-2 shadow-xl md:hidden">
+        <nav className="flex flex-col">
+          {linkTargets.map((href,index) => <Link key={href} href={href} onClick={() => setOpen(false)} className="border-b border-slate-100 py-3.5 text-sm font-semibold tracking-normal text-slate-700 transition hover:text-slate-950">{t.links[index]}</Link>)}
+        </nav>
+        <form action="/" method="get" className="relative mt-4">
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/>
+          <input name="q" placeholder={t.search} aria-label={t.search} className="h-11 w-full rounded-full border border-slate-200 bg-slate-50 pl-9 pr-4 text-sm outline-none focus:border-slate-400"/>
+        </form>
+        <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+          <span className="text-xs font-medium text-slate-500">{t.language}</span>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => changeLanguage("id")} className={`flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold ${language === "id" ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 text-slate-600"}`}><Flag code="id"/> ID</button>
+            <button type="button" onClick={() => changeLanguage("en")} className={`flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold ${language === "en" ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 text-slate-600"}`}><Flag code="en"/> EN</button>
+          </div>
+        </div>
+        <div className="mt-5 border-t border-slate-100 pt-4">
+          {isLoaded && (isSignedIn ? <div className="flex items-center gap-3"><UserButton/><span className="text-xs text-slate-500">{t.account}</span></div> : <Link href="/sign-in" onClick={() => setOpen(false)} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-slate-950 px-6 text-sm font-semibold text-white transition hover:bg-slate-700">{t.login}<ArrowRight size={15}/></Link>)}
         </div>
       </div>}
     </header>
