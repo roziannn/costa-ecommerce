@@ -13,7 +13,7 @@ import ImageExtension from "@tiptap/extension-image";
 import {
   ArrowLeft, Eye, Save, Link2, Bold, Italic, Underline as UnderlineIcon,
   List, ListOrdered, Heading1, Heading2, Heading3, Quote, Undo2, Redo2, Unlink,
-  AlignLeft, AlignCenter, AlignRight, AlignJustify, ImagePlus, Loader2, ImagePlus,
+  AlignLeft, AlignCenter, AlignRight, AlignJustify, ImagePlus, Loader2,
 } from "lucide-react";
 import { saveArticle } from "@/app/admin/articles/actions";
 import { Card } from "@/components/ui/card";
