@@ -77,6 +77,12 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
             </div>
           </Card>
 
+          <Card className="rounded-lg border border-dashed p-5">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted text-muted-foreground"><ImagePlus size={19}/></div>
+            <h2 className="mt-3 text-sm font-semibold text-foreground">Thumbnail utama &amp; gallery produk</h2>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">Simpan produk terlebih dahulu. Setelah itu, bagian upload thumbnail dan gallery tersedia tepat di bawah General information pada halaman edit.</p>
+          </Card>
+
           <Card className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
             <h2 className="text-sm font-semibold text-foreground">Pricing</h2>
             <p className="mt-1 text-xs text-muted-foreground">Set the current product price.</p>
@@ -137,11 +143,6 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
             </div>
           </Card>
 
-          <Card className="rounded-lg border-dashed p-5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted text-muted-foreground"><ImagePlus size={19}/></div>
-            <h2 className="mt-3 text-sm font-semibold text-foreground">Product images</h2>
-            <p className="mt-1 text-xs leading-5 text-muted-foreground">Simpan produk terlebih dahulu. Setelah tersimpan, kamu bisa mengunggah thumbnail utama dan beberapa foto gallery di halaman edit produk.</p>
-          </Card>
         </aside>
       </form>
     </div>
