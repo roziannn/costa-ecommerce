@@ -114,8 +114,9 @@ export default function ArticleEditor({ article, error = "" }: {
                 <button type="button" title="Italic" aria-label="Italic" disabled={!editor} onClick={() => editor?.chain().focus().toggleItalic().run()} className={buttonClass}><Italic size={15}/></button>
                 <button type="button" title="Underline" aria-label="Underline" disabled={!editor} onClick={() => editor?.chain().focus().toggleUnderline().run()} className={buttonClass}><UnderlineIcon size={15}/></button>
                 <span className="mx-1 h-5 border-l border-border"/>
-                <button type="button" title="Heading 2" aria-label="Heading 2" disabled={!editor} onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()} className={`${buttonClass} ${editor?.isActive("heading",{level:2}) ? "bg-background text-foreground shadow-sm" : ""}`}><Heading2 size={15}/></button>
-                <button type="button" title="Heading 3" aria-label="Heading 3" disabled={!editor} onClick={() => editor?.chain().focus().toggleHeading({ level: 3 }).run()} className={`${buttonClass} ${editor?.isActive("heading",{level:3}) ? "bg-background text-foreground shadow-sm" : ""}`}><Heading3 size={15}/></button>
+                <button type="button" title="Heading 1" aria-label="Heading 1" disabled={!editor} onMouseDown={event => event.preventDefault()} onClick={() => editor?.chain().focus().toggleHeading({ level: 1 }).run()} className={`${buttonClass} ${editor?.isActive("heading",{level:1}) ? "bg-background text-foreground shadow-sm" : ""}`}><Heading1 size={15}/></button>
+                <button type="button" title="Heading 2" aria-label="Heading 2" disabled={!editor} onMouseDown={event => event.preventDefault()} onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()} className={`${buttonClass} ${editor?.isActive("heading",{level:2}) ? "bg-background text-foreground shadow-sm" : ""}`}><Heading2 size={15}/></button>
+                <button type="button" title="Heading 3" aria-label="Heading 3" disabled={!editor} onMouseDown={event => event.preventDefault()} onClick={() => editor?.chain().focus().toggleHeading({ level: 3 }).run()} className={`${buttonClass} ${editor?.isActive("heading",{level:3}) ? "bg-background text-foreground shadow-sm" : ""}`}><Heading3 size={15}/></button>
                 <span className="mx-1 h-5 border-l border-border"/>
                 <select aria-label="Jenis font" title="Jenis font" defaultValue="" onChange={event => { const value = event.target.value; if (value) editor?.chain().focus().setMark("textStyle", { fontFamily: value }).run(); }} className="h-8 max-w-[130px] rounded-md border border-input bg-background px-2 text-xs text-foreground">
                   <option value="">Font</option>
@@ -157,8 +158,8 @@ export default function ArticleEditor({ article, error = "" }: {
     <style jsx global>{`
       .article-tiptap-editor .tiptap { min-height: 420px; outline: none; }
       .article-tiptap-editor .tiptap p { margin: .5rem 0; }
-      .article-tiptap-editor .tiptap h1 { font-size: 2rem; font-weight: 700; line-height: 1.25; margin: 1.5rem 0 .75rem; }\n      .article-tiptap-editor .tiptap h2 { font-size: 1.5rem; font-weight: 600; line-height: 1.35; margin: 1.25rem 0 .5rem; }
-      .article-tiptap-editor .tiptap h3 { font-size: 1.2rem; font-weight: 600; line-height: 1.4; margin: 1rem 0 .5rem; }
+      .article-tiptap-editor .tiptap h1 { font-size: 2rem; font-weight: 700; line-height: 1.25; margin: 1.5rem 0 .75rem; }\n      .article-tiptap-editor .tiptap h2 { display: block; font-size: 1.5rem; font-weight: 600; line-height: 1.35; margin: 1.25rem 0 .5rem; }
+      .article-tiptap-editor .tiptap h3 { display: block; font-size: 1.2rem; font-weight: 600; line-height: 1.4; margin: 1rem 0 .5rem; }
       .article-tiptap-editor .tiptap ul { list-style: disc; padding-left: 1.5rem; margin: .75rem 0; }
       .article-tiptap-editor .tiptap ol { list-style: decimal; padding-left: 1.5rem; margin: .75rem 0; }
       .article-tiptap-editor .tiptap blockquote { border-left: 3px solid #a1a1aa; padding-left: 1rem; color: #71717a; margin: 1rem 0; }
