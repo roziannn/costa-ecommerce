@@ -3,16 +3,37 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useEditor, EditorContent } from "@tiptap/react";
+import { Mark } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import LinkExtension from "@tiptap/extension-link";
 import Underline from "@tiptap/extension-underline";
 import {
   ArrowLeft, Eye, Save, Link2, Bold, Italic, Underline as UnderlineIcon,
-  List, ListOrdered, Heading2, Heading3, Quote, Undo2, Redo2, Unlink,
+  List, ListOrdered, Heading1, Heading2, Heading3, Quote, Undo2, Redo2, Unlink,
 } from "lucide-react";
 import { saveArticle } from "@/app/admin/articles/actions";
 import { Card } from "@/components/ui/card";
 import AdminFlashMessage from "@/components/admin/admin-flash-message";
+
+const TextStyle = Mark.create({
+  name: "textStyle",
+  addAttributes() {
+    return {
+      fontFamily: {
+        default: null,
+        parseHTML: element => element.style.fontFamily?.replace(/["']/g, "") || null,
+        renderHTML: attributes => attributes.fontFamily ? { style: `font-family: ${attributes.fontFamily}` } : {},
+      },
+      fontSize: {
+        default: null,
+        parseHTML: element => element.style.fontSize || null,
+        renderHTML: attributes => attributes.fontSize ? { style: `font-size: ${attributes.fontSize}` } : {},
+      },
+    };
+  },
+  parseHTML() { return [{ tag: "span[style]" }]; },
+  renderHTML({ HTMLAttributes }) { return ["span", HTMLAttributes, 0]; },
+});
 
 function createSlug(value: string) {
   return value.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "")
@@ -84,7 +105,7 @@ export default function ArticleEditor({ article, error = "" }: {
           <div><label htmlFor="article-slug" className="mb-1.5 block text-xs font-semibold">URL / Slug otomatis</label><input id="article-slug" name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={slug} readOnly className="h-10 w-full rounded-lg border border-input bg-muted px-3 text-xs text-muted-foreground outline-none"/><p className="mt-1 flex items-center gap-1.5 text-[10px] text-muted-foreground"><Link2 size={11}/> Dibuat otomatis dari judul: /articles/{slug || "judul-artikel"}</p></div>
           <div><label className="mb-1.5 block text-xs font-semibold">Ringkasan artikel</label><textarea name="excerpt" rows={3} maxLength={500} defaultValue={article?.excerpt ?? ""} placeholder="Deskripsi singkat yang tampil di daftar artikel..." className="w-full rounded-lg border border-input bg-background px-3 py-2.5 text-xs leading-6 outline-none focus:ring-2 focus:ring-ring"/></div>
           <div>
-            <div className="mb-1.5 flex items-center justify-between"><label className="block text-xs font-semibold">Isi artikel</label><span className="text-[10px] text-muted-foreground">Powered by Tiptap</span></div>
+            <div className="mb-1.5"><label className="block text-xs font-semibold">Isi artikel</label></div>
             <input type="hidden" name="content" value={content}/>
             <div className="overflow-hidden rounded-xl border border-input bg-background focus-within:ring-2 focus-within:ring-ring">
               <div className="flex flex-wrap items-center gap-1 border-b border-border bg-muted/40 p-2">
@@ -121,7 +142,7 @@ export default function ArticleEditor({ article, error = "" }: {
     <style jsx global>{`
       .article-tiptap-editor .tiptap { min-height: 420px; outline: none; }
       .article-tiptap-editor .tiptap p { margin: .5rem 0; }
-      .article-tiptap-editor .tiptap h2 { font-size: 1.5rem; font-weight: 600; line-height: 1.35; margin: 1.25rem 0 .5rem; }
+      .article-tiptap-editor .tiptap h1 { font-size: 2rem; font-weight: 700; line-height: 1.25; margin: 1.5rem 0 .75rem; }\n      .article-tiptap-editor .tiptap h2 { font-size: 1.5rem; font-weight: 600; line-height: 1.35; margin: 1.25rem 0 .5rem; }
       .article-tiptap-editor .tiptap h3 { font-size: 1.2rem; font-weight: 600; line-height: 1.4; margin: 1rem 0 .5rem; }
       .article-tiptap-editor .tiptap ul { list-style: disc; padding-left: 1.5rem; margin: .75rem 0; }
       .article-tiptap-editor .tiptap ol { list-style: decimal; padding-left: 1.5rem; margin: .75rem 0; }
