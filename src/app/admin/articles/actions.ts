@@ -30,17 +30,17 @@ const schema = z.object({
   status:z.enum(["draft","published"]),
 });
 function extractImageUrls(html: string) {
-  return Array.from(html.matchAll(/<img\\b[^>]*\\bsrc=["']([^"']+)["']/gi), match => match[1]);
+  return Array.from(html.matchAll(/<img\b[^>]*\bsrc=["']([^"']+)["']/gi), match => match[1]);
 }
 
 function getOwnedArticleImageKey(publicUrl: string, storeId: string) {
-  const base = process.env.TIGRIS_PUBLIC_BASE_URL?.replace(/\\/$/, "");
+  const base = process.env.TIGRIS_PUBLIC_BASE_URL?.replace(/\/$/, "");
   if (!base) return null;
   try {
     const url = new URL(publicUrl);
     const baseUrl = new URL(base);
     if (url.origin !== baseUrl.origin) return null;
-    const basePath = baseUrl.pathname.replace(/\\/$/, "");
+    const basePath = baseUrl.pathname.replace(/\/$/, "");
     if (!url.pathname.startsWith(basePath + "/")) return null;
     const key = url.pathname.slice(basePath.length + 1).split("/").map(decodeURIComponent).join("/");
     return key.startsWith(`articles/${storeId}/`) ? key : null;
@@ -49,7 +49,7 @@ function getOwnedArticleImageKey(publicUrl: string, storeId: string) {
   }
 }
 
-async function cleanupRemovedArticleImages(oldContent: string, newContent: string, storeId: string, articleId: string) {
+async function cleanupRemovedArticleImages(oldContent: string, newContent: string, storeId: string) {
   const oldUrls = new Set(extractImageUrls(oldContent));
   const newUrls = new Set(extractImageUrls(newContent));
   const removed = [...oldUrls].filter(url => !newUrls.has(url));
@@ -84,7 +84,7 @@ export async function saveArticle(formData:FormData) {
   try {
     if(existing) {
       await db.update(articles).set({...data,excerpt:data.excerpt||null,coverImage:data.coverImage||null,publishedAt:data.status==="published"?new Date():null,updatedAt:new Date()}).where(and(eq(articles.id,id),eq(articles.storeId,store.id)));
-      await cleanupRemovedArticleImages(existing.content, data.content, store.id, id);
+      await cleanupRemovedArticleImages(existing.content, data.content, store.id);
     }
     else await db.insert(articles).values({storeId:store.id,...data,excerpt:data.excerpt||null,coverImage:data.coverImage||null,publishedAt:data.status==="published"?new Date():null});
   } catch(error) {
