@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { and, count, desc, eq, gte, lt, sql } from "drizzle-orm";
-import { Activity, ArrowDownRight, ArrowUpRight, Eye, Globe2, Monitor, MousePointerClick, Smartphone, Tablet, Users, CalendarDays } from "lucide-react";
+import { Activity, ArrowDownRight, ArrowUpRight, Eye, Globe2, Monitor, MousePointerClick, Smartphone, Tablet, Users, CalendarDays, ChevronDown } from "lucide-react";
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 
@@ -77,12 +77,26 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   return <div className="space-y-6">
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
       <div><h1 className="text-2xl font-semibold tracking-tight text-foreground">Website Analytics</h1><p className="mt-1 text-sm text-muted-foreground">Pantau traffic, perilaku pengunjung, dan performa storefront {store.name}.</p></div>
-      <form action="/admin/analytics" method="get" className="flex flex-wrap items-end gap-2 rounded-xl border border-border bg-card p-3">
-        <label className="space-y-1 text-[11px] text-muted-foreground">Dari<input type="date" name="startDate" defaultValue={inputStart} max={inputEnd} className="block h-9 rounded-md border border-input bg-background px-2 text-xs text-foreground"/></label>
-        <label className="space-y-1 text-[11px] text-muted-foreground">Sampai<input type="date" name="endDate" defaultValue={inputEnd} min={inputStart} className="block h-9 rounded-md border border-input bg-background px-2 text-xs text-foreground"/></label>
-        <button className="h-9 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground">Terapkan</button>
-        <Link href="/admin/analytics" className="flex h-9 items-center rounded-md border border-border px-3 text-xs">30 hari</Link>
-      </form>
+      <details className="group relative self-start">
+        <summary className="flex h-10 cursor-pointer list-none items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-4 text-xs font-medium text-slate-600 shadow-sm transition hover:bg-slate-50">
+          <CalendarDays size={16} className="text-slate-500" />
+          <span>{dateLabel(inputStart)} – {dateLabel(inputEnd)}</span>
+          <ChevronDown size={15} className="ml-0.5 text-slate-500 transition group-open:rotate-180" />
+        </summary>
+        <form action="/admin/analytics" method="get" className="absolute right-0 top-12 z-30 w-[min(360px,calc(100vw-2rem))] space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xl">
+          <p className="text-sm font-semibold text-slate-900">Pilih rentang tanggal</p>
+          <label className="block space-y-1.5 text-xs font-medium text-slate-600">Dari tanggal
+            <input type="date" name="startDate" defaultValue={inputStart} max={inputEnd} className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm text-slate-800 outline-none focus:border-slate-400"/>
+          </label>
+          <label className="block space-y-1.5 text-xs font-medium text-slate-600">Sampai tanggal
+            <input type="date" name="endDate" defaultValue={inputEnd} min={inputStart} className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm text-slate-800 outline-none focus:border-slate-400"/>
+          </label>
+          <div className="flex justify-end gap-2 pt-1">
+            <Link href="/admin/analytics" className="inline-flex h-10 items-center rounded-xl border border-slate-200 px-4 text-xs font-medium text-slate-600 transition hover:bg-slate-50">Reset</Link>
+            <button type="submit" className="h-10 rounded-xl bg-slate-900 px-4 text-xs font-semibold text-white transition hover:bg-slate-700">Terapkan</button>
+          </div>
+        </form>
+      </details>
     </div>
 
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
