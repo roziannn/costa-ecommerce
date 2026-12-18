@@ -3,9 +3,10 @@
 import { auth } from "@clerk/nextjs/server";
 import { and, eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db/client";
-import { articles, stores } from "@/db/schema";
+import { articles, articleCategories, stores } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 
@@ -50,4 +51,50 @@ export async function deleteArticle(formData:FormData) {
   if(!z.string().uuid().safeParse(id).success) redirect("/admin/articles?error=validation");
   await db.delete(articles).where(and(eq(articles.id,id),eq(articles.storeId,store.id)));
   redirect("/admin/articles?deleted=1");
+}
+
+
+const categorySchema = z.object({
+  name: z.string().trim().min(2).max(100),
+  description: z.string().trim().max(300).optional(),
+});
+function categorySlug(value: string) {
+  return value.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+export async function saveArticleCategory(input: { id?: string; name: string; description?: string }) {
+  const store = await getStore();
+  const parsed = categorySchema.safeParse(input);
+  if (!parsed.success) return { ok: false, message: "Nama kategori minimal 2 karakter dan maksimal 100 karakter." };
+  const slug = categorySlug(parsed.data.name);
+  if (!slug) return { ok: false, message: "Nama kategori tidak valid." };
+  try {
+    if (input.id) {
+      const result = await db.update(articleCategories).set({
+        name: parsed.data.name, slug, description: parsed.data.description || null, updatedAt: new Date(),
+      }).where(and(eq(articleCategories.id, input.id), eq(articleCategories.storeId, store.id))).returning({ id: articleCategories.id });
+      if (!result.length) return { ok: false, message: "Kategori tidak ditemukan." };
+    } else {
+      await db.insert(articleCategories).values({
+        storeId: store.id, name: parsed.data.name, slug, description: parsed.data.description || null,
+      });
+    }
+    revalidatePath("/admin/articles");
+    return { ok: true, message: input.id ? "Kategori berhasil diperbarui." : "Kategori berhasil ditambahkan." };
+  } catch (error) {
+    if (error && typeof error === "object" && "code" in error && error.code === "23505") {
+      return { ok: false, message: "Kategori dengan nama tersebut sudah ada." };
+    }
+    return { ok: false, message: "Gagal menyimpan kategori." };
+  }
+}
+export async function deleteArticleCategory(id: string) {
+  const store = await getStore();
+  if (!z.string().uuid().safeParse(id).success) return { ok: false, message: "Kategori tidak valid." };
+  const used = await db.select({ id: articles.id }).from(articles)
+    .where(and(eq(articles.storeId, store.id), eq(articles.category, (await db.select({ name: articleCategories.name }).from(articleCategories).where(and(eq(articleCategories.id,id),eq(articleCategories.storeId,store.id))).limit(1))[0]?.name ?? ""))).limit(1);
+  if (used.length) return { ok: false, message: "Kategori masih digunakan artikel. Ubah kategori artikel terlebih dahulu." };
+  await db.delete(articleCategories).where(and(eq(articleCategories.id,id),eq(articleCategories.storeId,store.id)));
+  revalidatePath("/admin/articles");
+  return { ok: true, message: "Kategori berhasil dihapus." };
 }
