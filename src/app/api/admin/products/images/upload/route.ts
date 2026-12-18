@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
     if (!product) return NextResponse.json({ message: "Produk tidak ditemukan." }, { status: 404 });
     const safeName = `${crypto.randomUUID()}.${allowedTypes[contentType]}`;
     const key = `products/${productId}/${kind}/${safeName}`;
-    const signed = createTigrisUploadUrl(key, contentType);
+    const signed = await createTigrisUploadUrl(key, contentType);
     return NextResponse.json({ ...signed, key, contentType });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to prepare image upload.";
