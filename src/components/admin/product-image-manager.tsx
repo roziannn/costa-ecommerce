@@ -49,10 +49,15 @@ export default function ProductImageManager({ productId, initialImages, publicBa
   }
 
   async function persistOrder(nextGallery: ProductImage[], nextThumbnail = thumbnail) {
-    setImages([...(nextThumbnail ? [nextThumbnail] : []), ...nextGallery.map((image, index) => ({ ...image, sortOrder: String(index) }))]);
+    const completeGallery = [
+      ...nextGallery.filter((image) => image.id !== nextThumbnail?.id && image.id !== thumbnail?.id),
+      ...(thumbnail && thumbnail.id !== nextThumbnail?.id ? [thumbnail] : []),
+    ];
+    const normalizedGallery = completeGallery.map((image, index) => ({ ...image, sortOrder: String(index) }));
+    setImages([...(nextThumbnail ? [{ ...nextThumbnail, sortOrder: "-1" }] : []), ...normalizedGallery]);
     const response = await fetch("/api/admin/products/images", {
       method: "PATCH", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ productId, imageIds: nextGallery.map((image) => image.id), thumbnailId: nextThumbnail?.id ?? null }),
+      body: JSON.stringify({ productId, imageIds: completeGallery.map((image) => image.id), thumbnailId: nextThumbnail?.id ?? null }),
     });
     if (!response.ok) setMessage("Gagal menyimpan urutan gambar.");
   }
