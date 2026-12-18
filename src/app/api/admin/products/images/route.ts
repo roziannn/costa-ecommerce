@@ -69,8 +69,9 @@ export async function PATCH(request: NextRequest) {
     if (body.imageIds.some((id) => !validIds.has(id)) || (body.thumbnailId && !validIds.has(body.thumbnailId))) {
       return NextResponse.json({ message: "Gambar tidak cocok dengan produk." }, { status: 400 });
     }
+    const orderedIds = [...body.imageIds, ...rows.map((row) => row.id).filter((id) => id !== body.thumbnailId && !body.imageIds!.includes(id))];
     await db.transaction(async (tx) => {
-      for (const [index, id] of body.imageIds.entries()) {
+      for (const [index, id] of orderedIds.entries()) {
         await tx.update(productImages).set({ sortOrder: String(index), updatedAt: new Date() })
           .where(and(eq(productImages.id, id), eq(productImages.productId, productId), eq(productImages.storeId, storeId)));
       }
@@ -97,9 +98,10 @@ export async function DELETE(request: NextRequest) {
       || !key.startsWith(`products/${productId}/`) || key.includes("..")) {
       return NextResponse.json({ message: "Data gambar tidak valid." }, { status: 400 });
     }
-    const [image] = await db.select({ id: productImages.id }).from(productImages)
+    const [image] = await db.select({ id: productImages.id, url: productImages.url }).from(productImages)
       .where(and(eq(productImages.id, imageId), eq(productImages.productId, productId), eq(productImages.storeId, storeId))).limit(1);
     if (!image) return NextResponse.json({ message: "Gambar tidak ditemukan." }, { status: 404 });
+    if (image.url !== getTigrisPublicUrl(key)) return NextResponse.json({ message: "Object key tidak sesuai dengan gambar." }, { status: 400 });
     await deleteTigrisObject(key);
     await db.delete(productImages).where(eq(productImages.id, imageId));
     return NextResponse.json({ success: true });
