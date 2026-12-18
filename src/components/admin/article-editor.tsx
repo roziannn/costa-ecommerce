@@ -9,7 +9,7 @@ import LinkExtension from "@tiptap/extension-link";
 import Underline from "@tiptap/extension-underline";
 import TextAlign from "@tiptap/extension-text-align";
 import ImageExtension from "@tiptap/extension-image";
-import ImageExtension from "@tiptap/extension-image";
+
 import {
   ArrowLeft, Eye, Save, Link2, Bold, Italic, Underline as UnderlineIcon,
   List, ListOrdered, Heading1, Heading2, Heading3, Quote, Undo2, Redo2, Unlink,
