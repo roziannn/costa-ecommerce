@@ -43,6 +43,13 @@
       "when": 1797590000000,
       "tag": "0005_order_ratings",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797600000000,
+      "tag": "0006_storefront_analytics",
+      "breakpoints": true
     }
   ]
 }
