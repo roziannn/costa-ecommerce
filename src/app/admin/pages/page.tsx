@@ -12,6 +12,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { deletePage } from "./actions";
+import AdminFlashMessage from "@/components/admin/admin-flash-message";
 
 async function getStoreId() {
   const { userId } = await auth();
@@ -29,8 +30,8 @@ export default async function PagesPage({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-xl font-semibold tracking-tight text-foreground">Page Config</h1><p className="mt-1 text-xs text-muted-foreground">Manage landing pages, URL paths, content sections, and publishing status.</p></div><Link href="/admin/pages/new" className={buttonVariants()}><Plus size={15}/> Create page</Link></div>
-      {params.deleted && <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800">Page berhasil dihapus.</p>}
-      {params.error && <p className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">Terjadi kesalahan saat memproses halaman.</p>}
+      {params.deleted && <AdminFlashMessage message="Halaman berhasil dihapus."/>}
+      {params.error && <AdminFlashMessage variant="error" message="Terjadi kesalahan saat memproses halaman."/>}
       <Card className="overflow-hidden">
         <div className="grid grid-cols-[minmax(0,1fr)_130px_150px_110px] gap-4 border-b border-border bg-muted/50 px-5 py-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"><span>Page</span><span>Path</span><span>Updated</span><span>Status</span></div>
         {rows.length ? rows.map((page) => (
