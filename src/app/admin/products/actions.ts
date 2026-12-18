@@ -156,7 +156,7 @@ export async function createProduct(formData: FormData) {
       return product.id;
     });
 
-    redirect(`/admin/products?created=${productId}`);
+    redirect(`/admin/products/${productId}/edit?created=1`);
   } catch (error) {
     if (error && typeof error === "object" && "digest" in error) throw error;
     if (error && typeof error === "object" && "code" in error && error.code === "23505") {
