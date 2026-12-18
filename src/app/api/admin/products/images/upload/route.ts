@@ -35,8 +35,8 @@ export async function POST(request: NextRequest) {
       "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif",
     };
     if (!/^[0-9a-f-]{36}$/i.test(productId) || !allowedTypes[contentType]
-      || !Number.isInteger(size) || size < 1 || size > 8 * 1024 * 1024) {
-      return NextResponse.json({ message: "File tidak valid. Gunakan JPG, PNG, WebP, atau AVIF maksimal 8 MB." }, { status: 400 });
+      || !Number.isInteger(size) || size < 1 || size > 2 * 1024 * 1024) {
+      return NextResponse.json({ message: "File tidak valid. Hanya gambar JPG, PNG, WebP, atau AVIF maksimal 2 MB." }, { status: 400 });
     }
     const [product] = await db.select({ id: products.id }).from(products)
       .where(and(eq(products.id, productId), eq(products.storeId, storeId))).limit(1);
