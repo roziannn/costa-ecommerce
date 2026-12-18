@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
+import AdminFlashMessage from "@/components/admin/admin-flash-message";
 
 type BlockType = "hero" | "rich_text" | "image_banner" | "product_grid" | "category_grid" | "faq";
 type Block = { id: string; sectionType: BlockType; payload: Record<string, string>; isActive: boolean };
@@ -67,8 +68,8 @@ export default function PageEditor({ pageId = "", initialTitle = "", initialSlug
         </div>
       </div>
 
-      {saved && <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800">Page berhasil disimpan.</p>}
-      {error && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">{error === "duplicate" ? "URL path sudah digunakan." : "Periksa kembali judul, path, dan konten section."}</p>}
+      {saved && <AdminFlashMessage message="Halaman berhasil disimpan."/>}
+      {error && <AdminFlashMessage variant="error" message={error === "duplicate" ? "URL path sudah digunakan." : "Periksa kembali judul, path, dan konten section."}/>}
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_280px]">
         <div className="space-y-4">
