@@ -49,17 +49,18 @@ function getOwnedArticleImageKey(publicUrl: string, storeId: string) {
   }
 }
 
-async function cleanupRemovedArticleImages(oldContent: string, newContent: string, storeId: string) {
-  const oldUrls = new Set(extractImageUrls(oldContent));
-  const newUrls = new Set(extractImageUrls(newContent));
+async function cleanupRemovedArticleImages(oldContent: string, newContent: string, oldCover: string | null, newCover: string | null, storeId: string) {
+  const oldUrls = new Set([...extractImageUrls(oldContent), ...(oldCover ? [oldCover] : [])]);
+  const newUrls = new Set([...extractImageUrls(newContent), ...(newCover ? [newCover] : [])]);
   const removed = [...oldUrls].filter(url => !newUrls.has(url));
   if (!removed.length) return;
 
-  const otherArticles = await db.select({ content: articles.content }).from(articles)
+  const otherArticles = await db.select({ content: articles.content, coverImage: articles.coverImage }).from(articles)
     .where(and(eq(articles.storeId, storeId)));
-  const stillUsed = new Set(otherArticles
-    .filter(item => item.content)
-    .flatMap(item => extractImageUrls(item.content)));
+  const stillUsed = new Set(otherArticles.flatMap(item => [
+    ...extractImageUrls(item.content || ""),
+    ...(item.coverImage ? [item.coverImage] : []),
+  ]));
 
   for (const url of removed) {
     if (stillUsed.has(url)) continue;
@@ -79,12 +80,12 @@ export async function saveArticle(formData:FormData) {
   const parsed=schema.safeParse(Object.fromEntries(["title","slug","category","excerpt","content","coverImage","readTime","status"].map(key=>[key,formData.get(key)??""])));
   if(!parsed.success) redirect(id?"/admin/articles/"+id+"?error=validation":"/admin/articles/new?error=validation");
   const data=parsed.data;
-  const existing=id?(await db.select({id:articles.id,content:articles.content}).from(articles).where(and(eq(articles.id,id),eq(articles.storeId,store.id))).limit(1))[0]:null;
+  const existing=id?(await db.select({id:articles.id,content:articles.content,coverImage:articles.coverImage}).from(articles).where(and(eq(articles.id,id),eq(articles.storeId,store.id))).limit(1))[0]:null;
   if(id&&!existing) redirect("/admin/articles?error=notfound");
   try {
     if(existing) {
       await db.update(articles).set({...data,excerpt:data.excerpt||null,coverImage:data.coverImage||null,publishedAt:data.status==="published"?new Date():null,updatedAt:new Date()}).where(and(eq(articles.id,id),eq(articles.storeId,store.id)));
-      await cleanupRemovedArticleImages(existing.content, data.content, store.id);
+      await cleanupRemovedArticleImages(existing.content, data.content, existing.coverImage, data.coverImage || null, store.id);
     }
     else await db.insert(articles).values({storeId:store.id,...data,excerpt:data.excerpt||null,coverImage:data.coverImage||null,publishedAt:data.status==="published"?new Date():null});
   } catch(error) {
