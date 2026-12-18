@@ -22,7 +22,9 @@ export default function ProductImageManager({ productId, initialImages, publicBa
     setBusy(true); setMessage("");
     try {
       const selected = kind === "thumbnail" ? [files[0]] : Array.from(files);
-      for (const [fileIndex, file] of selected.entries()) {\n        setUploadProgress(0);\n        setUploadLabel(selected.length > 1 ? `Mengunggah ${fileIndex + 1} dari ${selected.length}: ${file.name}` : `Mengunggah: ${file.name}`);
+      for (const [fileIndex, file] of selected.entries()) {
+        setUploadProgress(0);
+        setUploadLabel(selected.length > 1 ? `Mengunggah ${fileIndex + 1} dari ${selected.length}: ${file.name}` : `Mengunggah: ${file.name}`);
         if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type) || file.size > 8 * 1024 * 1024) {
           throw new Error("Gunakan JPG, PNG, WebP, atau AVIF maksimal 8 MB per gambar.");
         }
