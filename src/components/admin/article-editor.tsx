@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useEditor, EditorContent } from "@tiptap/react";
 import { Mark } from "@tiptap/core";
@@ -9,10 +9,11 @@ import LinkExtension from "@tiptap/extension-link";
 import Underline from "@tiptap/extension-underline";
 import TextAlign from "@tiptap/extension-text-align";
 import ImageExtension from "@tiptap/extension-image";
+import ImageExtension from "@tiptap/extension-image";
 import {
   ArrowLeft, Eye, Save, Link2, Bold, Italic, Underline as UnderlineIcon,
   List, ListOrdered, Heading1, Heading2, Heading3, Quote, Undo2, Redo2, Unlink,
-  AlignLeft, AlignCenter, AlignRight, AlignJustify, ImagePlus,
+  AlignLeft, AlignCenter, AlignRight, AlignJustify, ImagePlus, Loader2, ImagePlus,
 } from "lucide-react";
 import { saveArticle } from "@/app/admin/articles/actions";
 import { Card } from "@/components/ui/card";
@@ -53,8 +54,11 @@ export default function ArticleEditor({ article, error = "" }: {
   const [showLinkInput, setShowLinkInput] = useState(false);
   const [linkUrl, setLinkUrl] = useState("");
   const [showImageInput, setShowImageInput] = useState(false);
-  const [imageUrl, setImageUrl] = useState("");
   const [imageAlt, setImageAlt] = useState("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imageUploading, setImageUploading] = useState(false);
+  const [imageProgress, setImageProgress] = useState(0);
+  const imageSelection = useRef<number | null>(null);
 
   const editor = useEditor({
     extensions: [
@@ -62,6 +66,7 @@ export default function ArticleEditor({ article, error = "" }: {
       Underline,
       TextStyle,
       TextAlign.configure({ types: ["heading", "paragraph"] }),
+      ImageExtension.configure({ inline: false, allowBase64: false }),
       ImageExtension.configure({ inline: false, allowBase64: false }),
       LinkExtension.configure({
         openOnClick: false,
@@ -112,26 +117,58 @@ export default function ArticleEditor({ article, error = "" }: {
   }
 
   function openImageInput() {
-    setImageUrl("");
+    if (!editor) return;
+    imageSelection.current = editor.state.selection.from;
+    setImageFile(null);
     setImageAlt("");
     setShowImageInput(value => !value);
     setShowLinkInput(false);
   }
 
-  function insertImage() {
-    if (!editor || !imageUrl.trim()) return;
-    let src = imageUrl.trim();
-    if (!/^https?:\/\//i.test(src)) src = `https://${src}`;
-    try {
-      const parsed = new URL(src);
-      if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return;
-    } catch {
+  async function insertImage() {
+    if (!editor || !imageFile || imageUploading) return;
+    const file = imageFile;
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+    if (!allowedTypes.includes(file.type) || file.size > 5 * 1024 * 1024) {
+      window.alert("Pilih gambar JPG, PNG, WebP, atau AVIF maksimal 5 MB.");
       return;
     }
-    editor.chain().focus().setImage({ src, alt: imageAlt.trim() || "Gambar artikel" }).run();
-    setShowImageInput(false);
-    setImageUrl("");
-    setImageAlt("");
+    setImageUploading(true);
+    setImageProgress(0);
+    try {
+      const signedResponse = await fetch("/api/admin/articles/images/upload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contentType: file.type, size: file.size }),
+      });
+      const signed = await signedResponse.json();
+      if (!signedResponse.ok) throw new Error(signed.message || "Gagal menyiapkan upload gambar.");
+      await new Promise<void>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("PUT", signed.uploadUrl);
+        xhr.setRequestHeader("Content-Type", file.type);
+        xhr.upload.addEventListener("progress", event => {
+          if (event.lengthComputable) setImageProgress(Math.round((event.loaded / event.total) * 100));
+        });
+        xhr.addEventListener("load", () => xhr.status >= 200 && xhr.status < 300
+          ? resolve()
+          : reject(new Error(`Upload gambar gagal (HTTP ${xhr.status}). Periksa CORS dan izin bucket Tigris.`)));
+        xhr.addEventListener("error", () => reject(new Error("Upload gagal. Periksa koneksi dan konfigurasi CORS Tigris.")));
+        xhr.send(file);
+      });
+      const position = imageSelection.current;
+      const chain = editor.chain().focus();
+      if (position !== null) chain.setTextSelection(Math.min(position, editor.state.doc.content.size));
+      chain.setImage({ src: signed.publicUrl, alt: imageAlt.trim() || file.name.replace(/\\.[^.]+$/, "") || "Gambar artikel" }).run();
+      setShowImageInput(false);
+      setImageFile(null);
+      setImageAlt("");
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "Gagal mengunggah gambar.");
+    } finally {
+      setImageUploading(false);
+      setImageProgress(0);
+    }
   }
 
   function removeLink() {
@@ -215,17 +252,24 @@ export default function ArticleEditor({ article, error = "" }: {
                 </div>
               )}
               {showImageInput && (
-                <div className="flex flex-wrap items-end gap-2 border-b border-border bg-background px-3 py-3">
-                  <div className="min-w-[220px] flex-1 space-y-1">
-                    <label htmlFor="article-image-url" className="block text-xs font-medium text-muted-foreground">URL gambar</label>
-                    <input id="article-image-url" type="url" value={imageUrl} onChange={event => setImageUrl(event.target.value)} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); insertImage(); } if (event.key === "Escape") setShowImageInput(false); }} placeholder="https://contoh.com/gambar.jpg" className="h-9 w-full rounded-md border border-input bg-background px-3 text-xs outline-none focus:ring-2 focus:ring-ring"/>
+                <div className="space-y-3 border-b border-border bg-background px-3 py-3">
+                  <div className="flex flex-wrap items-end gap-2">
+                    <div className="min-w-[220px] flex-1 space-y-1">
+                      <label htmlFor="article-image-file" className="block text-xs font-medium text-muted-foreground">Pilih gambar dari perangkat</label>
+                      <input id="article-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={imageUploading} onChange={event => setImageFile(event.target.files?.[0] ?? null)} className="block h-9 w-full text-xs file:mr-3 file:h-8 file:rounded-md file:border-0 file:bg-muted file:px-3 file:text-xs file:font-medium"/>
+                    </div>
+                    <div className="min-w-[150px] flex-1 space-y-1">
+                      <label htmlFor="article-image-alt" className="block text-xs font-medium text-muted-foreground">Alt text (opsional)</label>
+                      <input id="article-image-alt" type="text" value={imageAlt} onChange={event => setImageAlt(event.target.value)} placeholder="Deskripsi gambar" className="h-9 w-full rounded-md border border-input bg-background px-3 text-xs outline-none focus:ring-2 focus:ring-ring"/>
+                    </div>
+                    <button type="button" onClick={insertImage} disabled={!imageFile || imageUploading} className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50">
+                      {imageUploading ? <Loader2 size={14} className="animate-spin"/> : <ImagePlus size={14}/>}
+                      {imageUploading ? "Mengunggah..." : "Upload & sisipkan"}
+                    </button>
+                    <button type="button" disabled={imageUploading} onClick={() => setShowImageInput(false)} className="h-9 rounded-md px-2 text-xs text-muted-foreground hover:bg-muted disabled:opacity-50">Batal</button>
                   </div>
-                  <div className="min-w-[150px] flex-1 space-y-1">
-                    <label htmlFor="article-image-alt" className="block text-xs font-medium text-muted-foreground">Alt text (opsional)</label>
-                    <input id="article-image-alt" type="text" value={imageAlt} onChange={event => setImageAlt(event.target.value)} placeholder="Deskripsi gambar" className="h-9 w-full rounded-md border border-input bg-background px-3 text-xs outline-none focus:ring-2 focus:ring-ring"/>
-                  </div>
-                  <button type="button" onClick={insertImage} disabled={!imageUrl.trim()} className="h-9 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50">Sisipkan</button>
-                  <button type="button" onClick={() => setShowImageInput(false)} className="h-9 rounded-md px-2 text-xs text-muted-foreground hover:bg-muted">Batal</button>
+                  {imageUploading && <div className="space-y-1"><div className="flex justify-between text-[11px] text-muted-foreground"><span>Mengunggah gambar ke Tigris...</span><span>{imageProgress}%</span></div><div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary transition-all" style={{ width: `${imageProgress}%` }}/></div></div>}
+                  <p className="text-[10px] text-muted-foreground">JPG, PNG, WebP, atau AVIF · Maksimal 5 MB.</p>
                 </div>
               )}
               <EditorContent editor={editor}/>
