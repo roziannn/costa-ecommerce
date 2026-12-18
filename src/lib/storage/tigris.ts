@@ -1,6 +1,6 @@
 import "server-only";
 
-import { DeleteObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 function config() {
@@ -36,7 +36,7 @@ function createClient() {
 export async function createTigrisUploadUrl(key: string, contentType: string) {
   const cfg = config();
   const client = createClient();
-  const command = new (await import("@aws-sdk/client-s3")).PutObjectCommand({
+  const command = new PutObjectCommand({
     Bucket: cfg.bucket,
     Key: key,
     ContentType: contentType,
