@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 
 function getOrCreate(key: string, storage: Storage) {
   let value = storage.getItem(key);
@@ -11,7 +11,6 @@ function getOrCreate(key: string, storage: Storage) {
 
 export default function StorefrontAnalyticsTracker() {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
 
   useEffect(() => {
     if (!pathname || pathname.startsWith("/admin") || pathname.startsWith("/api")
@@ -36,7 +35,7 @@ export default function StorefrontAnalyticsTracker() {
         body: JSON.stringify(payload), keepalive: true,
       }).catch(() => {});
     } catch {}
-  }, [pathname, searchParams]);
+  }, [pathname]);
 
   return null;
 }
