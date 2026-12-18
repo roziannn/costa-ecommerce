@@ -1,19 +1,23 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle2, AlertCircle, Info, X } from "lucide-react";
 
 type Props = { message: string; variant?: "success" | "error" | "info" };
 
 export default function AdminFlashMessage({ message, variant = "success" }: Props) {
+  const [visible, setVisible] = useState(true);
   useEffect(() => {
     const timer = window.setTimeout(() => {
+      setVisible(false);
       const url = new URL(window.location.href);
       ["created", "updated", "deleted", "saved", "error"].forEach((key) => url.searchParams.delete(key));
       window.history.replaceState({}, "", url.pathname + (url.search ? url.search : "") + url.hash);
     }, 4000);
     return () => window.clearTimeout(timer);
   }, []);
+
+  if (!visible) return null;
 
   const styles = {
     success: "border-emerald-200 bg-emerald-50 text-emerald-800",
@@ -29,6 +33,7 @@ export default function AdminFlashMessage({ message, variant = "success" }: Prop
       <p className="min-w-0 flex-1 font-medium">{message}</p>
       <button type="button" aria-label="Tutup notifikasi"
         onClick={() => {
+          setVisible(false);
           const url = new URL(window.location.href);
           ["created", "updated", "deleted", "saved", "error"].forEach((key) => url.searchParams.delete(key));
           window.history.replaceState({}, "", url.pathname + (url.search ? url.search : "") + url.hash);
