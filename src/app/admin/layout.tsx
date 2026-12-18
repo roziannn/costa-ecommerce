@@ -47,8 +47,12 @@ export default async function AdminLayout({
     { id: "customers", icon: "Users", label: "Customers", href: "/admin/customers" },
     { id: "payments", icon: "CreditCard", label: "Payments", href: "/admin/payments" },
     { id: "analytics", icon: "ChartNoAxesCombined", label: "Analytics", href: "/admin/analytics" },
+    { id: "articles", icon: "BookOpen", label: "Articles", href: "/admin/articles" },
     { id: "settings", icon: "Settings", label: "Settings", href: "/admin/settings" },
   ];
+  if (!menuItems.some((item) => item.href === "/admin/articles")) {
+    menuItems.splice(6, 0, { id: "articles", icon: "BookOpen", label: "Articles", href: "/admin/articles" });
+  }
   if (!menuItems.some((item) => item.href === "/admin/analytics")) {
     menuItems.splice(1, 0, { id: "analytics", icon: "ChartNoAxesCombined", label: "Analytics", href: "/admin/analytics" });
   }
