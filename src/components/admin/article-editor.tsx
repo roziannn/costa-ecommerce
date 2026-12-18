@@ -44,7 +44,8 @@ function createSlug(value: string) {
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 240);
 }
 
-export default function ArticleEditor({ article, error = "" }: {
+export default function ArticleEditor({ article, categories = [], error = "" }: {
+  categories?: string[];
   article?: { id: string; title: string; slug: string; category: string; excerpt: string | null; content: string; coverImage: string | null; readTime: string; status: string };
   error?: string;
 }) {
@@ -61,6 +62,7 @@ export default function ArticleEditor({ article, error = "" }: {
   const [coverImage, setCoverImage] = useState(article?.coverImage ?? "");
   const [coverUploading, setCoverUploading] = useState(false);
   const imageSelection = useRef<number | null>(null);
+  const coverFileInput = useRef<HTMLInputElement>(null);
 
   const editor = useEditor({
     extensions: [
@@ -285,9 +287,9 @@ export default function ArticleEditor({ article, error = "" }: {
             <input type="hidden" name="coverImage" value={coverImage}/>
             {coverImage && <div className="relative overflow-hidden rounded-lg border border-border bg-muted">
               <img src={coverImage} alt="Preview cover artikel" className="aspect-[16/9] w-full object-cover"/>
-              <button type="button" disabled={coverUploading} onClick={() => setCoverImage("")} className="absolute right-2 top-2 rounded-md bg-black/70 px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-black/85 disabled:opacity-50">Hapus cover</button>
+              <button type="button" disabled={coverUploading} onClick={() => { setCoverImage(""); if (coverFileInput.current) coverFileInput.current.value = ""; }} className="absolute right-2 top-2 rounded-md bg-black/70 px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-black/85 disabled:opacity-50">Hapus cover</button>
             </div>}
-            <input id="article-cover-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={coverUploading} onChange={async event => {
+            <input ref={coverFileInput} id="article-cover-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={coverUploading} onChange={async event => {
               const file = event.target.files?.[0];
               if (!file) return;
               if (!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type) || file.size > 5 * 1024 * 1024) {
@@ -319,8 +321,8 @@ export default function ArticleEditor({ article, error = "" }: {
             {coverUploading && <p className="text-[11px] text-muted-foreground">Mengunggah cover ke Tigris...</p>}
             <p className="text-[10px] text-muted-foreground">JPG, PNG, WebP, atau AVIF · Maksimal 5 MB. Rasio 16:9 disarankan.</p>
           </div>
-          <div><label className="mb-1.5 block text-xs font-semibold">Kategori</label><input name="category" required maxLength={100} defaultValue={article?.category ?? "Inspiration"} placeholder="Living, Workspace, Care Guide..." className="h-10 w-full rounded-lg border border-input bg-background px-3 text-xs outline-none focus:ring-2 focus:ring-ring"/></div>
-          <div><label className="mb-1.5 block text-xs font-semibold">Estimasi baca</label><input name="readTime" required maxLength={40} defaultValue={article?.readTime ?? "4 menit membaca"} className="h-10 w-full rounded-lg border border-input bg-background px-3 text-xs outline-none focus:ring-2 focus:ring-ring"/></div>
+          <div><label htmlFor="article-category" className="mb-1.5 block text-xs font-semibold">Kategori</label><select id="article-category" name="category" required defaultValue={article?.category ?? categories[0] ?? ""} className="h-10 w-full rounded-lg border border-input bg-background px-3 text-xs outline-none focus:ring-2 focus:ring-ring"><option value="" disabled>Pilih kategori</option>{categories.map(category => <option key={category} value={category}>{category}</option>)}</select>{categories.length === 0 && <p className="mt-1 text-[10px] text-muted-foreground">Tambahkan kategori terlebih dahulu di pengelolaan kategori artikel.</p>}</div>
+          <div><label htmlFor="article-read-time" className="mb-1.5 block text-xs font-semibold">Estimasi baca</label><select id="article-read-time" name="readTime" required defaultValue={article?.readTime ?? "4 menit membaca"} className="h-10 w-full rounded-lg border border-input bg-background px-3 text-xs outline-none focus:ring-2 focus:ring-ring">{[1,2,4,6,8,10,12,14,16,18,20].map(minutes => <option key={minutes} value={`${minutes} menit membaca`}>{minutes} menit membaca</option>)}</select></div>
         </Card>
       </div>
       <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start"><Card className="space-y-4 p-5"><h2 className="text-sm font-semibold">Publish</h2><div><label className="mb-1.5 block text-xs font-semibold">Status artikel</label><select name="status" defaultValue={article?.status ?? "draft"} className="h-10 w-full rounded-lg border border-input bg-background px-3 text-xs"><option value="draft">Draft</option><option value="published">Published</option></select></div><button type="submit" className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground hover:opacity-90"><Save size={14}/> Simpan artikel</button><Link href="/articles" target="_blank" className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-border text-xs font-medium hover:bg-muted"><Eye size={14}/> Preview journal</Link></Card></aside>
