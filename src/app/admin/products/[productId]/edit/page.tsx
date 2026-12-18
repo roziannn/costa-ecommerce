@@ -96,6 +96,9 @@ export default async function EditProductPage({
               <div><Label htmlFor="description" className={labelClass}>Description</Label><Textarea id="description" name="description" rows={5} maxLength={10000} defaultValue={product.description ?? ""} className="mt-2 min-h-28"/></div>
             </div>
           </Card>
+          <Card className="rounded-lg border border-border bg-card text-card-foreground p-4">
+            <ProductImageManager productId={product.id} initialImages={imageRows} publicBaseUrl={process.env.TIGRIS_PUBLIC_BASE_URL ?? ""}/>
+          </Card>
           <Card className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
             <h2 className="text-sm font-semibold text-foreground">Pricing</h2>
             <div className="mt-5 max-w-sm">
@@ -126,9 +129,6 @@ export default async function EditProductPage({
               <Button type="submit" className="w-full">Save changes</Button>
               <Link href="/admin/products" className={buttonVariants({ variant: "outline", className: "w-full text-muted-foreground" })}>Cancel</Link>
             </div>
-          </Card>
-          <Card className="rounded-lg border border-border bg-card text-card-foreground p-4">
-            <ProductImageManager productId={product.id} initialImages={imageRows} publicBaseUrl={process.env.TIGRIS_PUBLIC_BASE_URL ?? ""}/>
           </Card>
         </aside>
       </form>
