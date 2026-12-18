@@ -47,3 +47,30 @@ export const orderRatings = pgTable("CORE_OrderRatings", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [uniqueIndex("CORE_OrderRatings_order_uq").on(t.orderId), index("CORE_OrderRatings_store_date_idx").on(t.storeId, t.createdAt)]);
+
+
+export const analyticsEvents = pgTable("CORE_AnalyticsEvents", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  storeId: uuid("store_id").notNull().references(() => stores.id, { onDelete: "cascade" }),
+  visitorId: varchar("visitor_id", { length: 64 }).notNull(),
+  sessionId: varchar("session_id", { length: 64 }).notNull(),
+  eventName: varchar("event_name", { length: 64 }).notNull().default("page_view"),
+  pagePath: text("page_path").notNull(),
+  pageTitle: text("page_title"),
+  referrer: text("referrer"),
+  source: varchar("source", { length: 160 }),
+  medium: varchar("medium", { length: 120 }),
+  campaign: varchar("campaign", { length: 180 }),
+  deviceType: varchar("device_type", { length: 24 }),
+  browser: varchar("browser", { length: 80 }),
+  operatingSystem: varchar("operating_system", { length: 80 }),
+  country: varchar("country", { length: 2 }),
+  region: varchar("region", { length: 120 }),
+  metadata: jsonb("metadata").default({}).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  index("CORE_AnalyticsEvents_store_date_idx").on(t.storeId, t.createdAt),
+  index("CORE_AnalyticsEvents_store_visitor_idx").on(t.storeId, t.visitorId, t.createdAt),
+  index("CORE_AnalyticsEvents_store_session_idx").on(t.storeId, t.sessionId, t.createdAt),
+  index("CORE_AnalyticsEvents_store_path_idx").on(t.storeId, t.pagePath),
+]);
