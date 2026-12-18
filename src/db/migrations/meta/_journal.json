@@ -50,6 +50,13 @@
       "when": 1797600000000,
       "tag": "0006_storefront_analytics",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797610000000,
+      "tag": "0007_articles_cms",
+      "breakpoints": true
     }
   ]
 }
