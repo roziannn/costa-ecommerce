@@ -41,7 +41,8 @@ export function createTigrisUploadUrl(key: string, contentType: string) {
   const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, "");
   const date = amzDate.slice(0, 8);
   const scope = `${date}/${region}/${service}/aws4_request`;
-  const path = `/${encodeURIComponent(cfg.bucket)}/${encodePath(key)}`;
+  const path = `/${encodePath(key)}`;
+  const host = `${cfg.bucket}.${cfg.endpoint.host}`;
   const credential = `${cfg.accessKey}/${scope}`;
   const params: Record<string, string> = {
     "X-Amz-Algorithm": algorithm,
@@ -52,11 +53,11 @@ export function createTigrisUploadUrl(key: string, contentType: string) {
   };
   const query = Object.entries(params).sort(([a], [b]) => a.localeCompare(b))
     .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join("&");
-  const canonicalHeaders = `content-type:${contentType.trim()}\nhost:${cfg.endpoint.host}\n`;
+  const canonicalHeaders = `content-type:${contentType.trim()}\nhost:${host}\n`;
   const canonicalRequest = ["PUT", path, query, canonicalHeaders, "content-type;host", "UNSIGNED-PAYLOAD"].join("\n");
   const stringToSign = [algorithm, amzDate, scope, sha256(canonicalRequest)].join("\n");
   const signature = createHmac("sha256", signingKey(cfg.secretKey, date)).update(stringToSign).digest("hex");
-  const url = new URL(`${cfg.endpoint.origin}${path}?${query}&X-Amz-Signature=${signature}`);
+  const url = new URL(`https://${host}${path}?${query}&X-Amz-Signature=${signature}`);
   return { uploadUrl: url.toString(), publicUrl: `${cfg.publicBaseUrl}/${key.split("/").map(encodeURIComponent).join("/")}` };
 }
 
@@ -71,14 +72,15 @@ export async function deleteTigrisObject(key: string) {
   const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, "");
   const date = amzDate.slice(0, 8);
   const scope = `${date}/${region}/${service}/aws4_request`;
-  const path = `/${encodeURIComponent(cfg.bucket)}/${encodePath(key)}`;
-  const canonicalHeaders = `host:${cfg.endpoint.host}\nx-amz-content-sha256:UNSIGNED-PAYLOAD\nx-amz-date:${amzDate}\n`;
+  const path = `/${encodePath(key)}`;
+  const host = `${cfg.bucket}.${cfg.endpoint.host}`;
+  const canonicalHeaders = `host:${host}\nx-amz-content-sha256:UNSIGNED-PAYLOAD\nx-amz-date:${amzDate}\n`;
   const signedHeaders = "host;x-amz-content-sha256;x-amz-date";
   const canonicalRequest = ["DELETE", path, "", canonicalHeaders, signedHeaders, "UNSIGNED-PAYLOAD"].join("\n");
   const stringToSign = [algorithm, amzDate, scope, sha256(canonicalRequest)].join("\n");
   const signature = createHmac("sha256", signingKey(cfg.secretKey, date)).update(stringToSign).digest("hex");
   const authorization = `${algorithm} Credential=${cfg.accessKey}/${scope}, SignedHeaders=${signedHeaders}, Signature=${signature}`;
-  const response = await fetch(`${cfg.endpoint.origin}${path}`, {
+  const response = await fetch(`https://${host}${path}`, {
     method: "DELETE",
     headers: { Authorization: authorization, "x-amz-date": amzDate, "x-amz-content-sha256": "UNSIGNED-PAYLOAD" },
   });
