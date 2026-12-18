@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import EditCategoryModal from "@/components/admin/edit-category-modal";
 import AddCategoryModal from "@/components/admin/add-category-modal";
+import AdminFlashMessage from "@/components/admin/admin-flash-message";
 
 type SearchParams = Promise<{ q?: string; page?: string; created?: string; updated?: string; error?: string }>;
 type CategoryRow = { id: string; name: string; slug: string; description: string | null; parentId: string | null; isActive: boolean; createdAt: Date; updatedAt: Date };
@@ -79,9 +80,9 @@ export default async function CategoriesPage({ searchParams }: { searchParams: S
         <AddCategoryModal parentCategories={parentRows}/>
       </div>
 
-      {params.created && <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-700">Category created successfully.</div>}
-      {params.updated && <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-700">Category status updated.</div>}
-      {params.error && <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-700">{errors[params.error] ?? "Unable to process category."}</div>}
+      {params.created && <AdminFlashMessage message="Kategori berhasil dibuat."/>}
+      {params.updated && <AdminFlashMessage message="Kategori berhasil diperbarui."/>}
+      {params.error && <AdminFlashMessage variant="error" message={errors[params.error] ?? "Gagal memproses kategori."}/>}
 
       <AdminDataTable
         rows={rows as CategoryRow[]} columns={columns} page={currentPage} totalPages={totalPages} totalCount={totalCount}
