@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { and, asc, eq, ne } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { auth } from "@clerk/nextjs/server";
 
 import { db } from "@/db/client";
@@ -39,8 +39,8 @@ export async function POST(request: NextRequest) {
     }
     const [last] = await db.select({ sortOrder: productImages.sortOrder }).from(productImages)
       .where(and(eq(productImages.productId, productId), eq(productImages.storeId, storeId)))
-      .orderBy(asc(productImages.sortOrder)).limit(1);
-    const sortOrder = kind === "thumbnail" ? "-1" : String(Math.max(0, ...([] as number[]), Number(last?.sortOrder ?? -1) + 1));
+      .orderBy(desc(productImages.sortOrder)).limit(1);
+    const sortOrder = kind === "thumbnail" ? "-1" : String(Math.max(0, Number(last?.sortOrder ?? -1) + 1));
     const [saved] = await db.insert(productImages).values({
       storeId, productId, url: getTigrisPublicUrl(key),
       altText: String(body.altText ?? "").trim().slice(0, 255) || null,
