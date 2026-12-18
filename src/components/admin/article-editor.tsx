@@ -110,9 +110,9 @@ export default function ArticleEditor({ article, error = "" }: {
             <input type="hidden" name="content" value={content}/>
             <div className="overflow-hidden rounded-xl border border-input bg-background focus-within:ring-2 focus-within:ring-ring">
               <div className="flex flex-wrap items-center gap-1 border-b border-border bg-muted/40 p-2">
-                <button type="button" title="Bold" aria-label="Bold" disabled={!editor} onClick={() => editor?.chain().focus().toggleBold().run()} className={buttonClass}><Bold size={15}/></button>
-                <button type="button" title="Italic" aria-label="Italic" disabled={!editor} onClick={() => editor?.chain().focus().toggleItalic().run()} className={buttonClass}><Italic size={15}/></button>
-                <button type="button" title="Underline" aria-label="Underline" disabled={!editor} onClick={() => editor?.chain().focus().toggleUnderline().run()} className={buttonClass}><UnderlineIcon size={15}/></button>
+                <button type="button" onMouseDown={event => event.preventDefault()} title="Bold" aria-label="Bold" disabled={!editor} onClick={() => editor?.chain().focus().toggleBold().run()} className={buttonClass}><Bold size={15}/></button>
+                <button type="button" onMouseDown={event => event.preventDefault()} title="Italic" aria-label="Italic" disabled={!editor} onClick={() => editor?.chain().focus().toggleItalic().run()} className={buttonClass}><Italic size={15}/></button>
+                <button type="button" onMouseDown={event => event.preventDefault()} title="Underline" aria-label="Underline" disabled={!editor} onClick={() => editor?.chain().focus().toggleUnderline().run()} className={buttonClass}><UnderlineIcon size={15}/></button>
                 <span className="mx-1 h-5 border-l border-border"/>
                 <button type="button" title="Heading 1" aria-label="Heading 1" disabled={!editor} onMouseDown={event => event.preventDefault()} onClick={() => editor?.chain().focus().setHeading({ level: 1 }).run()} className={`${buttonClass} ${editor?.isActive("heading",{level:1}) ? "bg-background text-foreground shadow-sm" : ""}`}><Heading1 size={15}/></button>
                 <button type="button" title="Heading 2" aria-label="Heading 2" disabled={!editor} onMouseDown={event => event.preventDefault()} onClick={() => editor?.chain().focus().setHeading({ level: 2 }).run()} className={`${buttonClass} ${editor?.isActive("heading",{level:2}) ? "bg-background text-foreground shadow-sm" : ""}`}><Heading2 size={15}/></button>
@@ -132,14 +132,14 @@ export default function ArticleEditor({ article, error = "" }: {
                   <option value="10px">10</option><option value="12px">12</option><option value="14px">14</option><option value="16px">16</option><option value="18px">18</option><option value="20px">20</option><option value="24px">24</option><option value="28px">28</option><option value="32px">32</option><option value="36px">36</option><option value="48px">48</option>
                 </select>
                 <span className="mx-1 h-5 border-l border-border"/>
-                <button type="button" title="Bullet list" aria-label="Bullet list" disabled={!editor} onClick={() => editor?.chain().focus().toggleBulletList().run()} className={buttonClass}><List size={15}/></button>
-                <button type="button" title="Numbered list" aria-label="Numbered list" disabled={!editor} onClick={() => editor?.chain().focus().toggleOrderedList().run()} className={buttonClass}><ListOrdered size={15}/></button>
-                <button type="button" title="Quote" aria-label="Quote" disabled={!editor} onClick={() => editor?.chain().focus().toggleBlockquote().run()} className={buttonClass}><Quote size={15}/></button>
-                <button type="button" title="Insert link" aria-label="Insert link" disabled={!editor} onClick={insertLink} className={buttonClass}><Link2 size={15}/></button>
-                <button type="button" title="Remove link" aria-label="Remove link" disabled={!editor} onClick={() => editor?.chain().focus().unsetLink().run()} className={buttonClass}><Unlink size={15}/></button>
+                <button type="button" onMouseDown={event => event.preventDefault()} title="Bullet list" aria-label="Bullet list" disabled={!editor} onClick={() => editor?.chain().focus().toggleBulletList().run()} className={buttonClass}><List size={15}/></button>
+                <button type="button" onMouseDown={event => event.preventDefault()} title="Numbered list" aria-label="Numbered list" disabled={!editor} onClick={() => editor?.chain().focus().toggleOrderedList().run()} className={buttonClass}><ListOrdered size={15}/></button>
+                <button type="button" onMouseDown={event => event.preventDefault()} title="Quote" aria-label="Quote" disabled={!editor} onClick={() => editor?.chain().focus().toggleBlockquote().run()} className={buttonClass}><Quote size={15}/></button>
+                <button type="button" onMouseDown={event => event.preventDefault()} title="Insert link" aria-label="Insert link" disabled={!editor} onClick={insertLink} className={buttonClass}><Link2 size={15}/></button>
+                <button type="button" onMouseDown={event => event.preventDefault()} title="Remove link" aria-label="Remove link" disabled={!editor} onClick={() => editor?.chain().focus().unsetLink().run()} className={buttonClass}><Unlink size={15}/></button>
                 <span className="mx-1 h-5 border-l border-border"/>
-                <button type="button" title="Undo" aria-label="Undo" disabled={!editor?.can().undo()} onClick={() => editor?.chain().focus().undo().run()} className={buttonClass}><Undo2 size={15}/></button>
-                <button type="button" title="Redo" aria-label="Redo" disabled={!editor?.can().redo()} onClick={() => editor?.chain().focus().redo().run()} className={buttonClass}><Redo2 size={15}/></button>
+                <button type="button" onMouseDown={event => event.preventDefault()} title="Undo" aria-label="Undo" disabled={!editor?.can().undo()} onClick={() => editor?.chain().focus().undo().run()} className={buttonClass}><Undo2 size={15}/></button>
+                <button type="button" onMouseDown={event => event.preventDefault()} title="Redo" aria-label="Redo" disabled={!editor?.can().redo()} onClick={() => editor?.chain().focus().redo().run()} className={buttonClass}><Redo2 size={15}/></button>
               </div>
               <EditorContent editor={editor}/>
               <div className="border-t border-border px-4 py-2 text-[10px] text-muted-foreground">Format teks, heading, daftar, kutipan, dan tautan. Perubahan tersimpan saat artikel disimpan.</div>
