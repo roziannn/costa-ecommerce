@@ -37,7 +37,7 @@ export default async function EditProductPage({
   searchParams,
 }: {
   params: Promise<{ productId: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; created?: string }>;
 }) {
   const [{ productId }, query, storeId] = await Promise.all([params, searchParams, getStoreId()]);
   const [product] = await db.select().from(products)
@@ -83,6 +83,7 @@ export default async function EditProductPage({
           <p className="mt-0.5 text-sm text-muted-foreground">Update product information, pricing, and stock.</p>
         </div>
       </div>
+      {query.created && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Produk berhasil dibuat. Sekarang tambahkan thumbnail dan foto gallery produk.</div>}
       {query.error && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{errors[query.error] ?? "Unable to update product."}</div>}
 
       <form action={updateProduct} className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
