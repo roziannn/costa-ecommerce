@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
 function getOrCreate(key: string, storage: Storage) {
@@ -11,11 +11,16 @@ function getOrCreate(key: string, storage: Storage) {
 
 export default function StorefrontAnalyticsTracker() {
   const pathname = usePathname();
+  const lastTrackedPage = useRef("");
 
   useEffect(() => {
     if (!pathname || pathname.startsWith("/admin") || pathname.startsWith("/api")
       || pathname.startsWith("/account") || pathname.startsWith("/checkout")
       || pathname.startsWith("/sign-in") || pathname.startsWith("/sign-up")) return;
+
+    const pageKey = pathname + window.location.search;
+    if (lastTrackedPage.current === pageKey) return;
+    lastTrackedPage.current = pageKey;
 
     try {
       const visitorId = getOrCreate("costa_analytics_visitor", window.localStorage);
