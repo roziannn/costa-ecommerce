@@ -1,4 +1,5 @@
 import { and, count, desc, eq, gte, lt, sum } from "drizzle-orm";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import {
   ArrowUpRight,
   CalendarDays,
@@ -134,7 +135,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
   const startDateInput = inputDate(rangeStart);
   const endDateInput = inputDate(rangeEnd);
   const rangeDays = Math.max(1, Math.floor((rangeEnd.getTime() - rangeStart.getTime()) / 86400000) + 1);
-  const dateFilter = (column: typeof orders.createdAt) => and(gte(column, rangeStart), lt(column, rangeEndExclusive));
+  const dateFilter = (column: AnyPgColumn) => and(gte(column, rangeStart), lt(column, rangeEndExclusive));
 
   const [
     [productCount],
