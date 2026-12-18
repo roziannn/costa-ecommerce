@@ -156,17 +156,17 @@ export default function ArticleEditor({ article, error = "" }: {
       <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start"><Card className="space-y-4 p-5"><h2 className="text-sm font-semibold">Publish</h2><div><label className="mb-1.5 block text-xs font-semibold">Status artikel</label><select name="status" defaultValue={article?.status ?? "draft"} className="h-10 w-full rounded-lg border border-input bg-background px-3 text-xs"><option value="draft">Draft</option><option value="published">Published</option></select></div><button type="submit" className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground hover:opacity-90"><Save size={14}/> Simpan artikel</button><Link href="/articles" target="_blank" className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-border text-xs font-medium hover:bg-muted"><Eye size={14}/> Preview journal</Link></Card></aside>
     </form>
     <style jsx global>{`
-      .article-tiptap-editor .tiptap { min-height: 420px; outline: none; }
-      .article-tiptap-editor .tiptap p { margin: .5rem 0; }
-      .article-tiptap-editor .tiptap h1 { font-size: 2rem; font-weight: 700; line-height: 1.25; margin: 1.5rem 0 .75rem; }
-      .article-tiptap-editor .tiptap h2 { display: block; font-size: 1.5rem; font-weight: 600; line-height: 1.35; margin: 1.25rem 0 .5rem; }
-      .article-tiptap-editor .tiptap h3 { display: block; font-size: 1.2rem; font-weight: 600; line-height: 1.4; margin: 1rem 0 .5rem; }
-      .article-tiptap-editor .tiptap ul, .article-tiptap-editor .tiptap ul[data-type="bulletList"] { display: block; list-style: disc !important; list-style-type: disc !important; padding-left: 1.75rem; margin: .75rem 0; }
-      .article-tiptap-editor .tiptap li { display: list-item; }
-      .article-tiptap-editor .tiptap li p { margin: .15rem 0; }
-      .article-tiptap-editor .tiptap ol { list-style: decimal; padding-left: 1.5rem; margin: .75rem 0; }
-      .article-tiptap-editor .tiptap blockquote { border-left: 3px solid #a1a1aa; padding-left: 1rem; color: #71717a; margin: 1rem 0; }
-      .article-tiptap-editor .tiptap a { color: #2563eb; text-decoration: underline; }
+      .article-tiptap-editor.tiptap { min-height: 420px; outline: none; }
+      .article-tiptap-editor.tiptap p { margin: .5rem 0; }
+      .article-tiptap-editor.tiptap h1 { font-size: 2rem; font-weight: 700; line-height: 1.25; margin: 1.5rem 0 .75rem; }
+      .article-tiptap-editor.tiptap h2 { display: block; font-size: 1.5rem; font-weight: 600; line-height: 1.35; margin: 1.25rem 0 .5rem; }
+      .article-tiptap-editor.tiptap h3 { display: block; font-size: 1.2rem; font-weight: 600; line-height: 1.4; margin: 1rem 0 .5rem; }
+      .article-tiptap-editor.tiptap ul, .article-tiptap-editor.tiptap ul[data-type="bulletList"] { display: block; list-style: disc !important; list-style-type: disc !important; padding-left: 1.75rem; margin: .75rem 0; }
+      .article-tiptap-editor.tiptap li { display: list-item; }
+      .article-tiptap-editor.tiptap li p { margin: .15rem 0; }
+      .article-tiptap-editor.tiptap ol { list-style: decimal; padding-left: 1.5rem; margin: .75rem 0; }
+      .article-tiptap-editor.tiptap blockquote { border-left: 3px solid #a1a1aa; padding-left: 1rem; color: #71717a; margin: 1rem 0; }
+      .article-tiptap-editor.tiptap a { color: #2563eb; text-decoration: underline; }
     `}</style>
   </div>;
 }
