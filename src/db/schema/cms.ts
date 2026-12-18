@@ -33,3 +33,24 @@ export const navigationItems = pgTable("CORE_NavigationItems", {
   parentId: uuid("parent_id"), label: varchar("label", { length: 120 }).notNull(), href: text("href").notNull(),
   sortOrder: varchar("sort_order", { length: 20 }).default("0").notNull(), isActive: boolean("is_active").default(true).notNull(), ...ts,
 }, (t) => [index("CORE_NavigationItems_menu_order_idx").on(t.menuId, t.sortOrder), foreignKey({ columns: [t.parentId], foreignColumns: [t.id], name: "CORE_NavigationItems_parent_fk" }).onDelete("cascade")]);
+
+
+export const articles = pgTable("CORE_Articles", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  storeId: uuid("store_id").notNull().references(() => stores.id, { onDelete: "cascade" }),
+  title: varchar("title", { length: 220 }).notNull(),
+  slug: varchar("slug", { length: 240 }).notNull(),
+  category: varchar("category", { length: 100 }).notNull().default("Inspiration"),
+  excerpt: text("excerpt"),
+  content: text("content").notNull(),
+  coverImage: text("cover_image"),
+  readTime: varchar("read_time", { length: 40 }).default("4 menit membaca").notNull(),
+  status: varchar("status", { length: 24 }).default("draft").notNull(),
+  publishedAt: timestamp("published_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  uniqueIndex("CORE_Articles_store_slug_uq").on(t.storeId, t.slug),
+  index("CORE_Articles_store_status_idx").on(t.storeId, t.status),
+  index("CORE_Articles_store_updated_idx").on(t.storeId, t.updatedAt),
+]);
