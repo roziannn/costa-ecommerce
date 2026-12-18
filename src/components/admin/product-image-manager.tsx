@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, ImagePlus, Loader2, Star, Trash2, UploadCloud } from "lucide-react";
 
 type ProductImage = { id: string; url: string; altText: string | null; sortOrder: string };
@@ -14,6 +14,12 @@ export default function ProductImageManager({ productId, initialImages, publicBa
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadLabel, setUploadLabel] = useState("");
   const [uploadKind, setUploadKind] = useState<"thumbnail" | "gallery" | null>(null);
+
+  useEffect(() => {
+    if (!message) return;
+    const timeout = window.setTimeout(() => setMessage(""), 3000);
+    return () => window.clearTimeout(timeout);
+  }, [message]);
   const thumbnail = images.find((image) => Number(image.sortOrder) === -1) ?? null;
   const gallery = images.filter((image) => Number(image.sortOrder) !== -1)
     .sort((a, b) => Number(a.sortOrder) - Number(b.sortOrder));
@@ -26,8 +32,8 @@ export default function ProductImageManager({ productId, initialImages, publicBa
       for (const [fileIndex, file] of selected.entries()) {
         setUploadProgress(0);
         setUploadLabel(selected.length > 1 ? `Mengunggah ${fileIndex + 1} dari ${selected.length}: ${file.name}` : `Mengunggah: ${file.name}`);
-        if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type) || file.size > 8 * 1024 * 1024) {
-          throw new Error("Gunakan JPG, PNG, WebP, atau AVIF maksimal 8 MB per gambar.");
+        if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type) || file.size > 2 * 1024 * 1024) {
+          throw new Error("File harus berupa gambar JPG, PNG, WebP, atau AVIF dengan ukuran maksimal 2 MB.");
         }
         const signedResponse = await fetch("/api/admin/products/images/upload", {
           method: "POST", headers: { "Content-Type": "application/json" },
@@ -96,6 +102,7 @@ export default function ProductImageManager({ productId, initialImages, publicBa
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || "Gagal menghapus gambar.");
       setImages((current) => current.filter((item) => item.id !== image.id));
+      setMessage("Gambar berhasil dihapus.");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Gagal menghapus gambar."); }
     finally { setBusy(false); }
   }
@@ -166,7 +173,7 @@ export default function ProductImageManager({ productId, initialImages, publicBa
           </div>)}
         </div> : <div className="mt-4 flex h-32 flex-col items-center justify-center rounded-lg border border-dashed bg-muted/30 text-muted-foreground"><ImagePlus size={22}/><p className="mt-2 text-xs">Belum ada gambar gallery</p></div>}
       </section>
-      <p className="text-xs text-muted-foreground">Format JPG, PNG, WebP, AVIF · Maksimal 8 MB per gambar.</p>
+      <p className="text-xs text-muted-foreground">Hanya gambar JPG, PNG, WebP, atau AVIF · Maksimal 2 MB per gambar.</p>
       {message && <p role="status" className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">{message}</p>}
     </div>
   );
