@@ -53,7 +53,6 @@ export default function ArticleEditor({ article, error = "" }: {
       StarterKit,
       Underline,
       TextStyle,
-      TextStyle,
       LinkExtension.configure({
         openOnClick: false,
         autolink: true,
