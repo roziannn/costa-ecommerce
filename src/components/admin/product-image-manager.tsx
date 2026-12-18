@@ -11,6 +11,8 @@ export default function ProductImageManager({ productId, initialImages, publicBa
   const [images, setImages] = useState(initialImages);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadLabel, setUploadLabel] = useState("");
   const thumbnail = images.find((image) => Number(image.sortOrder) === -1) ?? null;
   const gallery = images.filter((image) => Number(image.sortOrder) !== -1)
     .sort((a, b) => Number(a.sortOrder) - Number(b.sortOrder));
@@ -30,8 +32,25 @@ export default function ProductImageManager({ productId, initialImages, publicBa
         });
         const signed = await signedResponse.json();
         if (!signedResponse.ok) throw new Error(signed.message || "Gagal menyiapkan upload.");
-        const uploaded = await fetch(signed.uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
-        if (!uploaded.ok) throw new Error("Upload ke Tigris gagal. Periksa konfigurasi bucket dan CORS.");
+        await new Promise<void>((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open("PUT", signed.uploadUrl);
+          xhr.setRequestHeader("Content-Type", file.type);
+          xhr.upload.addEventListener("progress", (event) => {
+            if (event.lengthComputable) setUploadProgress(Math.round((event.loaded / event.total) * 100));
+          });
+          xhr.addEventListener("load", () => {
+            if (xhr.status >= 200 && xhr.status < 300) {
+              setUploadProgress(100);
+              resolve();
+            } else {
+              reject(new Error(`Upload ke Tigris gagal (HTTP ${xhr.status}). Periksa izin bucket dan konfigurasi CORS.`));
+            }
+          });
+          xhr.addEventListener("error", () => reject(new Error("Upload ke Tigris gagal. Periksa koneksi, izin bucket, dan konfigurasi CORS.")));
+          xhr.addEventListener("abort", () => reject(new Error("Upload dibatalkan.")));
+          xhr.send(file);
+        });
         const savedResponse = await fetch("/api/admin/products/images", {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ productId, key: signed.key, kind, altText: file.name.replace(/\.[^.]+$/, "") }),
@@ -80,6 +99,18 @@ export default function ProductImageManager({ productId, initialImages, publicBa
 
   return (
     <div className="space-y-5">
+      {busy && uploadLabel && (
+        <div className="rounded-xl border border-border bg-muted/30 p-3" role="status" aria-live="polite">
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <p className="min-w-0 truncate text-xs font-medium">{uploadLabel}</p>
+            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{uploadProgress}%</span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Upload progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadProgress}>
+            <div className="h-full rounded-full bg-primary transition-[width] duration-150 ease-out" style={{ width: `${uploadProgress}%` }}/>
+          </div>
+          <p className="mt-2 text-[11px] text-muted-foreground">Jangan tutup halaman sampai proses upload selesai.</p>
+        </div>
+      )}
       <section className="rounded-xl border border-border p-4">
         <div className="flex items-center justify-between gap-3">
           <div><h3 className="text-sm font-semibold">Thumbnail utama</h3><p className="mt-1 text-xs text-muted-foreground">Gambar utama yang mewakili produk.</p></div>
