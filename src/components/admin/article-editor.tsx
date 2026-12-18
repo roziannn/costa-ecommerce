@@ -7,9 +7,11 @@ import { Mark } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import LinkExtension from "@tiptap/extension-link";
 import Underline from "@tiptap/extension-underline";
+import TextAlign from "@tiptap/extension-text-align";
 import {
   ArrowLeft, Eye, Save, Link2, Bold, Italic, Underline as UnderlineIcon,
   List, ListOrdered, Heading1, Heading2, Heading3, Quote, Undo2, Redo2, Unlink,
+  AlignLeft, AlignCenter, AlignRight, AlignJustify,
 } from "lucide-react";
 import { saveArticle } from "@/app/admin/articles/actions";
 import { Card } from "@/components/ui/card";
@@ -55,6 +57,7 @@ export default function ArticleEditor({ article, error = "" }: {
       StarterKit.configure({ link: false, underline: false }),
       Underline,
       TextStyle,
+      TextAlign.configure({ types: ["heading", "paragraph"] }),
       LinkExtension.configure({
         openOnClick: false,
         autolink: true,
@@ -149,6 +152,11 @@ export default function ArticleEditor({ article, error = "" }: {
                   <option value="">Ukuran</option>
                   <option value="10px">10</option><option value="12px">12</option><option value="14px">14</option><option value="16px">16</option><option value="18px">18</option><option value="20px">20</option><option value="24px">24</option><option value="28px">28</option><option value="32px">32</option><option value="36px">36</option><option value="48px">48</option>
                 </select>
+                <span className="mx-1 h-5 border-l border-border"/>
+                <button type="button" onMouseDown={event => event.preventDefault()} title="Rata kiri" aria-label="Rata kiri" disabled={!editor} onClick={() => editor?.chain().focus().setTextAlign("left").run()} className={`${buttonClass} ${editor?.isActive({ textAlign: "left" }) ? "bg-background text-foreground shadow-sm" : ""}`}><AlignLeft size={15}/></button>
+                <button type="button" onMouseDown={event => event.preventDefault()} title="Rata tengah" aria-label="Rata tengah" disabled={!editor} onClick={() => editor?.chain().focus().setTextAlign("center").run()} className={`${buttonClass} ${editor?.isActive({ textAlign: "center" }) ? "bg-background text-foreground shadow-sm" : ""}`}><AlignCenter size={15}/></button>
+                <button type="button" onMouseDown={event => event.preventDefault()} title="Rata kanan" aria-label="Rata kanan" disabled={!editor} onClick={() => editor?.chain().focus().setTextAlign("right").run()} className={`${buttonClass} ${editor?.isActive({ textAlign: "right" }) ? "bg-background text-foreground shadow-sm" : ""}`}><AlignRight size={15}/></button>
+                <button type="button" onMouseDown={event => event.preventDefault()} title="Rata kiri-kanan" aria-label="Rata kiri-kanan" disabled={!editor} onClick={() => editor?.chain().focus().setTextAlign("justify").run()} className={`${buttonClass} ${editor?.isActive({ textAlign: "justify" }) ? "bg-background text-foreground shadow-sm" : ""}`}><AlignJustify size={15}/></button>
                 <span className="mx-1 h-5 border-l border-border"/>
                 <button type="button" onMouseDown={event => event.preventDefault()} title="Bullet list" aria-label="Bullet list" disabled={!editor} onClick={() => { if (!editor) return; editor.chain().focus().toggleBulletList().run(); }} className={`${buttonClass} ${editor?.isActive("bulletList") ? "bg-background text-foreground shadow-sm" : ""}`}><List size={15}/></button>
                 <button type="button" onMouseDown={event => event.preventDefault()} title="Numbered list" aria-label="Numbered list" disabled={!editor} onClick={() => editor?.chain().focus().toggleOrderedList().run()} className={buttonClass}><ListOrdered size={15}/></button>
