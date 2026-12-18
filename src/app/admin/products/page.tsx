@@ -10,6 +10,7 @@ import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import AdminDataTable, { type AdminTableColumn } from "@/components/admin/admin-data-table";
 import ProductFilters from "@/components/admin/product-filters";
+import AdminFlashMessage from "@/components/admin/admin-flash-message";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
@@ -90,7 +91,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
           <Plus size={15} /> Add product
         </Link>
       </div>
-      {(params.created || params.updated) && <div className="rounded-lg border border-border bg-muted px-4 py-2.5 text-xs text-foreground">{params.created ? "Product created successfully." : "Product updated successfully."}</div>}
+      {(params.created || params.updated) && <AdminFlashMessage message={params.created ? "Produk berhasil dibuat." : "Produk berhasil diperbarui."}/>}
       <AdminDataTable
         rows={rows as ProductRow[]} columns={columns} page={currentPage} totalPages={totalPages} totalCount={totalCount}
         basePath="/admin/products" query={query} status={status} sort={sort} minWidth="1200px"
