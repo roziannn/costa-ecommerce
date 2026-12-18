@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import ThemeInitializer from "@/components/theme-initializer";
 import NavigationProgress from "@/components/navigation-progress";
+import StorefrontAnalyticsTracker from "@/components/analytics/storefront-analytics-tracker";
 
 export const metadata: Metadata = {
   title: "Costa Ecommerce",
@@ -17,6 +18,7 @@ export default function RootLayout({
     <html lang="id" suppressHydrationWarning>
       <body>
         <NavigationProgress />
+        <StorefrontAnalyticsTracker />
         <ThemeInitializer />
         <ClerkProvider>{children}</ClerkProvider>
       </body>
