@@ -140,7 +140,7 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
           <Card className="rounded-lg border-dashed p-5">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted text-muted-foreground"><ImagePlus size={19}/></div>
             <h2 className="mt-3 text-sm font-semibold text-foreground">Product images</h2>
-            <p className="mt-1 text-xs leading-5 text-muted-foreground">Image upload will be added in the next product-management iteration.</p>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">Simpan produk terlebih dahulu. Setelah tersimpan, kamu bisa mengunggah thumbnail utama dan beberapa foto gallery di halaman edit produk.</p>
           </Card>
         </aside>
       </form>
