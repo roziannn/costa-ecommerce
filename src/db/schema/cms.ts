@@ -54,3 +54,17 @@ export const articles = pgTable("CORE_Articles", {
   index("CORE_Articles_store_status_idx").on(t.storeId, t.status),
   index("CORE_Articles_store_updated_idx").on(t.storeId, t.updatedAt),
 ]);
+
+
+export const articleCategories = pgTable("CORE_ArticleCategories", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  storeId: uuid("store_id").notNull().references(() => stores.id, { onDelete: "cascade" }),
+  name: varchar("name", { length: 100 }).notNull(),
+  slug: varchar("slug", { length: 120 }).notNull(),
+  description: text("description"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  uniqueIndex("CORE_ArticleCategories_store_slug_uq").on(t.storeId, t.slug),
+  index("CORE_ArticleCategories_store_idx").on(t.storeId),
+]);
