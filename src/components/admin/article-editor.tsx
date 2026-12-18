@@ -50,7 +50,7 @@ export default function ArticleEditor({ article, error = "" }: {
 
   const editor = useEditor({
     extensions: [
-      StarterKit,
+      StarterKit.configure({ link: false, underline: false }),
       Underline,
       TextStyle,
       LinkExtension.configure({
@@ -132,7 +132,7 @@ export default function ArticleEditor({ article, error = "" }: {
                   <option value="10px">10</option><option value="12px">12</option><option value="14px">14</option><option value="16px">16</option><option value="18px">18</option><option value="20px">20</option><option value="24px">24</option><option value="28px">28</option><option value="32px">32</option><option value="36px">36</option><option value="48px">48</option>
                 </select>
                 <span className="mx-1 h-5 border-l border-border"/>
-                <button type="button" onMouseDown={event => event.preventDefault()} title="Bullet list" aria-label="Bullet list" disabled={!editor} onClick={() => { if (!editor) return; editor.chain().focus().toggleList("bulletList", "listItem").run(); }} className={`${buttonClass} ${editor?.isActive("bulletList") ? "bg-background text-foreground shadow-sm" : ""}`}><List size={15}/></button>
+                <button type="button" onMouseDown={event => event.preventDefault()} title="Bullet list" aria-label="Bullet list" disabled={!editor} onClick={() => { if (!editor) return; editor.chain().focus().toggleBulletList().run(); }} className={`${buttonClass} ${editor?.isActive("bulletList") ? "bg-background text-foreground shadow-sm" : ""}`}><List size={15}/></button>
                 <button type="button" onMouseDown={event => event.preventDefault()} title="Numbered list" aria-label="Numbered list" disabled={!editor} onClick={() => editor?.chain().focus().toggleOrderedList().run()} className={buttonClass}><ListOrdered size={15}/></button>
                 <button type="button" onMouseDown={event => event.preventDefault()} title="Quote" aria-label="Quote" disabled={!editor} onClick={() => editor?.chain().focus().toggleBlockquote().run()} className={buttonClass}><Quote size={15}/></button>
                 <button type="button" onMouseDown={event => event.preventDefault()} title="Insert link" aria-label="Insert link" disabled={!editor} onClick={insertLink} className={buttonClass}><Link2 size={15}/></button>
@@ -158,9 +158,12 @@ export default function ArticleEditor({ article, error = "" }: {
     <style jsx global>{`
       .article-tiptap-editor .tiptap { min-height: 420px; outline: none; }
       .article-tiptap-editor .tiptap p { margin: .5rem 0; }
-      .article-tiptap-editor .tiptap h1 { font-size: 2rem; font-weight: 700; line-height: 1.25; margin: 1.5rem 0 .75rem; }\n      .article-tiptap-editor .tiptap h2 { display: block; font-size: 1.5rem; font-weight: 600; line-height: 1.35; margin: 1.25rem 0 .5rem; }
+      .article-tiptap-editor .tiptap h1 { font-size: 2rem; font-weight: 700; line-height: 1.25; margin: 1.5rem 0 .75rem; }
+      .article-tiptap-editor .tiptap h2 { display: block; font-size: 1.5rem; font-weight: 600; line-height: 1.35; margin: 1.25rem 0 .5rem; }
       .article-tiptap-editor .tiptap h3 { display: block; font-size: 1.2rem; font-weight: 600; line-height: 1.4; margin: 1rem 0 .5rem; }
-      .article-tiptap-editor .tiptap ul, .article-tiptap-editor .tiptap ul[data-type="bulletList"] { display: block; list-style: disc !important; list-style-type: disc !important; padding-left: 1.75rem; margin: .75rem 0; }\n      .article-tiptap-editor .tiptap li { display: list-item; }\n      .article-tiptap-editor .tiptap li p { margin: .15rem 0; }
+      .article-tiptap-editor .tiptap ul, .article-tiptap-editor .tiptap ul[data-type="bulletList"] { display: block; list-style: disc !important; list-style-type: disc !important; padding-left: 1.75rem; margin: .75rem 0; }
+      .article-tiptap-editor .tiptap li { display: list-item; }
+      .article-tiptap-editor .tiptap li p { margin: .15rem 0; }
       .article-tiptap-editor .tiptap ol { list-style: decimal; padding-left: 1.5rem; margin: .75rem 0; }
       .article-tiptap-editor .tiptap blockquote { border-left: 3px solid #a1a1aa; padding-left: 1rem; color: #71717a; margin: 1rem 0; }
       .article-tiptap-editor .tiptap a { color: #2563eb; text-decoration: underline; }
