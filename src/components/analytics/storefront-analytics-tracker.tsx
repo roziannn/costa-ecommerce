@@ -24,7 +24,13 @@ export default function StorefrontAnalyticsTracker() {
 
     try {
       const visitorId = getOrCreate("costa_analytics_visitor", window.localStorage);
-      const sessionId = getOrCreate("costa_analytics_session", window.sessionStorage);
+      const lastActivity = Number(window.sessionStorage.getItem("costa_analytics_last_activity") ?? 0);
+      let sessionId = window.sessionStorage.getItem("costa_analytics_session");
+      if (!sessionId || Date.now() - lastActivity > 30 * 60 * 1000) {
+        sessionId = crypto.randomUUID();
+        window.sessionStorage.setItem("costa_analytics_session", sessionId);
+      }
+      window.sessionStorage.setItem("costa_analytics_last_activity", String(Date.now()));
       const params = new URLSearchParams(window.location.search);
       const payload = {
         visitorId, sessionId,
