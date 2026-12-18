@@ -120,7 +120,7 @@ export default async function EditProductPage({
             </div>
           </Card>
         </div>
-        <aside className="space-y-5">
+        <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
           <Card className="rounded-lg border border-border bg-card text-card-foreground p-5">
             <h2 className="text-sm font-semibold text-foreground">Publish</h2>
             <div className="mt-4"><Label htmlFor="status" className={labelClass}>Product status</Label><Select id="status" name="status" defaultValue={product.status} className={fieldClass}><option value="draft">Draft</option><option value="active">Active</option><option value="archived">Archived</option></Select></div>
