@@ -11,6 +11,7 @@ import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { updateProduct } from "../../actions";
 import DiscountFields from "@/components/admin/discount-fields";
 import ProductImageManager from "@/components/admin/product-image-manager";
+import AdminFlashMessage from "@/components/admin/admin-flash-message";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
@@ -83,8 +84,8 @@ export default async function EditProductPage({
           <p className="mt-0.5 text-sm text-muted-foreground">Update product information, pricing, and stock.</p>
         </div>
       </div>
-      {query.created && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Produk berhasil dibuat. Sekarang tambahkan thumbnail dan foto gallery produk.</div>}
-      {query.error && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{errors[query.error] ?? "Unable to update product."}</div>}
+      {query.created && <AdminFlashMessage message="Produk berhasil dibuat. Sekarang tambahkan thumbnail dan foto gallery produk."/>}
+      {query.error && <AdminFlashMessage variant="error" message={errors[query.error] ?? "Gagal memperbarui produk."}/>}
 
       <form action={updateProduct} className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <input type="hidden" name="productId" value={product.id}/>
