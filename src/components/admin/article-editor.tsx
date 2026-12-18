@@ -52,6 +52,7 @@ export default function ArticleEditor({ article, error = "" }: {
     extensions: [
       StarterKit,
       Underline,
+      TextStyle,
       LinkExtension.configure({
         openOnClick: false,
         autolink: true,
@@ -115,6 +116,20 @@ export default function ArticleEditor({ article, error = "" }: {
                 <span className="mx-1 h-5 border-l border-border"/>
                 <button type="button" title="Heading 2" aria-label="Heading 2" disabled={!editor} onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()} className={`${buttonClass} ${editor?.isActive("heading",{level:2}) ? "bg-background text-foreground shadow-sm" : ""}`}><Heading2 size={15}/></button>
                 <button type="button" title="Heading 3" aria-label="Heading 3" disabled={!editor} onClick={() => editor?.chain().focus().toggleHeading({ level: 3 }).run()} className={`${buttonClass} ${editor?.isActive("heading",{level:3}) ? "bg-background text-foreground shadow-sm" : ""}`}><Heading3 size={15}/></button>
+                <span className="mx-1 h-5 border-l border-border"/>
+                <select aria-label="Jenis font" title="Jenis font" defaultValue="" onChange={event => { const value = event.target.value; if (value) editor?.chain().focus().setMark("textStyle", { fontFamily: value }).run(); }} className="h-8 max-w-[130px] rounded-md border border-input bg-background px-2 text-xs text-foreground">
+                  <option value="">Font</option>
+                  <option value="Arial, sans-serif">Arial</option>
+                  <option value="Georgia, serif">Georgia</option>
+                  <option value="'Times New Roman', serif">Times New Roman</option>
+                  <option value="Verdana, sans-serif">Verdana</option>
+                  <option value="Tahoma, sans-serif">Tahoma</option>
+                  <option value="monospace">Monospace</option>
+                </select>
+                <select aria-label="Ukuran font" title="Ukuran font" defaultValue="" onChange={event => { const value = event.target.value; if (value) editor?.chain().focus().setMark("textStyle", { fontSize: value }).run(); }} className="h-8 w-[92px] rounded-md border border-input bg-background px-2 text-xs text-foreground">
+                  <option value="">Ukuran</option>
+                  <option value="10px">10</option><option value="12px">12</option><option value="14px">14</option><option value="16px">16</option><option value="18px">18</option><option value="20px">20</option><option value="24px">24</option><option value="28px">28</option><option value="32px">32</option><option value="36px">36</option><option value="48px">48</option>
+                </select>
                 <span className="mx-1 h-5 border-l border-border"/>
                 <button type="button" title="Bullet list" aria-label="Bullet list" disabled={!editor} onClick={() => editor?.chain().focus().toggleBulletList().run()} className={buttonClass}><List size={15}/></button>
                 <button type="button" title="Numbered list" aria-label="Numbered list" disabled={!editor} onClick={() => editor?.chain().focus().toggleOrderedList().run()} className={buttonClass}><ListOrdered size={15}/></button>
