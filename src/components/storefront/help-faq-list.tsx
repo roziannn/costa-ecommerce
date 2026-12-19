@@ -15,7 +15,7 @@ function normalize(value: string) {
 }
 
 function highlightMatches(text: string, query: string): ReactNode {
-  const terms = normalize(query).split(/\\s+/).filter(Boolean);
+  const terms = normalize(query).split(" ").filter(Boolean);
   if (!terms.length) return text;
 
   const pattern = terms.join("|");
