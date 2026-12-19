@@ -1,18 +1,15 @@
 "use server";
 
 import { and, eq } from "drizzle-orm";
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { getCustomerSession } from "@/lib/auth/customer-session";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db/client";
 import { orderRatings, orderStatusHistories, orders, stores } from "@/db/schema";
 
 export async function confirmOrderReceived(formData: FormData) {
-  const { userId } = await auth();
-  if (!userId) throw new Error("Silakan masuk untuk mengonfirmasi pesanan.");
-
-  const user = await currentUser();
-  const email = user?.emailAddresses.find((item) => item.id === user.primaryEmailAddressId)?.emailAddress ?? user?.emailAddresses[0]?.emailAddress;
-  if (!email) throw new Error("Email akun tidak ditemukan.");
+  const user = await getCustomerSession();
+  if (!user) throw new Error("Silakan masuk untuk mengonfirmasi pesanan.");
+  const email = user.email;
 
   const orderId = String(formData.get("orderId") ?? "");
   if (!orderId) throw new Error("Pesanan tidak valid.");
@@ -52,11 +49,9 @@ export async function confirmOrderReceived(formData: FormData) {
 
 
 export async function submitOrderRating(orderId: string, rating: number, comment: string) {
-  const { userId } = await auth();
-  if (!userId) throw new Error("Silakan masuk untuk memberi rating.");
-  const user = await currentUser();
-  const email = user?.emailAddresses.find((item) => item.id === user.primaryEmailAddressId)?.emailAddress ?? user?.emailAddresses[0]?.emailAddress;
-  if (!email) throw new Error("Email akun tidak ditemukan.");
+  const user = await getCustomerSession();
+  if (!user) throw new Error("Silakan masuk untuk memberi rating.");
+  const email = user.email;
   if (!orderId || !Number.isInteger(rating) || rating < 1 || rating > 5) throw new Error("Rating tidak valid.");
   const [store] = await db.select({ id: stores.id }).from(stores).where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
   if (!store) throw new Error("Store tidak ditemukan.");
