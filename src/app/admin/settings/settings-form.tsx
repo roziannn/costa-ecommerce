@@ -12,7 +12,7 @@ type Settings = {
   primaryColor: string;
   sidebarColor: string;
   accentColor: string;
-  menuItems: MenuItem[];
+  menuItems: MenuItem[];\n  whatsappNumber: string; instagramUrl: string; tiktokUrl: string; facebookUrl: string; youtubeUrl: string; contactEmail: string;
 };
 
 const menuIconChoices: { value: MenuIcon; label: string; Icon: React.ComponentType<{ size?: number; className?: string }> }[] = [
