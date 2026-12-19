@@ -42,7 +42,7 @@ export async function PUT(request: NextRequest) {
 
     const body = await request.json() as { phone?: unknown };
     const raw = String(body.phone ?? "").trim();
-    const digits = raw.replace(/\\D/g, "");
+    const digits = raw.replace(/\D/g, "");
     const phone = digits.startsWith("0") ? `62${digits.slice(1)}` : digits.startsWith("8") ? `62${digits}` : digits;
     if (!/^62[0-9]{8,13}$/.test(phone)) {
       return NextResponse.json({ message: "Masukkan nomor HP Indonesia yang valid, contoh 081234567890." }, { status: 422 });
