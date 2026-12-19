@@ -69,7 +69,7 @@ export default function StorefrontNavbar({ siteName, logoUrl }: { siteName: stri
         className={`flex h-8 items-center gap-2 rounded-full px-2.5 text-[11px] font-semibold transition ${mobile ? "border border-white/15 bg-white/10 text-white hover:bg-white/15" : "text-white hover:bg-white/10"}`}>
         <Flag code={language}/><span>{language.toUpperCase()}</span><ChevronDown size={12} className={`transition ${languageMenuOpen ? "rotate-180" : ""}`}/>
       </button>
-      {languageMenuOpen && <div className="absolute right-0 top-full z-[80] mt-2 min-w-36 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 text-slate-800 shadow-xl">
+      {languageMenuOpen && <div className="absolute right-0 top-full z-[100] mt-2 min-w-36 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 text-slate-800 shadow-xl">
         <button type="button" onClick={() => changeLanguage("id")} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-xs transition hover:bg-slate-50"><Flag code="id"/> Indonesia {language === "id" && <span className="ml-auto">✓</span>}</button>
         <button type="button" onClick={() => changeLanguage("en")} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-xs transition hover:bg-slate-50"><Flag code="en"/> English {language === "en" && <span className="ml-auto">✓</span>}</button>
       </div>}
@@ -78,7 +78,7 @@ export default function StorefrontNavbar({ siteName, logoUrl }: { siteName: stri
 
   return (
     <header className="sticky top-0 z-50">
-      <div className="relative flex min-h-10 items-center justify-between gap-3 bg-[#111111] px-3 py-2 text-[10px] font-medium tracking-wide text-white sm:justify-center sm:px-5 sm:text-xs">
+      <div className="relative z-[60] flex min-h-10 items-center justify-between gap-3 bg-[#111111] px-3 py-2 text-[10px] font-medium tracking-wide text-white sm:justify-center sm:px-5 sm:text-xs">
         <div className="flex min-w-0 items-center gap-2 sm:mx-auto">
           <Truck size={15} strokeWidth={1.7} className="shrink-0"/>
           <span className="line-clamp-1">{t.announcement}</span>
@@ -88,7 +88,7 @@ export default function StorefrontNavbar({ siteName, logoUrl }: { siteName: stri
         </div>
       </div>
 
-      <div className="border-b border-white/60 bg-white/90 shadow-[0_8px_30px_rgba(15,23,42,0.04)] backdrop-blur-2xl backdrop-saturate-150">
+      <div className="relative z-10 border-b border-white/60 bg-white/90 shadow-[0_8px_30px_rgba(15,23,42,0.04)] backdrop-blur-2xl backdrop-saturate-150">
         <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between px-4 sm:h-[76px] sm:px-8 lg:px-12">
           <Link href="/" className="group flex flex-col items-start leading-none" aria-label={`${siteName} home`}>
             <span className="text-[30px] font-black tracking-[-0.055em] text-black">costa</span>
