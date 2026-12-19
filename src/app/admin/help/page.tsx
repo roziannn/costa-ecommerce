@@ -30,6 +30,11 @@ export default async function HelpAdminPage({ searchParams }: { searchParams: Pr
   const [store, params] = await Promise.all([getStore(), searchParams]);
   const rows = await db.select().from(helpFaqs).where(eq(helpFaqs.storeId, store.id)).orderBy(asc(helpFaqs.sortOrder), desc(helpFaqs.updatedAt));
   const activeCount = rows.filter((row) => row.isActive).length;
+  const groupedRows = rows.reduce<Record<string, typeof rows>>((groups, row) => {
+    (groups[row.category] ??= []).push(row);
+    return groups;
+  }, {});
+  const categories = Object.entries(groupedRows);
   return <div className="space-y-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><h1 className="text-xl font-semibold tracking-tight">Bantuan</h1><p className="mt-1 text-xs text-muted-foreground">Kelola pertanyaan dan jawaban yang tampil di halaman Pusat Bantuan Costa.</p></div>
@@ -45,7 +50,12 @@ export default async function HelpAdminPage({ searchParams }: { searchParams: Pr
     </div>
     <Card className="overflow-hidden">
       <div className="border-b border-border px-5 py-4"><h2 className="text-sm font-semibold">Daftar FAQ</h2><p className="mt-1 text-[11px] text-muted-foreground">{rows.length} pertanyaan tersimpan</p></div>
-      {rows.length ? <div className="divide-y divide-border">{rows.map((row) => <details key={row.id} className="group px-5 py-4">
+      {rows.length ? <div className="divide-y divide-border">{categories.map(([category, categoryRows]) => <section key={category} className="border-b border-border last:border-b-0">
+        <div className="flex items-center justify-between gap-3 bg-muted/40 px-5 py-3">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-foreground">{category}</h3>
+          <Badge variant="secondary">{categoryRows.length} pertanyaan</Badge>
+        </div>
+        <div className="divide-y divide-border">{categoryRows.map((row) => <details key={row.id} className="group px-5 py-4">
         <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3">
           <div className="min-w-0"><p className="text-sm font-semibold">{row.question}</p><p className="mt-1 text-[11px] text-muted-foreground">{row.category} · Urutan {row.sortOrder}</p></div>
           <Badge variant={row.isActive ? "success" : "secondary"}>{row.isActive ? "Aktif" : "Nonaktif"}</Badge>
@@ -60,7 +70,8 @@ export default async function HelpAdminPage({ searchParams }: { searchParams: Pr
           <div className="flex flex-wrap items-center gap-2 md:col-span-2"><Button type="submit" size="sm">Simpan perubahan</Button></div>
         </form>
         <form action={deleteHelpFaq} className="mt-2 flex justify-end"><input type="hidden" name="faqId" value={row.id}/><button type="submit" className="text-xs font-medium text-destructive hover:underline" formAction={deleteHelpFaq}>Hapus pertanyaan</button></form>
-      </details>)}</div> : <div className="px-6 py-14 text-center"><CircleHelp size={25} className="mx-auto text-muted-foreground"/><p className="mt-3 text-sm font-semibold">Belum ada FAQ</p><p className="mt-1 text-xs text-muted-foreground">Tambahkan pertanyaan pertama untuk halaman Bantuan.</p></div>}
+      </details>)}</div>
+      </section>)}</div> : <div className="px-6 py-14 text-center"><CircleHelp size={25} className="mx-auto text-muted-foreground"/><p className="mt-3 text-sm font-semibold">Belum ada FAQ</p><p className="mt-1 text-xs text-muted-foreground">Tambahkan pertanyaan pertama untuk halaman Bantuan.</p></div>}
     </Card>
   </div>;
 }
