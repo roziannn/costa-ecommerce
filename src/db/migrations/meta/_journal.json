@@ -64,6 +64,13 @@
       "when": 1797620000000,
       "tag": "0008_article_categories",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797675186870,
+      "tag": "0009_icy_anthem",
+      "breakpoints": true
     }
   ]
 }

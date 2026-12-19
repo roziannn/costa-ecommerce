@@ -18,7 +18,7 @@ Add these variables to `.env.local` and to each Vercel environment that should s
 
 ```dotenv
 TIGRIS_ENDPOINT=https://fly.storage.tigris.dev
-TIGRIS_REGION=auto
+TIGRIS_REGION=auto 
 TIGRIS_BUCKET=e-costa
 TIGRIS_ACCESS_KEY_ID=your-access-key-id
 TIGRIS_SECRET_ACCESS_KEY=your-secret-access-key
