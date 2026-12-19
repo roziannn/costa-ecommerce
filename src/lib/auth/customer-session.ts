@@ -77,8 +77,8 @@ export async function registerCustomer(input: { email: string; password: string;
   if (fullName.length < 2 || fullName.length > 160) {
     return { ok: false as const, message: "Nama harus terdiri dari 2–160 karakter." };
   }
-  if (input.password.length < 10 || input.password.length > 128) {
-    return { ok: false as const, message: "Password minimal 10 karakter." };
+  if (input.password.length < 8 || input.password.length > 128) {
+    return { ok: false as const, message: "Password minimal 8 karakter." };
   }
 
   const [existing] = await db.select({ id: users.id, clerkUserId: users.clerkUserId, passwordHash: users.passwordHash })
@@ -217,7 +217,7 @@ export async function requestCustomerPasswordReset(emailInput: string) {
 }
 
 export async function resetCustomerPassword(token: string, password: string) {
-  if (!token || token.length > 200 || password.length < 10 || password.length > 128) return false;
+  if (!token || token.length > 200 || password.length < 8 || password.length > 128) return false;
   const [record] = await db.select({ id: authTokens.id, userId: authTokens.userId })
     .from(authTokens).where(and(
       eq(authTokens.tokenHash, sha256(token)), eq(authTokens.purpose, "reset_password"),
