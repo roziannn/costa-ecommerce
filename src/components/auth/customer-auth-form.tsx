@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 type Mode = "login" | "register" | "forgot" | "reset";
@@ -13,6 +14,9 @@ export default function CustomerAuthForm({ mode }: { mode: Mode }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -28,7 +32,7 @@ export default function CustomerAuthForm({ mode }: { mode: Mode }) {
     login: "Masuk untuk melihat pesanan dan menyimpan produk favoritmu.",
     register: "Daftar untuk menikmati pengalaman belanja yang lebih personal.",
     forgot: "Masukkan email akunmu. Jika terdaftar, kami akan mengirim tautan reset.",
-    reset: "Gunakan password baru minimal 10 karakter.",
+    reset: "Gunakan password baru minimal 8 karakter.",
   };
   const endpoint: Record<Mode, string> = {
     login: "/api/auth/customer/login",
@@ -42,6 +46,16 @@ export default function CustomerAuthForm({ mode }: { mode: Mode }) {
     setLoading(true);
     setError("");
     setMessage("");
+    if ((mode === "register" || mode === "reset") && password.length < 8) {
+      setError("Password minimal 8 karakter.");
+      setLoading(false);
+      return;
+    }
+    if (mode === "register" && password !== confirmPassword) {
+      setError("Konfirmasi password tidak sama.");
+      setLoading(false);
+      return;
+    }
     try {
       const payload = mode === "register" ? { fullName: name, email, password }
         : mode === "login" ? { email, password }
@@ -91,7 +105,21 @@ export default function CustomerAuthForm({ mode }: { mode: Mode }) {
           <form onSubmit={submit} className="mt-7 space-y-4">
             {mode === "register" && <label className="block text-xs font-semibold text-slate-700">Nama lengkap<input required minLength={2} maxLength={160} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-slate-500" placeholder="Nama kamu"/></label>}
             {(mode === "login" || mode === "register" || mode === "forgot") && <label className="block text-xs font-semibold text-slate-700">Email<input required type="email" maxLength={255} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-slate-500" placeholder="nama@email.com"/></label>}
-            {(mode === "login" || mode === "register" || mode === "reset") && <label className="block text-xs font-semibold text-slate-700">{mode === "reset" ? "Password baru" : "Password"}<input required type="password" minLength={10} maxLength={128} autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-slate-500" placeholder="Minimal 10 karakter"/></label>}
+            {(mode === "login" || mode === "register" || mode === "reset") && <div className="block text-xs font-semibold text-slate-700">
+              <label htmlFor="customer-password">{mode === "reset" ? "Password baru" : "Password"}</label>
+              <div className="relative mt-2">
+                <input id="customer-password" required type={showPassword ? "text" : "password"} minLength={mode === "login" ? 1 : 8} maxLength={128} autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 pr-12 text-sm outline-none transition focus:border-slate-500" placeholder={mode === "login" ? "Masukkan password" : "Minimal 8 karakter"}/>
+                <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Sembunyikan password" : "Lihat password"} className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-slate-400 transition hover:text-slate-800">{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button>
+              </div>
+            </div>}
+            {mode === "register" && <div className="block text-xs font-semibold text-slate-700">
+              <label htmlFor="customer-confirm-password">Konfirmasi password</label>
+              <div className="relative mt-2">
+                <input id="customer-confirm-password" required type={showConfirmPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 pr-12 text-sm outline-none transition focus:border-slate-500" placeholder="Ulangi password"/>
+                <button type="button" onClick={() => setShowConfirmPassword((value) => !value)} aria-label={showConfirmPassword ? "Sembunyikan konfirmasi password" : "Lihat konfirmasi password"} className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-slate-400 transition hover:text-slate-800">{showConfirmPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button>
+              </div>
+              {confirmPassword && password !== confirmPassword && <p className="mt-2 text-[11px] font-normal text-rose-600">Konfirmasi password belum sama.</p>}
+            </div>}
             {mode === "reset" && !token && <p className="text-xs text-rose-600">Token reset tidak ditemukan. Silakan minta tautan reset yang baru.</p>}
             <button type="submit" disabled={loading || (mode === "reset" && !token)} className="flex h-12 w-full items-center justify-center rounded-full bg-slate-950 px-5 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50">{loading ? "Memproses..." : mode === "login" ? "Masuk" : mode === "register" ? "Buat akun" : mode === "forgot" ? "Kirim tautan reset" : "Simpan password baru"}</button>
           </form>
