@@ -22,13 +22,19 @@ type CustomerRow = {
 };
 
 async function getStore() {
+  // Prefer the native Costa admin session so an unrelated Clerk session
+  // cannot override a valid admin login.
+  if (await getDemoAdminSession()) {
+    const [store] = await db.select({ id: stores.id }).from(stores)
+      .where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
+    if (!store) throw new Error("Store not found.");
+    return store;
+  }
+
   const { userId } = await auth();
   if (userId) return (await requireStorePermission("products.read")).store;
-  if (!(await getDemoAdminSession())) redirect("/admin-login");
-  const [store] = await db.select({ id: stores.id }).from(stores)
-    .where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
-  if (!store) throw new Error("Store not found.");
-  return store;
+
+  redirect("/admin-login");
 }
 
 export default async function CustomersPage({ searchParams }: { searchParams: SearchParams }) {
