@@ -12,7 +12,8 @@ type Settings = {
   primaryColor: string;
   sidebarColor: string;
   accentColor: string;
-  menuItems: MenuItem[];\n  whatsappNumber: string; instagramUrl: string; tiktokUrl: string; facebookUrl: string; youtubeUrl: string; contactEmail: string;
+  menuItems: MenuItem[];
+  whatsappNumber: string; instagramUrl: string; tiktokUrl: string; facebookUrl: string; youtubeUrl: string; contactEmail: string;
 };
 
 const menuIconChoices: { value: MenuIcon; label: string; Icon: React.ComponentType<{ size?: number; className?: string }> }[] = [
@@ -62,6 +63,19 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
           <Field label="Logo URL" name="logoUrl" defaultValue={settings.logoUrl} />
         </div>
         {settings.logoUrl && <div className="mt-4 flex items-center gap-3 rounded-xl bg-muted p-3"><img src={settings.logoUrl} alt="Current logo" className="h-12 w-12 rounded-lg object-contain" /><span className="text-xs text-muted-foreground">Current logo preview</span></div>}
+      </section>
+
+      <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <h2 className="text-sm font-semibold text-foreground">Contact &amp; social media</h2>
+        <p className="mt-1 text-xs text-muted-foreground">Atur kontak yang ditampilkan pada widget Customer Service di website.</p>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <Field label="WhatsApp number (contoh: 6281234567890)" name="whatsappNumber" defaultValue={settings.whatsappNumber} />
+          <Field label="Contact email" name="contactEmail" type="email" defaultValue={settings.contactEmail} />
+          <Field label="Instagram URL" name="instagramUrl" defaultValue={settings.instagramUrl} />
+          <Field label="TikTok URL" name="tiktokUrl" defaultValue={settings.tiktokUrl} />
+          <Field label="Facebook URL" name="facebookUrl" defaultValue={settings.facebookUrl} />
+          <Field label="YouTube URL" name="youtubeUrl" defaultValue={settings.youtubeUrl} />
+        </div>
       </section>
 
       <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
