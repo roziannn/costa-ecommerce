@@ -5,7 +5,12 @@ import StorefrontFooterClient from "./storefront-footer-client";
 
 type FooterPreferences = {
   siteName?: string;
+  whatsappNumber?: string;
   instagramUrl?: string;
+  tiktokUrl?: string;
+  facebookUrl?: string;
+  youtubeUrl?: string;
+  contactEmail?: string;
 };
 
 export default async function StorefrontFooter() {
@@ -18,7 +23,14 @@ export default async function StorefrontFooter() {
   return (
     <StorefrontFooterClient
       siteName={saved.siteName || "Costa"}
-      instagramUrl={saved.instagramUrl?.trim() || undefined}
+      contacts={{
+        whatsappNumber: saved.whatsappNumber?.trim() || "",
+        instagramUrl: saved.instagramUrl?.trim() || "",
+        tiktokUrl: saved.tiktokUrl?.trim() || "",
+        facebookUrl: saved.facebookUrl?.trim() || "",
+        youtubeUrl: saved.youtubeUrl?.trim() || "",
+        contactEmail: saved.contactEmail?.trim() || "",
+      }}
     />
   );
 }
