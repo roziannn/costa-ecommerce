@@ -20,8 +20,8 @@ const menuIconChoices: { value: MenuIcon; label: string; Icon: React.ComponentTy
   { value: "LayoutDashboard", label: "Dashboard", Icon: LayoutDashboard }, { value: "House", label: "Home", Icon: House }, { value: "Package", label: "Products", Icon: Package }, { value: "Tags", label: "Categories", Icon: Tags }, { value: "ShoppingCart", label: "Orders", Icon: ShoppingCart }, { value: "Users", label: "Customers", Icon: Users }, { value: "CreditCard", label: "Payments", Icon: CreditCard }, { value: "ChartNoAxesCombined", label: "Analytics", Icon: ChartNoAxesCombined }, { value: "Settings", label: "Settings", Icon: SettingsIcon }, { value: "Truck", label: "Shipping", Icon: Truck }, { value: "Warehouse", label: "Inventory", Icon: Warehouse }, { value: "FileText", label: "Pages", Icon: FileText }, { value: "TicketPercent", label: "Discounts", Icon: TicketPercent }, { value: "Store", label: "Store", Icon: Store }, { value: "Megaphone", label: "Marketing", Icon: Megaphone }, { value: "Image", label: "Media", Icon: Image }, { value: "Mail", label: "Messages", Icon: Mail }, { value: "CalendarDays", label: "Calendar", Icon: CalendarDays }, { value: "ClipboardList", label: "Tasks", Icon: ClipboardList }, { value: "ChartPie", label: "Reports", Icon: ChartPie },
 ];
 
-function Field({ label, name, defaultValue, type = "text" }: { label: string; name: string; defaultValue: string; type?: string }) {
-  return <label className="grid gap-2 text-xs font-medium text-foreground">{label}<input name={name} type={type} defaultValue={defaultValue} required className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring" /></label>;
+function Field({ label, name, defaultValue, type = "text", required = true }: { label: string; name: string; defaultValue: string; type?: string; required?: boolean }) {
+  return <label className="grid gap-2 text-xs font-medium text-foreground">{label}<input name={name} type={type} defaultValue={defaultValue} required={required} className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring" /></label>;
 }
 
 export default function SettingsForm({ settings }: { settings: Settings }) {
@@ -69,12 +69,12 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
         <h2 className="text-sm font-semibold text-foreground">Contact &amp; social media</h2>
         <p className="mt-1 text-xs text-muted-foreground">Atur kontak yang ditampilkan pada widget Customer Service di website.</p>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <Field label="WhatsApp number (contoh: 6281234567890)" name="whatsappNumber" defaultValue={settings.whatsappNumber} />
-          <Field label="Contact email" name="contactEmail" type="email" defaultValue={settings.contactEmail} />
-          <Field label="Instagram URL" name="instagramUrl" defaultValue={settings.instagramUrl} />
-          <Field label="TikTok URL" name="tiktokUrl" defaultValue={settings.tiktokUrl} />
-          <Field label="Facebook URL" name="facebookUrl" defaultValue={settings.facebookUrl} />
-          <Field label="YouTube URL" name="youtubeUrl" defaultValue={settings.youtubeUrl} />
+          <Field label="WhatsApp number (contoh: 6281234567890)" name="whatsappNumber" defaultValue={settings.whatsappNumber} required={false} />
+          <Field label="Contact email" name="contactEmail" type="email" defaultValue={settings.contactEmail} required={false} />
+          <Field label="Instagram URL" name="instagramUrl" defaultValue={settings.instagramUrl} required={false} />
+          <Field label="TikTok URL" name="tiktokUrl" defaultValue={settings.tiktokUrl} required={false} />
+          <Field label="Facebook URL" name="facebookUrl" defaultValue={settings.facebookUrl} required={false} />
+          <Field label="YouTube URL" name="youtubeUrl" defaultValue={settings.youtubeUrl} required={false} />
         </div>
       </section>
 
