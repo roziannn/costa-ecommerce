@@ -218,7 +218,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           )}
         </section>
       </div>
-      <StorefrontFooter siteName={store?.name || "Costa"}/>
+      <StorefrontFooter siteName="Costa"/>
     </main>
   );
 }
