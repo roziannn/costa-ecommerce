@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { and, eq, isNull, or } from "drizzle-orm";
-import { auth } from "@clerk/nextjs/server";
+import { and, eq } from "drizzle-orm";
 
 import { db } from "@/db/client";
 import { customers, stores } from "@/db/schema";
-import { ensureCurrentUser } from "@/lib/auth/ensure-current-user";
+import { getCustomerSession } from "@/lib/auth/customer-session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,10 +11,8 @@ export const dynamic = "force-dynamic";
 const STORE_SLUG = "costa-demo";
 
 async function getAccountContext() {
-  const { userId } = await auth();
-  if (!userId) return { response: NextResponse.json({ message: "Silakan masuk terlebih dahulu." }, { status: 401 }) };
-
-  const user = await ensureCurrentUser();
+  const user = await getCustomerSession();
+  if (!user) return { response: NextResponse.json({ message: "Silakan masuk terlebih dahulu." }, { status: 401 }) };
   const [store] = await db.select({ id: stores.id }).from(stores)
     .where(and(eq(stores.slug, STORE_SLUG), eq(stores.status, "active"))).limit(1);
   if (!store) return { response: NextResponse.json({ message: "Toko tidak ditemukan." }, { status: 404 }) };
@@ -39,10 +36,9 @@ export async function PUT(request: NextRequest) {
   try {
     const context = await getAccountContext();
     if ("response" in context) return context.response;
-
     const body = await request.json() as { phone?: unknown };
     const raw = String(body.phone ?? "").trim();
-    const digits = raw.replace(/\D/g, "");
+    const digits = raw.replace(/\\D/g, "");
     const phone = digits.startsWith("0") ? `62${digits.slice(1)}` : digits.startsWith("8") ? `62${digits}` : digits;
     if (!/^62[0-9]{8,13}$/.test(phone)) {
       return NextResponse.json({ message: "Masukkan nomor HP Indonesia yang valid, contoh 081234567890." }, { status: 422 });
@@ -50,7 +46,6 @@ export async function PUT(request: NextRequest) {
 
     const [existingByUser] = await db.select({ id: customers.id }).from(customers)
       .where(and(eq(customers.storeId, context.store.id), eq(customers.userId, context.user.id))).limit(1);
-
     if (existingByUser) {
       await db.update(customers).set({ phone, updatedAt: new Date() }).where(eq(customers.id, existingByUser.id));
     } else {
@@ -69,7 +64,6 @@ export async function PUT(request: NextRequest) {
         });
       }
     }
-
     return NextResponse.json({ message: "Nomor HP berhasil disimpan.", phone });
   } catch (error) {
     console.error("[account-profile][put]", error);
