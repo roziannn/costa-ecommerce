@@ -7,6 +7,7 @@ import { db } from "@/db/client";
 import { stores, storeSettings } from "@/db/schema";
 import StorefrontNavbar from "@/components/storefront/storefront-navbar";
 import StorefrontFooter from "@/components/storefront/storefront-footer";
+import CustomerServiceFloat from "@/components/storefront/customer-service-float";
 
 export default async function AboutPage() {
   const [store] = await db.select({ id: stores.id, name: stores.name })
@@ -109,6 +110,8 @@ export default async function AboutPage() {
       </section>
 
       <StorefrontFooter siteName={name}/>
+
+      <CustomerServiceFloat />
     </main>
   );
 }
