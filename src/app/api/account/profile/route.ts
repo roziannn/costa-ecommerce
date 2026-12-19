@@ -16,7 +16,7 @@ export async function GET(){
  try{
   const ctx=await getContext();if("response" in ctx)return ctx.response;
   const [customer]=await db.select({id:customers.id,phone:customers.phone}).from(customers).where(and(eq(customers.storeId,ctx.store.id),eq(customers.userId,ctx.user.id))).limit(1);
-  const [address]=customer?await db.select({label:customerAddresses.label,recipientName:customerAddresses.recipientName,phone:customerAddresses.phone,addressLine:customerAddresses.addressLine,city:customerAddresses.city,province:customerAddresses.province,postalCode:customerAddresses.postalCode}).from(customerAddresses).where(and(eq(customerAddresses.storeId,ctx.store.id),eq(customerAddresses.customerId,customer.id),eq(customerAddresses.isDefault,true))).limit(1):[];
+  const [address]=customer?await db.select({label:customerAddresses.label,recipientName:customerAddresses.recipientName,phone:customerAddresses.phone,addressLine:customerAddresses.addressLine,city:customerAddresses.city,district:customerAddresses.district,province:customerAddresses.province,postalCode:customerAddresses.postalCode}).from(customerAddresses).where(and(eq(customerAddresses.storeId,ctx.store.id),eq(customerAddresses.customerId,customer.id),eq(customerAddresses.isDefault,true))).limit(1):[];
   return NextResponse.json({phone:customer?.phone??"",address:address??null});
  }catch(error){console.error("[account-profile][get]",error);return NextResponse.json({message:"Profil tidak dapat dimuat."},{status:500});}
 }
