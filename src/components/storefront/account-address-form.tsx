@@ -1,0 +1,25 @@
+"use client";
+import { useEffect, useState } from "react";
+import { LoaderCircle, MapPin, Save } from "lucide-react";
+type Address = { label:string; recipientName:string; phone:string; addressLine:string; city:string; province:string; postalCode:string };
+const initial:Address = {label:"Rumah",recipientName:"",phone:"",addressLine:"",city:"",province:"",postalCode:""};
+export default function AccountAddressForm({fullName}:{fullName:string}) {
+ const [value,setValue]=useState<Address>(initial);
+ const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[message,setMessage]=useState(""),[error,setError]=useState(false);
+ useEffect(()=>{let active=true;fetch("/api/account/profile",{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.message||"Alamat gagal dimuat.");if(active)setValue(d.address?{...initial,...d.address}:{...initial,recipientName:fullName});}).catch(e=>{if(active){setError(true);setMessage(e instanceof Error?e.message:"Alamat gagal dimuat.");}}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[fullName]);
+ const update=(key:keyof Address,v:string)=>setValue(old=>({...old,[key]:v}));
+ async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setSaving(true);setMessage("");setError(false);try{const r=await fetch("/api/account/profile",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({address:value})});const d=await r.json();if(!r.ok)throw new Error(d.message||"Alamat gagal disimpan.");setMessage(d.message||"Alamat berhasil disimpan.");}catch(e){setError(true);setMessage(e instanceof Error?e.message:"Alamat gagal disimpan.");}finally{setSaving(false);}}
+ const cls="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none focus:border-slate-500 disabled:bg-slate-50";
+ return <section className="mt-6 max-w-2xl rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"><div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-700"><MapPin size={17}/></span><div><h2 className="text-sm font-semibold text-slate-900">Alamat utama</h2><p className="mt-1 text-xs text-slate-500">Simpan alamat untuk mempermudah proses pengiriman pesanan.</p></div></div>
+ <form onSubmit={submit} className="mt-6 grid gap-4 sm:grid-cols-2">
+ <label><span className="mb-2 block text-xs font-medium">Label alamat</span><input required maxLength={80} value={value.label} onChange={e=>update("label",e.target.value)} placeholder="Rumah / Kantor" disabled={loading||saving} className={cls}/></label>
+ <label><span className="mb-2 block text-xs font-medium">Nama penerima</span><input required minLength={2} maxLength={160} value={value.recipientName} onChange={e=>update("recipientName",e.target.value)} placeholder="Nama penerima" disabled={loading||saving} className={cls}/></label>
+ <label className="sm:col-span-2"><span className="mb-2 block text-xs font-medium">Nomor HP penerima</span><input required type="tel" value={value.phone} onChange={e=>update("phone",e.target.value)} placeholder="081234567890" disabled={loading||saving} className={cls}/></label>
+ <label className="sm:col-span-2"><span className="mb-2 block text-xs font-medium">Alamat lengkap</span><textarea required minLength={5} maxLength={2000} rows={3} value={value.addressLine} onChange={e=>update("addressLine",e.target.value)} placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan atau kecamatan" disabled={loading||saving} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-slate-500 disabled:bg-slate-50"/></label>
+ <label><span className="mb-2 block text-xs font-medium">Kota / Kabupaten</span><input required minLength={2} maxLength={120} value={value.city} onChange={e=>update("city",e.target.value)} placeholder="Kota / Kabupaten" disabled={loading||saving} className={cls}/></label>
+ <label><span className="mb-2 block text-xs font-medium">Provinsi</span><input required minLength={2} maxLength={120} value={value.province} onChange={e=>update("province",e.target.value)} placeholder="Provinsi" disabled={loading||saving} className={cls}/></label>
+ <label><span className="mb-2 block text-xs font-medium">Kode pos (opsional)</span><input maxLength={16} value={value.postalCode} onChange={e=>update("postalCode",e.target.value)} placeholder="Kode pos" disabled={loading||saving} className={cls}/></label>
+ {message&&<p role="status" className={error?"sm:col-span-2 text-xs text-rose-600":"sm:col-span-2 text-xs text-emerald-700"}>{message}</p>}
+ <div className="sm:col-span-2"><button type="submit" disabled={loading||saving} className="inline-flex h-10 items-center gap-2 rounded-full bg-slate-950 px-5 text-xs font-semibold text-white hover:bg-slate-700 disabled:opacity-50">{saving?<LoaderCircle size={14} className="animate-spin"/>:<Save size={14}/ >}{saving?"Menyimpan...":"Simpan alamat"}</button></div>
+ </form></section>;
+}
