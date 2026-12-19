@@ -6,7 +6,7 @@ import { getCustomerSession } from "@/lib/auth/customer-session";
 
 import { db } from "@/db/client";
 import {
-  cartItems, carts, customers, inventories, orderAddresses, orderItems,
+  cartItems, carts, customerAddresses, customers, inventories, orderAddresses, orderItems,
   orderStatusHistories, orders, paymentTransactions, payments, productVariants,
   products, stores, vouchers, voucherUsages,
 } from "@/db/schema";
@@ -23,7 +23,7 @@ const ALLOWED_COURIERS = ["jne", "sicepat", "ide", "sap", "jnt", "ninja", "tiki"
 type CheckoutBody = {
   name?: string; email?: string; phone?: string; address?: string;
   province?: string; city?: string; district?: string; postalCode?: string;
-  destinationId?: number; courierCode?: string; courierName?: string;
+  addressId?: string; destinationId?: number; courierCode?: string; courierName?: string;
   service?: string; shippingCost?: number; voucherId?: string | null; notes?: string;
 };
 
@@ -43,14 +43,13 @@ export async function POST(request: NextRequest) {
   const accountUser = await getCustomerSession();
   const name = String(accountUser?.fullName ?? body.name ?? "").trim();
   const email = String(accountUser?.email ?? body.email ?? "").trim().toLowerCase();
-  const rawPhone = String(body.phone ?? "").trim();
-  const phoneDigits = rawPhone.replace(/\D/g, "");
-  const phone = phoneDigits.startsWith("0") ? `62${phoneDigits.slice(1)}` : phoneDigits.startsWith("8") ? `62${phoneDigits}` : phoneDigits;
-  const address = String(body.address ?? "").trim();
-  const province = String(body.province ?? "").trim();
-  const city = String(body.city ?? "").trim();
-  const district = String(body.district ?? "").trim();
-  const postalCode = String(body.postalCode ?? "").trim();
+  let phone = "";
+  let address = "";
+  let province = "";
+  let city = "";
+  let district = "";
+  let postalCode = "";
+  const addressId = String(body.addressId ?? "").trim();
   const destinationId = Number(body.destinationId);
   const courierCode = String(body.courierCode ?? "").trim().toLowerCase();
   const courierName = String(body.courierName ?? "").trim();
@@ -58,7 +57,6 @@ export async function POST(request: NextRequest) {
   const shippingCost = Number(body.shippingCost);
 
   if (!name || name.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255
-    || !phone || phone.length < 9 || phone.length > 16 || !address || !province || !city || !district
     || !Number.isInteger(destinationId) || destinationId <= 0
     || !courierCode || !service || !Number.isSafeInteger(shippingCost) || shippingCost < 0) {
     return fail("Lengkapi informasi penerima dan pilih layanan pengiriman yang valid.");
@@ -72,6 +70,32 @@ export async function POST(request: NextRequest) {
   const [store] = await db.select({ id: stores.id }).from(stores)
     .where(and(eq(stores.slug, STORE_SLUG), eq(stores.status, "active"))).limit(1);
   if (!store) return fail("Toko tidak ditemukan.", 404);
+
+  if (accountUser) {
+    if (!addressId) return fail("Pilih alamat pengiriman yang tersimpan di profil.", 422);
+    const [saved] = await db.select({
+      recipientName: customerAddresses.recipientName, phone: customerAddresses.phone,
+      addressLine: customerAddresses.addressLine, province: customerAddresses.province,
+      city: customerAddresses.city, district: customerAddresses.district, postalCode: customerAddresses.postalCode,
+    }).from(customerAddresses)
+      .innerJoin(customers, and(eq(customers.id, customerAddresses.customerId), eq(customers.storeId, store.id)))
+      .where(and(eq(customerAddresses.id, addressId), eq(customers.userId, accountUser.id), eq(customerAddresses.storeId, store.id)))
+      .limit(1);
+    if (!saved) return fail("Alamat tidak ditemukan pada akun ini. Muat ulang checkout.", 404);
+    const digits = saved.phone.replace(/\D/g, "");
+    phone = digits.startsWith("0") ? `62${digits.slice(1)}` : digits.startsWith("8") ? `62${digits}` : digits;
+    address = saved.addressLine.trim(); province = saved.province.trim(); city = saved.city.trim();
+    district = (saved.district ?? "").trim(); postalCode = (saved.postalCode ?? "").trim();
+    if (!saved.recipientName.trim() || !/^62[0-9]{8,13}$/.test(phone) || !address || !province || !city || !district || !postalCode) {
+      return fail("Alamat tersimpan belum lengkap. Perbarui alamat melalui halaman profil.", 422);
+    }
+  } else {
+    const digits = String(body.phone ?? "").replace(/\D/g, "");
+    phone = digits.startsWith("0") ? `62${digits.slice(1)}` : digits.startsWith("8") ? `62${digits}` : digits;
+    address = String(body.address ?? "").trim(); province = String(body.province ?? "").trim();
+    city = String(body.city ?? "").trim(); district = String(body.district ?? "").trim(); postalCode = String(body.postalCode ?? "").trim();
+    if (!phone || phone.length < 9 || phone.length > 16 || !address || !province || !city || !district) return fail("Lengkapi informasi penerima dan alamat pengiriman.", 422);
+  }
 
   const [cart] = await db.select({ id: carts.id }).from(carts)
     .where(and(eq(carts.storeId, store.id), eq(carts.guestTokenHash, tokenHash), eq(carts.status, "active"))).limit(1);
