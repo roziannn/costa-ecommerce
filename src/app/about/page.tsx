@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Heart, Leaf, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { and, eq } from "drizzle-orm";
 
 import { db } from "@/db/client";
@@ -72,13 +72,32 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section className="bg-[#f7f8f6]">
-        <div className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
-          <div className="mb-10 max-w-xl"><p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-400">What matters to us</p><h2 className="mt-3 font-serif text-4xl italic tracking-tight text-slate-900">A considered way of living.</h2></div>
-          <div className="grid gap-8 sm:grid-cols-3">
-            <div className="border-t border-slate-300 pt-5"><Sparkles size={21} strokeWidth={1.4}/><h3 className="mt-5 text-sm font-semibold">Curated with care</h3><p className="mt-2 text-xs leading-6 text-slate-500">Pilihan yang dikurasi dengan perhatian pada detail, fungsi, dan kualitas pengalaman.</p></div>
-            <div className="border-t border-slate-300 pt-5"><Heart size={21} strokeWidth={1.4}/><h3 className="mt-5 text-sm font-semibold">Made for everyday</h3><p className="mt-2 text-xs leading-6 text-slate-500">Produk yang terasa relevan dan menyenangkan untuk menemani aktivitas sehari-hari.</p></div>
-            <div className="border-t border-slate-300 pt-5"><Leaf size={21} strokeWidth={1.4}/><h3 className="mt-5 text-sm font-semibold">Simply considered</h3><p className="mt-2 text-xs leading-6 text-slate-500">Mengutamakan kesederhanaan dan pilihan yang punya tujuan, bukan sekadar berlebihan.</p></div>
+      <section className="bg-[#f3f4f1]">
+        <div className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
+          <div className="grid gap-8 border-b border-slate-300 pb-10 md:grid-cols-[0.9fr_1.1fr] md:items-end md:gap-16">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-400">The Costa standard</p>
+              <h2 className="mt-4 max-w-lg font-serif text-4xl italic leading-[1.08] tracking-tight text-slate-900 sm:text-5xl">Hal-hal kecil yang kami anggap penting.</h2>
+            </div>
+            <p className="max-w-md text-sm leading-7 text-slate-600 md:justify-self-end">Buat kami, pengalaman belanja yang baik bukan soal memilih sebanyak-banyaknya. Yang penting, kamu tahu apa yang dipilih dan merasa yakin saat membawanya pulang.</p>
+          </div>
+
+          <div className="divide-y divide-slate-300">
+            <article className="grid gap-3 py-7 sm:grid-cols-[72px_1fr_1.1fr] sm:items-start sm:gap-8 sm:py-9">
+              <span className="font-serif text-xl italic text-slate-400">01</span>
+              <h3 className="max-w-xs text-lg font-medium tracking-tight text-slate-900">Tidak asal masuk katalog.</h3>
+              <p className="max-w-lg text-sm leading-7 text-slate-600">Kami ingin setiap produk punya alasan untuk ada di sini—karena fungsi, detail, atau manfaatnya memang layak dipertimbangkan.</p>
+            </article>
+            <article className="grid gap-3 py-7 sm:grid-cols-[72px_1fr_1.1fr] sm:items-start sm:gap-8 sm:py-9">
+              <span className="font-serif text-xl italic text-slate-400">02</span>
+              <h3 className="max-w-xs text-lg font-medium tracking-tight text-slate-900">Informasi harus jelas.</h3>
+              <p className="max-w-lg text-sm leading-7 text-slate-600">Spesifikasi, detail, dan hal yang perlu diketahui sebelum membeli seharusnya mudah ditemukan. Biar keputusanmu berdasarkan informasi, bukan tebakan.</p>
+            </article>
+            <article className="grid gap-3 py-7 sm:grid-cols-[72px_1fr_1.1fr] sm:items-start sm:gap-8 sm:py-9">
+              <span className="font-serif text-xl italic text-slate-400">03</span>
+              <h3 className="max-w-xs text-lg font-medium tracking-tight text-slate-900">Belanja harus terasa nyaman.</h3>
+              <p className="max-w-lg text-sm leading-7 text-slate-600">Dari mencari produk sampai menentukan pilihan, semuanya kami upayakan tetap ringkas, mudah dipahami, dan tidak bertele-tele.</p>
+            </article>
           </div>
         </div>
       </section>
