@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, Heart, Menu, Package, Search, Truck, X, ChevronDown } from "lucide-react";
+import { ArrowRight, Heart, Menu, Package, Search, Truck, X, ChevronDown, UserRound } from "lucide-react";
 import CartDrawer from "@/components/storefront/cart-drawer";
 import { UserButton, useUser } from "@clerk/nextjs";
 
@@ -18,6 +18,7 @@ const copy = {
     orders: "Transaksi Saya",
     favorites: "Favorit Saya",
     account: "Akun saya",
+    profile: "Detail profil",
   },
   en: {
     announcement: "Discover thoughtful finds and enjoy a more considered shopping experience with Costa.",
@@ -28,6 +29,7 @@ const copy = {
     orders: "My Orders",
     favorites: "My Favorites",
     account: "My account",
+    profile: "Profile details",
   },
 };
 
@@ -108,6 +110,7 @@ export default function StorefrontNavbar({ siteName, logoUrl }: { siteName: stri
             <CartDrawer/>
             {isLoaded && (isSignedIn ? <UserButton>
               <UserButton.MenuItems>
+                <UserButton.Link label={t.profile} labelIcon={<UserRound size={16}/>} href="/account/profile"/>
                 <UserButton.Link label={t.orders} labelIcon={<Package size={16}/>} href="/account/orders"/>
                 <UserButton.Link label={t.favorites} labelIcon={<Heart size={16}/>} href="/account/favorites"/>
               </UserButton.MenuItems>
