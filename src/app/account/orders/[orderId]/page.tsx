@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { and, eq } from "drizzle-orm";
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { getCustomerSession } from "@/lib/auth/customer-session";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import PrintInvoiceButton from "../print-invoice-button";
@@ -17,10 +17,9 @@ const dateTime = (value: Date) => new Intl.DateTimeFormat("id-ID", { dateStyle: 
 const statusText: Record<string, string> = { pending: "Menunggu pembayaran", paid: "Lunas", processing: "Sedang diproses", shipped: "Dalam pengiriman", completed: "Selesai", payment_failed: "Pembayaran gagal", failed: "Gagal", cancelled: "Dibatalkan", expired: "Kedaluwarsa" };
 
 export default async function OrderDetailPage({ params }: { params: Promise<{ orderId: string }> }) {
-  const { userId } = await auth();
-  if (!userId) redirect("/sign-in");
-  const user = await currentUser();
-  const email = user?.emailAddresses.find((item) => item.id === user.primaryEmailAddressId)?.emailAddress ?? user?.emailAddresses[0]?.emailAddress;
+  const user = await getCustomerSession();
+  if (!user) redirect("/sign-in");
+  const email = user.email;
   if (!email) notFound();
   const { orderId } = await params;
   const [store] = await db.select({ id: stores.id, name: stores.name, defaultCurrency: stores.defaultCurrency }).from(stores).where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
