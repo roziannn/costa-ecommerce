@@ -55,7 +55,7 @@ export default async function PromoPage() {
 
   return (
     <main className="min-h-screen bg-white text-slate-900">
-      <StorefrontNavbar siteName={store?.name || "Costa"} logoUrl="" />
+      <StorefrontNavbar siteName="Costa" logoUrl="" />
       <section className="bg-[#f5f5f2]">
         <div className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
           <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-500">
