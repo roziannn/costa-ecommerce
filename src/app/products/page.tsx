@@ -44,7 +44,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
     eq(products.status, "active"),
     eq(productVariants.isActive, true),
     eq(productVariants.isDefault, true),
-    query ? or(ilike(products.name, `%${query}%`), ilike(products.description, `%${query}%`)) : undefined,
+    query ? ilike(products.name, `%${query}%`) : undefined,
     selectedCategory ? eq(productCategories.categoryId, selectedCategory.id) : undefined,
     min !== null ? sql`${effectivePrice} >= ${min}` : undefined,
     max !== null ? sql`${effectivePrice} <= ${max}` : undefined,
