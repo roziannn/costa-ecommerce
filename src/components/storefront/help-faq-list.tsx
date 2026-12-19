@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { ChevronDown, Search } from "lucide-react";
 
 type Faq = { id: string; category: string; question: string; answer: string };
@@ -12,6 +12,26 @@ function normalize(value: string) {
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
+}
+
+function highlightMatches(text: string, query: string): ReactNode {
+  const terms = query.trim().split(/\\s+/).filter(Boolean);
+  if (!terms.length) return text;
+
+  const pattern = terms
+    .map((term) => term.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\function getSearchScore(faq: Faq, query: string) {"))
+    .join("|");
+  const parts = text.split(new RegExp(`(${pattern})`, "gi"));
+
+  return parts.map((part, index) =>
+    terms.some((term) => part.toLocaleLowerCase("id-ID") === term.toLocaleLowerCase("id-ID")) ? (
+      <mark key={index} className="rounded-sm bg-slate-200 px-0.5 text-slate-900">
+        {part}
+      </mark>
+    ) : (
+      part
+    ),
+  );
 }
 
 function getSearchScore(faq: Faq, query: string) {
@@ -75,10 +95,10 @@ export default function HelpFaqList({ faqs }: { faqs: Faq[] }) {
         <div className="divide-y divide-slate-200 border-y border-slate-200">
           {group.items.map((item) => <details key={item.id} className="group">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-5 py-5 text-left text-sm font-medium text-slate-800 marker:content-none">
-              {item.question}
+              {highlightMatches(item.question, query)}
               <ChevronDown size={17} className="shrink-0 text-slate-400 transition group-open:rotate-180"/>
             </summary>
-            <p className="max-w-3xl whitespace-pre-line pb-5 pr-8 text-sm leading-7 text-slate-600">{item.answer}</p>
+            <p className="max-w-3xl whitespace-pre-line pb-5 pr-8 text-sm leading-7 text-slate-600">{highlightMatches(item.answer, query)}</p>
           </details>)}
         </div>
       </div>) : <div className="py-16 text-center">
