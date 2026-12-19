@@ -11,6 +11,8 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Select } from "@/components/ui/select";
+import HelpFaqCreateButton from "@/components/admin/help-faq-create-button";
 import { Button } from "@/components/ui/button";
 import AdminFlashMessage from "@/components/admin/admin-flash-message";
 import { saveHelpFaq, deleteHelpFaq } from "./actions";
@@ -31,7 +33,7 @@ export default async function HelpAdminPage({ searchParams }: { searchParams: Pr
   return <div className="space-y-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><h1 className="text-xl font-semibold tracking-tight">Bantuan</h1><p className="mt-1 text-xs text-muted-foreground">Kelola pertanyaan dan jawaban yang tampil di halaman Pusat Bantuan Costa.</p></div>
-      <Link href="/help" target="_blank" className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground hover:text-foreground">Lihat halaman <ExternalLink size={14}/></Link>
+      <div className="flex items-center gap-3"><Link href="/help" target="_blank" className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground hover:text-foreground">Lihat halaman <ExternalLink size={14}/></Link><HelpFaqCreateButton /></div>
     </div>
     {params.saved && <AdminFlashMessage message="FAQ berhasil disimpan."/>}
     {params.deleted && <AdminFlashMessage message="FAQ berhasil dihapus."/>}
@@ -41,17 +43,6 @@ export default async function HelpAdminPage({ searchParams }: { searchParams: Pr
       <Card className="p-4"><p className="text-xs text-muted-foreground">Ditampilkan</p><p className="mt-2 text-2xl font-semibold">{activeCount}</p></Card>
       <Card className="p-4"><p className="text-xs text-muted-foreground">Disembunyikan</p><p className="mt-2 text-2xl font-semibold">{rows.length-activeCount}</p></Card>
     </div>
-    <Card className="p-5">
-      <div className="mb-4 flex items-center gap-2"><Plus size={17}/><h2 className="text-sm font-semibold">Tambah pertanyaan</h2></div>
-      <form action={saveHelpFaq} className="grid gap-4 md:grid-cols-2">
-        <label className="grid gap-1.5 text-xs font-medium">Kategori<Input name="category" placeholder="Contoh: Pengiriman" required maxLength={120}/></label>
-        <label className="grid gap-1.5 text-xs font-medium">Urutan tampil<Input name="sortOrder" type="number" min="0" defaultValue="0" required/></label>
-        <label className="grid gap-1.5 text-xs font-medium md:col-span-2">Pertanyaan<Input name="question" placeholder="Tulis pertanyaan pelanggan..." required maxLength={500}/></label>
-        <label className="grid gap-1.5 text-xs font-medium md:col-span-2">Jawaban<Textarea name="answer" rows={4} placeholder="Tulis jawaban yang akan dilihat pelanggan..." required maxLength={10000}/></label>
-        <label className="flex items-center gap-2 text-xs text-muted-foreground"><input type="checkbox" name="isActive" defaultChecked className="accent-slate-900"/> Tampilkan di halaman Bantuan</label>
-        <div className="md:col-span-2"><Button type="submit" size="sm"><Plus size={14}/> Simpan pertanyaan</Button></div>
-      </form>
-    </Card>
     <Card className="overflow-hidden">
       <div className="border-b border-border px-5 py-4"><h2 className="text-sm font-semibold">Daftar FAQ</h2><p className="mt-1 text-[11px] text-muted-foreground">{rows.length} pertanyaan tersimpan</p></div>
       {rows.length ? <div className="divide-y divide-border">{rows.map((row) => <details key={row.id} className="group px-5 py-4">
@@ -61,7 +52,7 @@ export default async function HelpAdminPage({ searchParams }: { searchParams: Pr
         </summary>
         <form action={saveHelpFaq} className="mt-4 grid gap-3 rounded-xl bg-muted/50 p-4 md:grid-cols-2">
           <input type="hidden" name="faqId" value={row.id}/>
-          <label className="grid gap-1.5 text-xs font-medium">Kategori<Input name="category" defaultValue={row.category} required maxLength={120}/></label>
+          <label className="grid gap-1.5 text-xs font-medium">Kategori bantuan<Select name="category" defaultValue={row.category} required><option value="Pesanan &amp; Pembayaran">Pesanan &amp; Pembayaran</option><option value="Pengiriman">Pengiriman</option><option value="Produk">Produk</option><option value="Pengembalian &amp; Penukaran">Pengembalian &amp; Penukaran</option><option value="Akun">Akun</option><option value="Promo &amp; Voucher">Promo &amp; Voucher</option><option value="Lainnya">Lainnya</option>{!["Pesanan & Pembayaran","Pengiriman","Produk","Pengembalian & Penukaran","Akun","Promo & Voucher","Lainnya"].includes(row.category) && <option value={row.category}>{row.category}</option>}</Select></label>
           <label className="grid gap-1.5 text-xs font-medium">Urutan tampil<Input name="sortOrder" type="number" min="0" defaultValue={row.sortOrder} required/></label>
           <label className="grid gap-1.5 text-xs font-medium md:col-span-2">Pertanyaan<Input name="question" defaultValue={row.question} required maxLength={500}/></label>
           <label className="grid gap-1.5 text-xs font-medium md:col-span-2">Jawaban<Textarea name="answer" rows={4} defaultValue={row.answer} required maxLength={10000}/></label>
