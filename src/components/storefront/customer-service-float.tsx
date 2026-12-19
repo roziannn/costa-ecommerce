@@ -10,7 +10,7 @@ export default function CustomerServiceFloat() {
   return (
     <div className="fixed bottom-5 right-5 z-[70] flex flex-col items-end gap-3 sm:bottom-7 sm:right-7">
       {open && (
-        <div className="w-[min( min( calc(100vw-2.5rem), 340px), 340px)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_60px_rgba(15,23,42,0.18)]">
+        <div className="w-[min(340px,calc(100vw-2.5rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_60px_rgba(15,23,42,0.18)]">
           <div className="bg-[#111713] px-5 py-4 text-white">
             <div className="flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10"><Headset size={19}/></span>
