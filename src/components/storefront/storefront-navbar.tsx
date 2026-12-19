@@ -11,7 +11,7 @@ type Language = "id" | "en";
 const copy = {
   id: {
     announcement: "Temukan pilihan favoritmu dan nikmati pengalaman belanja yang nyaman bersama Costa.",
-    links: ["Beranda", "Produk", "Promo", "Kategori", "Tentang", "Artikel"],
+    links: ["Beranda", "Produk", "Promo", "Kategori", "Tentang", "Artikel", "Bantuan"],
     search: "Cari produk...",
     login: "Masuk",
     language: "Bahasa",
@@ -21,7 +21,7 @@ const copy = {
   },
   en: {
     announcement: "Discover thoughtful finds and enjoy a more considered shopping experience with Costa.",
-    links: ["Home", "Shop", "Offers", "Categories", "About", "Journal"],
+    links: ["Home", "Shop", "Offers", "Categories", "About", "Journal", "Help"],
     search: "Search products...",
     login: "Sign in",
     language: "Language",
@@ -31,7 +31,7 @@ const copy = {
   },
 };
 
-const linkTargets = ["/", "/products", "/promo", "/categories", "/about", "/articles"];
+const linkTargets = ["/", "/products", "/promo", "/categories", "/about", "/articles", "/help"];
 
 function Flag({ code }: { code: Language }) {
   return code === "id" ? (
