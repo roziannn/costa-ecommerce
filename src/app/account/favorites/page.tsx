@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { and, asc, eq } from "drizzle-orm";
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { getCustomerSession } from "@/lib/auth/customer-session";
 import { redirect } from "next/navigation";
 import { ArrowLeft, Heart, ShoppingBag, Trash2 } from "lucide-react";
 import { db } from "@/db/client";
@@ -13,10 +13,9 @@ export const dynamic = "force-dynamic";
 const money = (value: string, currency: string) => new Intl.NumberFormat("id-ID", { style: "currency", currency, maximumFractionDigits: 0 }).format(Number(value) || 0);
 
 export default async function MyFavoritePage() {
-  const { userId } = await auth();
-  if (!userId) redirect("/sign-in");
-  const user = await currentUser();
-  const email = user?.emailAddresses.find((item) => item.id === user.primaryEmailAddressId)?.emailAddress ?? user?.emailAddresses[0]?.emailAddress;
+  const user = await getCustomerSession();
+  if (!user) redirect("/sign-in");
+  const email = user.email;
   const [store] = await db.select({ id: stores.id, defaultCurrency: stores.defaultCurrency }).from(stores).where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
   if (!email || !store) return <main className="min-h-screen bg-[#fafaf8]"><StorefrontNavbar siteName="Costa" logoUrl=""/><div className="mx-auto max-w-5xl px-5 py-16 text-sm text-slate-500">Profil pelanggan belum tersedia.</div></main>;
   const [customer] = await db.select({ id: customers.id }).from(customers).where(and(eq(customers.storeId, store.id), eq(customers.email, email))).limit(1);
