@@ -100,9 +100,9 @@ export default function StorefrontNavbar({ siteName, logoUrl }: { siteName: stri
           </nav>
 
           <div className="hidden items-center gap-3 md:flex">
-            <form action="/" method="get" className="relative mr-1">
+            <form action="/products" method="get" role="search" className="relative mr-1">
               <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/>
-              <input name="q" aria-label={t.search} placeholder={t.search} className="h-10 w-40 rounded-full border border-slate-200 bg-slate-50 pl-9 pr-4 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:bg-white lg:w-48"/>
+              <input name="q" type="search" aria-label={t.search} placeholder={t.search} autoComplete="off" className="h-10 w-40 rounded-full border border-slate-200 bg-slate-50 pl-9 pr-10 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:bg-white lg:w-48"/><button type="submit" aria-label={t.search} className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-200 hover:text-slate-950"><ArrowRight size={14}/></button>
             </form>
             <CartDrawer/>
             {isLoaded && (isSignedIn ? <UserButton>
@@ -124,9 +124,9 @@ export default function StorefrontNavbar({ siteName, logoUrl }: { siteName: stri
         <nav className="flex flex-col">
           {linkTargets.map((href,index) => <Link key={href} href={href} onClick={() => setOpen(false)} className="border-b border-slate-100 py-3.5 text-sm font-semibold tracking-normal text-slate-700 transition hover:text-slate-950">{t.links[index]}</Link>)}
         </nav>
-        <form action="/" method="get" className="relative mt-4">
+        <form action="/products" method="get" role="search" className="relative mt-4">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/>
-          <input name="q" placeholder={t.search} aria-label={t.search} className="h-11 w-full rounded-full border border-slate-200 bg-slate-50 pl-9 pr-4 text-sm outline-none focus:border-slate-400"/>
+          <input name="q" type="search" placeholder={t.search} aria-label={t.search} autoComplete="off" className="h-11 w-full rounded-full border border-slate-200 bg-slate-50 pl-9 pr-12 text-sm outline-none focus:border-slate-400"/><button type="submit" aria-label={t.search} className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-200 hover:text-slate-950"><ArrowRight size={15}/></button>
         </form>
         <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
           <span className="text-xs font-medium text-slate-500">{t.language}</span>
