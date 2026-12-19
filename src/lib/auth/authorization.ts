@@ -11,6 +11,7 @@ import {
   userRoles,
 } from "@/db/schema";
 import { ensureCurrentUser } from "@/lib/auth/ensure-current-user";
+import { getDemoAdminSession } from "@/lib/auth/demo-session";
 
 export const DEFAULT_STORE_SLUG = "costa-demo";
 
@@ -32,6 +33,25 @@ export class AuthorizationError extends Error {
  * Call only from server components, route handlers, or server actions.
  */
 export async function requireStorePermission(permissionCode: string) {
+  // A valid native Costa admin session takes precedence over an unrelated
+  // Clerk session. Native admin sessions are already validated for store.read.
+  const adminSession = await getDemoAdminSession();
+  if (adminSession) {
+    const [adminStore] = await db
+      .select({ id: stores.id, name: stores.name, slug: stores.slug })
+      .from(stores)
+      .where(and(eq(stores.slug, DEFAULT_STORE_SLUG), eq(stores.status, "active")))
+      .limit(1);
+
+    if (!adminStore) throw new AuthorizationError("Store not found or inactive.", 404);
+    return {
+      user: { id: adminSession.userId, email: adminSession.email, fullName: adminSession.fullName },
+      store: adminStore,
+      role: { id: "native-store-admin", code: "store_admin" },
+      permission: permissionCode,
+    };
+  }
+
   const appUser = await ensureCurrentUser();
 
   const [store] = await db
@@ -83,6 +103,24 @@ export async function requireStorePermission(permissionCode: string) {
 export async function requireStoreRole(roleCodes: string[]) {
   if (roleCodes.length === 0) {
     throw new AuthorizationError("At least one role is required.", 403);
+  }
+
+  const adminSession = await getDemoAdminSession();
+  if (adminSession) {
+    if (!roleCodes.includes("store_admin")) {
+      throw new AuthorizationError("You do not have access to this store area.", 403);
+    }
+    const [adminStore] = await db
+      .select({ id: stores.id, name: stores.name, slug: stores.slug })
+      .from(stores)
+      .where(and(eq(stores.slug, DEFAULT_STORE_SLUG), eq(stores.status, "active")))
+      .limit(1);
+    if (!adminStore) throw new AuthorizationError("Store not found or inactive.", 404);
+    return {
+      user: { id: adminSession.userId, email: adminSession.email, fullName: adminSession.fullName },
+      store: adminStore,
+      role: { id: "native-store-admin", code: "store_admin" },
+    };
   }
 
   const appUser = await ensureCurrentUser();
