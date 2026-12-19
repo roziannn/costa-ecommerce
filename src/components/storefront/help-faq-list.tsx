@@ -15,11 +15,24 @@ function normalize(value: string) {
 }
 
 function highlightMatches(text: string, query: string): ReactNode {
-  const terms = query.trim().split(/\\s+/).filter(Boolean);
+  const terms = normalize(query).split(/\\s+/).filter(Boolean);
   if (!terms.length) return text;
 
-  const pattern = terms
-    .map((term) => term.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\function getSearchScore(faq: Faq, query: string) {"))
+  const pattern = terms.join("|");
+  const parts = text.split(new RegExp(`(${pattern})`, "gi"));
+
+  return parts.map((part, index) =>
+    terms.includes(normalize(part)) ? (
+      <mark key={index} className="rounded-sm bg-slate-200 px-0.5 text-slate-900">
+        {part}
+      </mark>
+    ) : (
+      part
+    ),
+  );
+}
+
+function getSearchScore(faq: Faq, query: string) {"))
     .join("|");
   const parts = text.split(new RegExp(`(${pattern})`, "gi"));
 
