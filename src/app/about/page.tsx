@@ -39,6 +39,39 @@ export default async function AboutPage() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
+        <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div><p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-400">A little inspiration</p><h2 className="mt-3 font-serif text-4xl italic tracking-tight text-slate-900 sm:text-5xl">Scenes from the Costa edit.</h2></div>
+          <p className="max-w-xs text-xs leading-6 text-slate-500">A collection of textures, spaces, and little details that inspire the way we live.</p>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+          <figure className="group col-span-2 row-span-2">
+            <div className="relative aspect-[4/5] overflow-hidden bg-[#e9ebe7] sm:aspect-[4/5]">
+              <Image unoptimized src="https://images.unsplash.com/photo-1490312278390-ab64016e0aa9?auto=format&fit=crop&w=1200&q=90" alt="Ruang dengan cahaya alami dan furnitur minimalis" fill sizes="(max-width: 640px) 100vw, 50vw" className="object-cover transition duration-700 group-hover:scale-[1.03]"/>
+              <span className="absolute bottom-4 left-4 bg-white/90 px-3 py-2 text-[10px] font-medium tracking-wide text-slate-800 backdrop-blur-sm">01 — The art of slow living</span>
+            </div>
+          </figure>
+          <figure className="group">
+            <div className="relative aspect-[4/5] overflow-hidden bg-[#e9ebe7]">
+              <Image unoptimized src="https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=800&q=85" alt="Detail dekorasi rumah bernuansa natural" fill sizes="(max-width: 640px) 50vw, 25vw" className="object-cover transition duration-700 group-hover:scale-[1.04]"/>
+            </div>
+            <figcaption className="pt-3"><p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-400">02 / Details</p><p className="mt-1 text-xs text-slate-700">Little things, thoughtfully chosen.</p></figcaption>
+          </figure>
+          <figure className="group">
+            <div className="relative aspect-[4/5] overflow-hidden bg-[#e9ebe7]">
+              <Image unoptimized src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&q=85" alt="Interior toko dengan display pilihan" fill sizes="(max-width: 640px) 50vw, 25vw" className="object-cover transition duration-700 group-hover:scale-[1.04]"/>
+            </div>
+            <figcaption className="pt-3"><p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-400">03 / Spaces</p><p className="mt-1 text-xs text-slate-700">Room to feel at home.</p></figcaption>
+          </figure>
+          <figure className="group col-span-2">
+            <div className="relative aspect-[16/7] overflow-hidden bg-[#e9ebe7]">
+              <Image unoptimized src="https://images.unsplash.com/photo-1449247709967-d4461a6a6103?auto=format&fit=crop&w=1200&q=85" alt="Komposisi ruang dan material dengan tekstur alami" fill sizes="(max-width: 640px) 100vw, 50vw" className="object-cover transition duration-700 group-hover:scale-[1.03]"/>
+              <span className="absolute bottom-4 left-4 bg-white/90 px-3 py-2 text-[10px] font-medium tracking-wide text-slate-800 backdrop-blur-sm">04 — Everyday, elevated</span>
+            </div>
+          </figure>
+        </div>
+      </section>
+
       <section className="bg-[#f7f8f6]">
         <div className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
           <div className="mb-10 max-w-xl"><p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-400">What matters to us</p><h2 className="mt-3 font-serif text-4xl italic tracking-tight text-slate-900">A considered way of living.</h2></div>
