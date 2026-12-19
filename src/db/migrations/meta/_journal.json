@@ -78,6 +78,13 @@
       "when": 1797678382299,
       "tag": "0010_transaction_inventory_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797680000000,
+      "tag": "0011_customer_auth_tokens",
+      "breakpoints": true
     }
   ]
 }
