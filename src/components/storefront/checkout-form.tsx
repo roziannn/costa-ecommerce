@@ -97,7 +97,7 @@ type SavedAddress = { id:string; label:string; recipientName:string; phone:strin
 const isAddressComplete = (address: SavedAddress) => Boolean(address.recipientName?.trim() && address.phone?.trim() && address.addressLine?.trim() && address.city?.trim() && address.district?.trim() && address.province?.trim() && address.postalCode?.trim());
 
 export default function CheckoutForm({ onShippingDestinationChange, onFormChange, onProfileIncompleteChange, accountProfile }: { onShippingDestinationChange?: (destination: ShippingDestination | null) => void; onFormChange?: (data: CheckoutFormData) => void; onProfileIncompleteChange?: (incomplete: boolean) => void; accountProfile?: { name: string; email: string } | null }) {
-  const [form, setForm] = useState({ name: accountProfile?.name ?? "", email: accountProfile?.email ?? "", phone: "", address: "", postalCode: "", notes: "" });
+  const [form, setForm] = useState({ name: accountProfile?.name ?? "", email: accountProfile?.email ?? "", phone: "", address: "", postalCode: "", notes: "", addressId: "" });
   const [provinces, setProvinces] = useState<Region[]>([]);
   const [regencies, setRegencies] = useState<Region[]>([]);
   const [districts, setDistricts] = useState<Region[]>([]);
