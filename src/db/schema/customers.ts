@@ -24,6 +24,7 @@ export const customerAddresses = pgTable("CORE_CustomerAddresses", {
   phone: varchar("phone", { length: 32 }).notNull(),
   addressLine: text("address_line").notNull(),
   city: varchar("city", { length: 120 }).notNull(),
+  district: varchar("district", { length: 120 }),
   province: varchar("province", { length: 120 }).notNull(),
   postalCode: varchar("postal_code", { length: 16 }),
   countryCode: varchar("country_code", { length: 2 }).default("ID").notNull(),
