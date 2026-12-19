@@ -82,6 +82,20 @@ export const users = pgTable("CORE_Users", {
   index("CORE_Users_status_idx").on(t.status),
 ]);
 
+export const authTokens = pgTable("CORE_AuthTokens", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  tokenHash: text("token_hash").notNull(),
+  purpose: varchar("purpose", { length: 32 }).notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  consumedAt: timestamp("consumed_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  uniqueIndex("CORE_AuthTokens_token_hash_uq").on(t.tokenHash),
+  index("CORE_AuthTokens_user_purpose_idx").on(t.userId, t.purpose),
+  index("CORE_AuthTokens_expiry_idx").on(t.expiresAt),
+]);
+
 export const roles = pgTable("CORE_Roles", {
   id: uuid("id").defaultRandom().primaryKey(),
   storeId: uuid("store_id").references(() => stores.id, { onDelete: "cascade" }),
