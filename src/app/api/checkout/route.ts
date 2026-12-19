@@ -5,9 +5,9 @@ import { cookies } from "next/headers";
 
 import { db } from "@/db/client";
 import {
-  cartItems, carts, customers, inventories, orderAddresses, orderItems,
+  cartItems, carts, customers, inventories, inventoryMovements, orderAddresses, orderItems,
   orderStatusHistories, orders, paymentTransactions, payments, productVariants,
-  products, stores, vouchers, voucherUsages,
+  products, stockReservations, stores, vouchers, voucherUsages,
 } from "@/db/schema";
 import { createDokuCheckout } from "@/lib/payments/doku";
 
@@ -78,15 +78,15 @@ export async function POST(request: NextRequest) {
     variantId: productVariants.id, productId: products.id, productName: products.name,
     productStatus: products.status, sku: productVariants.sku, variantName: productVariants.name,
     price: productVariants.price, currencyCode: productVariants.currencyCode,
-    weightGram: products.weightGram, quantity: cartItems.quantity, stock: inventories.quantityOnHand,
+    weightGram: products.weightGram, quantity: cartItems.quantity, stock: inventories.quantityOnHand, reserved: inventories.quantityReserved,
   }).from(cartItems)
     .innerJoin(productVariants, and(eq(productVariants.id, cartItems.variantId), eq(productVariants.storeId, store.id), eq(productVariants.isActive, true)))
     .innerJoin(products, and(eq(products.id, productVariants.productId), eq(products.storeId, store.id), eq(products.status, "active")))
-    .leftJoin(inventories, and(eq(inventories.variantId, productVariants.id), eq(inventories.storeId, store.id)))
+    .leftJoin(inventories, and(eq(inventories.variantId, productVariants.id), eq(inventories.storeId, store.id), eq(inventories.locationCode, "default")) )
     .where(eq(cartItems.cartId, cart.id));
 
   if (!rows.length) return fail("Keranjang kosong.", 409);
-  if (rows.some((item) => Number(item.quantity) < 1 || Number(item.quantity) > Number(item.stock ?? 0))) {
+  if (rows.some((item) => Number(item.quantity) < 1 || Number(item.quantity) > Number(item.stock ?? 0) - Number(item.reserved ?? 0))) {
     return fail("Stok salah satu produk tidak mencukupi. Perbarui keranjang terlebih dahulu.", 409);
   }
 
@@ -146,31 +146,34 @@ export async function POST(request: NextRequest) {
 
     let discount = 0;
     let voucherRecord: { id: string; code: string } | undefined;
-    if (body.voucherId) {
-      const [voucher] = await db.select({
-        id: vouchers.id, code: vouchers.code, discountType: vouchers.discountType, value: vouchers.value, minOrderAmount: vouchers.minOrderAmount, maxOrderAmount: vouchers.maxOrderAmount,
-        usageLimit: vouchers.usageLimit, usageCount: vouchers.usageCount, startsAt: vouchers.startsAt, endsAt: vouchers.endsAt,
-      }).from(vouchers).where(and(eq(vouchers.id, body.voucherId), eq(vouchers.storeId, store.id), eq(vouchers.isActive, true))).limit(1);
-      const now = new Date();
-      if (!voucher || (voucher.startsAt && voucher.startsAt > now) || (voucher.endsAt && voucher.endsAt < now)
-        || (voucher.usageLimit !== null && Number(voucher.usageCount) >= Number(voucher.usageLimit))
-        || (voucher.minOrderAmount !== null && subtotal < Number(voucher.minOrderAmount))
-        || (voucher.maxOrderAmount !== null && subtotal > Number(voucher.maxOrderAmount))) {
-        return fail("Voucher tidak tersedia, di luar periode, kuota habis, atau subtotal belum memenuhi ketentuan.", 409);
-      }
-      discount = discountFor(voucher.discountType, Number(voucher.value), subtotal);
-      voucherRecord = { id: voucher.id, code: voucher.code };
-    }
-
-    const grandTotal = subtotal - discount + shippingCost;
-    if (!Number.isSafeInteger(grandTotal) || grandTotal < 1 || grandTotal > 999999999999) {
-      return fail("Total pembayaran tidak valid.", 422);
-    }
 
     const invoiceNumber = `CST-${Date.now()}-${randomBytes(3).toString("hex").toUpperCase()}`;
     const now = new Date();
 
     const created = await db.transaction(async (tx) => {
+      if (body.voucherId) {
+        const [voucher] = await tx.select({
+          id: vouchers.id, code: vouchers.code, discountType: vouchers.discountType,
+          value: vouchers.value, minOrderAmount: vouchers.minOrderAmount,
+          maxOrderAmount: vouchers.maxOrderAmount, usageLimit: vouchers.usageLimit,
+          usageCount: vouchers.usageCount, startsAt: vouchers.startsAt, endsAt: vouchers.endsAt,
+        }).from(vouchers).where(and(
+          eq(vouchers.id, body.voucherId), eq(vouchers.storeId, store.id), eq(vouchers.isActive, true),
+        )).for("update").limit(1);
+        const checkAt = new Date();
+        if (!voucher || (voucher.startsAt && voucher.startsAt > checkAt) || (voucher.endsAt && voucher.endsAt < checkAt)
+          || (voucher.usageLimit !== null && Number(voucher.usageCount) >= Number(voucher.usageLimit))
+          || (voucher.minOrderAmount !== null && subtotal < Number(voucher.minOrderAmount))
+          || (voucher.maxOrderAmount !== null && subtotal > Number(voucher.maxOrderAmount))) {
+          throw new Error("Voucher tidak tersedia, di luar periode, kuota habis, atau subtotal belum memenuhi ketentuan.");
+        }
+        discount = discountFor(voucher.discountType, Number(voucher.value), subtotal);
+        voucherRecord = { id: voucher.id, code: voucher.code };
+      }
+      const grandTotal = subtotal - discount + shippingCost;
+      if (!Number.isSafeInteger(grandTotal) || grandTotal < 1 || grandTotal > 999999999999) {
+        throw new Error("Total pembayaran tidak valid.");
+      }
       const [customer] = await tx.insert(customers).values({
         storeId: store.id, email, fullName: name, phone, status: "active",
       }).onConflictDoUpdate({
@@ -184,6 +187,34 @@ export async function POST(request: NextRequest) {
         discountTotal: String(discount), shippingTotal: String(shippingCost), taxTotal: "0",
         grandTotal: String(grandTotal), notes: body.notes?.trim().slice(0, 2000) || null, placedAt: now,
       }).returning({ id: orders.id });
+
+      const reservationExpiresAt = new Date(now.getTime() + 65 * 60 * 1000);
+      for (const item of rows) {
+        const [inventory] = await tx.select({
+          id: inventories.id, quantityOnHand: inventories.quantityOnHand,
+          quantityReserved: inventories.quantityReserved,
+        }).from(inventories).where(and(
+          eq(inventories.storeId, store.id), eq(inventories.variantId, item.variantId),
+          eq(inventories.locationCode, "default"),
+        )).for("update").limit(1);
+        const available = Number(inventory?.quantityOnHand ?? 0) - Number(inventory?.quantityReserved ?? 0);
+        if (!inventory || available < Number(item.quantity)) {
+          throw new Error("Stok produk berubah atau tidak mencukupi. Silakan perbarui keranjang.");
+        }
+        await tx.update(inventories).set({
+          quantityReserved: sql`${inventories.quantityReserved} + ${Number(item.quantity)}`,
+          updatedAt: now,
+        }).where(eq(inventories.id, inventory.id));
+        await tx.insert(stockReservations).values({
+          storeId: store.id, inventoryId: inventory.id, orderId: order.id,
+          quantity: String(item.quantity), status: "reserved", expiresAt: reservationExpiresAt,
+        });
+        await tx.insert(inventoryMovements).values({
+          storeId: store.id, inventoryId: inventory.id, movementType: "reserve",
+          quantityDelta: String(item.quantity), referenceType: "order", referenceId: order.id,
+          note: "Stok direservasi sambil menunggu pembayaran.",
+        });
+      }
 
       await tx.insert(orderItems).values(rows.map((item) => ({
         orderId: order.id, productId: item.productId, variantId: item.variantId,
@@ -222,7 +253,7 @@ export async function POST(request: NextRequest) {
         amount: String(grandTotal), rawResponse: { provider: "DOKU", environment: process.env.DOKU_ENV ?? "sandbox" },
       });
 
-      return { orderId: order.id, paymentId: payment.id, cartId: cart.id };
+      return { orderId: order.id, paymentId: payment.id, cartId: cart.id, grandTotal };
     });
 
     try {
@@ -230,7 +261,7 @@ export async function POST(request: NextRequest) {
       const appUrl = request.nextUrl.origin.replace(/\/$/, "");
       const doku = await createDokuCheckout({
         order: {
-          amount: grandTotal, invoice_number: invoiceNumber, currency: "IDR",
+          amount: created.grandTotal, invoice_number: invoiceNumber, currency: "IDR",
           callback_url: `${appUrl}/checkout/payment/callback?order=${encodeURIComponent(invoiceNumber)}`,
           callback_url_result: `${appUrl}/checkout/payment/callback?order=${encodeURIComponent(invoiceNumber)}`,
           auto_redirect: true, language: "ID",
@@ -262,6 +293,33 @@ export async function POST(request: NextRequest) {
           orderId: created.orderId, fromStatus: "pending", toStatus: "payment_failed",
           note: "DOKU checkout initialization failed.",
         });
+        const reservations = await tx.select({
+          id: stockReservations.id, inventoryId: stockReservations.inventoryId, quantity: stockReservations.quantity,
+        }).from(stockReservations).where(and(
+          eq(stockReservations.orderId, created.orderId), eq(stockReservations.status, "reserved"),
+        )).for("update");
+        for (const reservation of reservations) {
+          const quantity = Number(reservation.quantity);
+          await tx.update(inventories).set({
+            quantityReserved: sql`GREATEST(${inventories.quantityReserved} - ${quantity}, 0)`,
+            updatedAt: new Date(),
+          }).where(eq(inventories.id, reservation.inventoryId));
+          await tx.update(stockReservations).set({ status: "released" })
+            .where(and(eq(stockReservations.id, reservation.id), eq(stockReservations.status, "reserved")));
+          await tx.insert(inventoryMovements).values({
+            storeId: store.id, inventoryId: reservation.inventoryId, movementType: "release",
+            quantityDelta: String(-quantity), referenceType: "order", referenceId: created.orderId,
+            note: "Reservasi dilepas karena inisialisasi pembayaran gagal.",
+          });
+        }
+        const usages = await tx.select({ voucherId: voucherUsages.voucherId })
+          .from(voucherUsages).where(eq(voucherUsages.orderId, created.orderId)).for("update");
+        await tx.delete(voucherUsages).where(eq(voucherUsages.orderId, created.orderId));
+        for (const usage of usages) {
+          await tx.update(vouchers).set({
+            usageCount: sql`GREATEST(${vouchers.usageCount} - 1, 0)`, updatedAt: new Date(),
+          }).where(eq(vouchers.id, usage.voucherId));
+        }
       });
       throw error;
     }
