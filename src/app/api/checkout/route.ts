@@ -5,11 +5,12 @@ import { cookies } from "next/headers";
 
 import { db } from "@/db/client";
 import {
-  cartItems, carts, customers, inventories, inventoryMovements, orderAddresses, orderItems,
+  cartItems, carts, customers, inventories, orderAddresses, orderItems,
   orderStatusHistories, orders, paymentTransactions, payments, productVariants,
-  products, stockReservations, stores, vouchers, voucherUsages,
+  products, stores, vouchers, voucherUsages,
 } from "@/db/schema";
 import { createDokuCheckout } from "@/lib/payments/doku";
+import { releaseOrderVoucher, reserveOrderInventory, settleOrderInventory } from "@/lib/orders/transaction-inventory";
 
 export const runtime = "nodejs";
 
@@ -188,33 +189,11 @@ export async function POST(request: NextRequest) {
         grandTotal: String(grandTotal), notes: body.notes?.trim().slice(0, 2000) || null, placedAt: now,
       }).returning({ id: orders.id });
 
-      const reservationExpiresAt = new Date(now.getTime() + 65 * 60 * 1000);
-      for (const item of rows) {
-        const [inventory] = await tx.select({
-          id: inventories.id, quantityOnHand: inventories.quantityOnHand,
-          quantityReserved: inventories.quantityReserved,
-        }).from(inventories).where(and(
-          eq(inventories.storeId, store.id), eq(inventories.variantId, item.variantId),
-          eq(inventories.locationCode, "default"),
-        )).for("update").limit(1);
-        const available = Number(inventory?.quantityOnHand ?? 0) - Number(inventory?.quantityReserved ?? 0);
-        if (!inventory || available < Number(item.quantity)) {
-          throw new Error("Stok produk berubah atau tidak mencukupi. Silakan perbarui keranjang.");
-        }
-        await tx.update(inventories).set({
-          quantityReserved: sql`${inventories.quantityReserved} + ${Number(item.quantity)}`,
-          updatedAt: now,
-        }).where(eq(inventories.id, inventory.id));
-        await tx.insert(stockReservations).values({
-          storeId: store.id, inventoryId: inventory.id, orderId: order.id,
-          quantity: String(item.quantity), status: "reserved", expiresAt: reservationExpiresAt,
-        });
-        await tx.insert(inventoryMovements).values({
-          storeId: store.id, inventoryId: inventory.id, movementType: "reserve",
-          quantityDelta: String(item.quantity), referenceType: "order", referenceId: order.id,
-          note: "Stok direservasi sambil menunggu pembayaran.",
-        });
-      }
+      await reserveOrderInventory(tx, {
+        storeId: store.id, orderId: order.id,
+        items: rows.map((item) => ({ variantId: item.variantId, quantity: Number(item.quantity) })),
+        expiresAt: new Date(now.getTime() + 65 * 60 * 1000),
+      });
 
       await tx.insert(orderItems).values(rows.map((item) => ({
         orderId: order.id, productId: item.productId, variantId: item.variantId,
@@ -293,33 +272,8 @@ export async function POST(request: NextRequest) {
           orderId: created.orderId, fromStatus: "pending", toStatus: "payment_failed",
           note: "DOKU checkout initialization failed.",
         });
-        const reservations = await tx.select({
-          id: stockReservations.id, inventoryId: stockReservations.inventoryId, quantity: stockReservations.quantity,
-        }).from(stockReservations).where(and(
-          eq(stockReservations.orderId, created.orderId), eq(stockReservations.status, "reserved"),
-        )).for("update");
-        for (const reservation of reservations) {
-          const quantity = Number(reservation.quantity);
-          await tx.update(inventories).set({
-            quantityReserved: sql`GREATEST(${inventories.quantityReserved} - ${quantity}, 0)`,
-            updatedAt: new Date(),
-          }).where(eq(inventories.id, reservation.inventoryId));
-          await tx.update(stockReservations).set({ status: "released" })
-            .where(and(eq(stockReservations.id, reservation.id), eq(stockReservations.status, "reserved")));
-          await tx.insert(inventoryMovements).values({
-            storeId: store.id, inventoryId: reservation.inventoryId, movementType: "release",
-            quantityDelta: String(-quantity), referenceType: "order", referenceId: created.orderId,
-            note: "Reservasi dilepas karena inisialisasi pembayaran gagal.",
-          });
-        }
-        const usages = await tx.select({ voucherId: voucherUsages.voucherId })
-          .from(voucherUsages).where(eq(voucherUsages.orderId, created.orderId)).for("update");
-        await tx.delete(voucherUsages).where(eq(voucherUsages.orderId, created.orderId));
-        for (const usage of usages) {
-          await tx.update(vouchers).set({
-            usageCount: sql`GREATEST(${vouchers.usageCount} - 1, 0)`, updatedAt: new Date(),
-          }).where(eq(vouchers.id, usage.voucherId));
-        }
+        await settleOrderInventory(tx, created.orderId, false);
+        await releaseOrderVoucher(tx, created.orderId);
       });
       throw error;
     }
