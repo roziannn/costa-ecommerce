@@ -31,7 +31,7 @@ const copy = {
   },
 };
 
-const linkTargets = ["#home", "/products", "/promo", "#categories", "#about", "/articles"];
+const linkTargets = ["/", "/products", "/promo", "/categories", "/#about", "/articles"];
 
 function Flag({ code }: { code: Language }) {
   return code === "id" ? (
