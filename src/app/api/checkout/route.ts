@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { and, eq, sql } from "drizzle-orm";
 import { cookies } from "next/headers";
-import { auth } from "@clerk/nextjs/server";
+import { getCustomerSession } from "@/lib/auth/customer-session";
 
 import { db } from "@/db/client";
 import {
@@ -12,7 +12,6 @@ import {
 } from "@/db/schema";
 import { createDokuCheckout } from "@/lib/payments/doku";
 import { releaseOrderVoucher, reserveOrderInventory, settleOrderInventory } from "@/lib/orders/transaction-inventory";
-import { ensureCurrentUser } from "@/lib/auth/ensure-current-user";
 
 export const runtime = "nodejs";
 
@@ -41,15 +40,7 @@ export async function POST(request: NextRequest) {
   let body: CheckoutBody;
   try { body = await request.json() as CheckoutBody; } catch { return fail("Data checkout tidak valid."); }
 
-  const { userId } = await auth();
-  let accountUser: Awaited<ReturnType<typeof ensureCurrentUser>> | null = null;
-  if (userId) {
-    try {
-      accountUser = await ensureCurrentUser();
-    } catch (error) {
-      return fail(error instanceof Error ? error.message : "Akun tidak dapat diverifikasi.", 401);
-    }
-  }
+  const accountUser = await getCustomerSession();
   const name = String(accountUser?.fullName ?? body.name ?? "").trim();
   const email = String(accountUser?.email ?? body.email ?? "").trim().toLowerCase();
   const rawPhone = String(body.phone ?? "").trim();
