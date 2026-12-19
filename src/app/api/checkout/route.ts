@@ -152,6 +152,14 @@ export async function POST(request: NextRequest) {
     const now = new Date();
 
     const created = await db.transaction(async (tx) => {
+      const [lockedCart] = await tx.select({ id: carts.id })
+        .from(carts).where(and(eq(carts.id, cart.id), eq(carts.status, "active")))
+        .for("update").limit(1);
+      if (!lockedCart) throw new Error("Checkout keranjang ini sudah diproses. Silakan muat ulang halaman.");
+
+      await tx.update(carts).set({ status: "checkout", updatedAt: now })
+        .where(and(eq(carts.id, cart.id), eq(carts.status, "active")));
+
       if (body.voucherId) {
         const [voucher] = await tx.select({
           id: vouchers.id, code: vouchers.code, discountType: vouchers.discountType,
@@ -268,6 +276,7 @@ export async function POST(request: NextRequest) {
           .where(and(eq(payments.id, created.paymentId), eq(payments.status, "pending")));
         await tx.update(paymentTransactions).set({ status: "failed" })
           .where(eq(paymentTransactions.paymentId, created.paymentId));
+        await tx.update(carts).set({ status: "active", updatedAt: new Date() }).where(eq(carts.id, created.cartId));
         await tx.update(orders).set({ status: "payment_failed", updatedAt: new Date() })
           .where(eq(orders.id, created.orderId));
         await tx.insert(orderStatusHistories).values({
