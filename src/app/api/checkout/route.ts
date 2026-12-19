@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { and, eq, sql } from "drizzle-orm";
 import { cookies } from "next/headers";
+import { auth } from "@clerk/nextjs/server";
 
 import { db } from "@/db/client";
 import {
@@ -11,6 +12,7 @@ import {
 } from "@/db/schema";
 import { createDokuCheckout } from "@/lib/payments/doku";
 import { releaseOrderVoucher, reserveOrderInventory, settleOrderInventory } from "@/lib/orders/transaction-inventory";
+import { ensureCurrentUser } from "@/lib/auth/ensure-current-user";
 
 export const runtime = "nodejs";
 
@@ -39,8 +41,17 @@ export async function POST(request: NextRequest) {
   let body: CheckoutBody;
   try { body = await request.json() as CheckoutBody; } catch { return fail("Data checkout tidak valid."); }
 
-  const name = String(body.name ?? "").trim();
-  const email = String(body.email ?? "").trim().toLowerCase();
+  const { userId } = await auth();
+  let accountUser: Awaited<ReturnType<typeof ensureCurrentUser>> | null = null;
+  if (userId) {
+    try {
+      accountUser = await ensureCurrentUser();
+    } catch (error) {
+      return fail(error instanceof Error ? error.message : "Akun tidak dapat diverifikasi.", 401);
+    }
+  }
+  const name = String(accountUser?.fullName ?? body.name ?? "").trim();
+  const email = String(accountUser?.email ?? body.email ?? "").trim().toLowerCase();
   const rawPhone = String(body.phone ?? "").trim();
   const phoneDigits = rawPhone.replace(/\D/g, "");
   const phone = phoneDigits.startsWith("0") ? `62${phoneDigits.slice(1)}` : phoneDigits.startsWith("8") ? `62${phoneDigits}` : phoneDigits;
@@ -184,10 +195,10 @@ export async function POST(request: NextRequest) {
         throw new Error("Total pembayaran tidak valid.");
       }
       const [customer] = await tx.insert(customers).values({
-        storeId: store.id, email, fullName: name, phone, status: "active",
+        storeId: store.id, userId: accountUser?.id ?? null, email, fullName: name, phone, status: "active",
       }).onConflictDoUpdate({
         target: [customers.storeId, customers.email],
-        set: { fullName: name, phone, updatedAt: now },
+        set: { userId: accountUser?.id ?? null, fullName: name, phone, updatedAt: now },
       }).returning({ id: customers.id });
 
       const [order] = await tx.insert(orders).values({

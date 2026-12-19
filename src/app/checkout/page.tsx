@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { currentUser } from "@clerk/nextjs/server";
 import { ArrowLeft, LockKeyhole } from "lucide-react";
 
 import { getCartSnapshot } from "@/app/cart/actions";
@@ -10,7 +11,11 @@ import { getCheckoutVouchers } from "@/app/checkout/voucher-actions";
 export default async function CheckoutPage() {
   const cart = await getCartSnapshot();
   if (!cart.items.length) redirect("/");
-  const vouchers = await getCheckoutVouchers();
+  const [vouchers, clerkUser] = await Promise.all([getCheckoutVouchers(), currentUser()]);
+  const accountProfile = clerkUser ? {
+    name: clerkUser.fullName?.trim() || [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(" "),
+    email: clerkUser.primaryEmailAddress?.emailAddress ?? "",
+  } : null;
   const defaultItemWeightGram = Math.max(1, Number(process.env.RAJAONGKIR_DEFAULT_ITEM_WEIGHT_GRAM ?? 1000) || 1000);
 
   return (
@@ -27,7 +32,7 @@ export default async function CheckoutPage() {
           <div className="flex items-center gap-2 text-[11px] text-slate-500"><LockKeyhole size={14}/> Informasi checkout aman</div>
         </div>
         <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_390px] lg:items-start">
-          <CheckoutExperience cart={cart} vouchers={vouchers} defaultItemWeightGram={defaultItemWeightGram}/>
+          <CheckoutExperience cart={cart} vouchers={vouchers} defaultItemWeightGram={defaultItemWeightGram} accountProfile={accountProfile}/>
         </div>
       </div>
     </main>
