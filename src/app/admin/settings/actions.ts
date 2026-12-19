@@ -19,7 +19,13 @@ const schema = z.object({
   primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   sidebarColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-  menuItems: z.string().max(12000),\n  whatsappNumber: z.string().trim().max(30).optional().default(""),\n  instagramUrl: z.union([z.string().url().max(500), z.literal("")]).optional().default(""),\n  tiktokUrl: z.union([z.string().url().max(500), z.literal("")]).optional().default(""),\n  facebookUrl: z.union([z.string().url().max(500), z.literal("")]).optional().default(""),\n  youtubeUrl: z.union([z.string().url().max(500), z.literal("")]).optional().default(""),\n  contactEmail: z.union([z.string().email().max(255), z.literal("")]).optional().default(""),
+  menuItems: z.string().max(12000),
+  whatsappNumber: z.string().trim().max(30).optional().default(""),
+  instagramUrl: z.union([z.string().url().max(500), z.literal("")]).optional().default(""),
+  tiktokUrl: z.union([z.string().url().max(500), z.literal("")]).optional().default(""),
+  facebookUrl: z.union([z.string().url().max(500), z.literal("")]).optional().default(""),
+  youtubeUrl: z.union([z.string().url().max(500), z.literal("")]).optional().default(""),
+  contactEmail: z.union([z.string().email().max(255), z.literal("")]).optional().default(""),
 });
 
 async function getSettingsStore() {
@@ -55,6 +61,12 @@ export async function saveAdminSettings(formData: FormData) {
     sidebarColor: data.sidebarColor,
     accentColor: data.accentColor,
     menuItems,
+    whatsappNumber: data.whatsappNumber,
+    instagramUrl: data.instagramUrl,
+    tiktokUrl: data.tiktokUrl,
+    facebookUrl: data.facebookUrl,
+    youtubeUrl: data.youtubeUrl,
+    contactEmail: data.contactEmail,
   };
 
   await db.insert(storeSettings).values({
@@ -68,6 +80,11 @@ export async function saveAdminSettings(formData: FormData) {
   });
 
   revalidatePath("/admin", "layout");
-  revalidatePath("/", "layout");\n  revalidatePath("/products", "page");\n  revalidatePath("/promo", "page");\n  revalidatePath("/categories", "page");\n  revalidatePath("/about", "page");\n  revalidatePath("/articles", "page");
+  revalidatePath("/", "layout");
+  revalidatePath("/products", "page");
+  revalidatePath("/promo", "page");
+  revalidatePath("/categories", "page");
+  revalidatePath("/about", "page");
+  revalidatePath("/articles", "page");
   redirect("/admin/settings?saved=1");
 }
