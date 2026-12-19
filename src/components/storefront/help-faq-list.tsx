@@ -9,8 +9,8 @@ function normalize(value: string) {
   return value
     .toLocaleLowerCase("id-ID")
     .normalize("NFD")
-    .replace(/[\\u0300-\\u036f]/g, "")
-    .replace(/[^\\p{L}\\p{N}]+/gu, " ")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 }
 
@@ -24,7 +24,7 @@ function getSearchScore(faq: Faq, query: string) {
   if (question.includes(normalizedQuery)) return 100;
   if (answer.includes(normalizedQuery)) return 60;
 
-  const terms = normalizedQuery.split(/\\s+/).filter(Boolean);
+  const terms = normalizedQuery.split(/\s+/).filter(Boolean);
   if (!terms.length || !terms.every((term) => searchableText.includes(term))) return 0;
 
   return terms.reduce((score, term) => {
@@ -53,16 +53,21 @@ export default function HelpFaqList({ faqs }: { faqs: Faq[] }) {
   }, [results]);
 
   return <>
-    <div className="relative mx-auto mt-9 max-w-xl">
+    <form
+      className="relative mx-auto mt-9 max-w-xl"
+      role="search"
+      onSubmit={(event) => event.preventDefault()}
+    >
       <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"/>
       <input
+        type="search"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         placeholder="Cari berdasarkan pertanyaan atau jawaban..."
         aria-label="Cari bantuan berdasarkan pertanyaan atau jawaban"
         className="h-13 w-full rounded-full border border-slate-200 bg-white pl-11 pr-5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-slate-400"
       />
-    </div>
+    </form>
     <section className="mx-auto max-w-[1000px] px-5 py-14 text-left sm:px-8 sm:py-20">
       {query.trim() && <p className="mb-6 text-xs text-slate-500">{results.length} hasil ditemukan</p>}
       {groups.length ? groups.map((group) => <div key={group.title} className="mb-12">
