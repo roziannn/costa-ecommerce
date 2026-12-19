@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Instagram } from "lucide-react";
+import { ArrowUpRight, Instagram, Facebook, Youtube, Music2, MessageCircle, Mail } from "lucide-react";
 
 type Language = "id" | "en";
 
@@ -37,7 +37,24 @@ const copy = {
   },
 };
 
-export default function StorefrontFooterClient({ siteName = "Costa", instagramUrl }: { siteName?: string; instagramUrl?: string }) {
+type FooterContacts = {
+  whatsappNumber?: string;
+  instagramUrl?: string;
+  tiktokUrl?: string;
+  facebookUrl?: string;
+  youtubeUrl?: string;
+  contactEmail?: string;
+};
+
+export default function StorefrontFooterClient({ siteName = "Costa", contacts }: { siteName?: string; contacts: FooterContacts }) {
+  const socialLinks = [
+    ...(contacts.whatsappNumber ? [{ label: "WhatsApp", href: `https://wa.me/${contacts.whatsappNumber.replace(/\\D/g, "")}`, Icon: MessageCircle }] : []),
+    ...(contacts.instagramUrl ? [{ label: "Instagram", href: contacts.instagramUrl.startsWith("http") ? contacts.instagramUrl : `https://instagram.com/${contacts.instagramUrl.replace(/^@/, "")}`, Icon: Instagram }] : []),
+    ...(contacts.tiktokUrl ? [{ label: "TikTok", href: contacts.tiktokUrl.startsWith("http") ? contacts.tiktokUrl : `https://tiktok.com/@${contacts.tiktokUrl.replace(/^@/, "")}`, Icon: Music2 }] : []),
+    ...(contacts.facebookUrl ? [{ label: "Facebook", href: contacts.facebookUrl.startsWith("http") ? contacts.facebookUrl : `https://facebook.com/${contacts.facebookUrl.replace(/^@/, "")}`, Icon: Facebook }] : []),
+    ...(contacts.youtubeUrl ? [{ label: "YouTube", href: contacts.youtubeUrl.startsWith("http") ? contacts.youtubeUrl : `https://youtube.com/@${contacts.youtubeUrl.replace(/^@/, "")}`, Icon: Youtube }] : []),
+    ...(contacts.contactEmail ? [{ label: "Email", href: `mailto:${contacts.contactEmail}`, Icon: Mail }] : []),
+  ];
   const [language, setLanguage] = useState<Language>("id");
   const t = copy[language];
 
@@ -82,7 +99,11 @@ export default function StorefrontFooterClient({ siteName = "Costa", instagramUr
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">{t.online}</p>
             <div className="mt-4 flex flex-col items-start gap-3 text-xs text-slate-300">
               <Link href="/sign-in" className="inline-flex items-center gap-2 transition hover:text-white">{t.account} <ArrowUpRight size={13}/></Link>
-              {instagramUrl && <a href={instagramUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 transition hover:text-white"><Instagram size={14}/> Instagram</a>}
+              {socialLinks.map(({ label, href, Icon }) => (
+                <a key={label} href={href} target={href.startsWith("mailto:") ? undefined : "_blank"} rel="noreferrer" className="inline-flex items-center gap-2 transition hover:text-white">
+                  <Icon size={14}/> {label}
+                </a>
+              ))}
             </div>
           </div>
         </div>
