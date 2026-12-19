@@ -34,15 +34,15 @@ export default function AccountProfileCompletionNotice() {
     return () => { active = false; };
   }, []);
 
-  if (!loaded || !incomplete) return null;
+  if (!loaded) return null;
 
   return (
-    <div role="status" className="mt-6 flex items-start gap-3 border border-amber-300 bg-amber-50 p-4 text-amber-900">
-      <AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber-600"/>
+    <div role="status" className={`mt-6 flex items-start gap-3 border p-4 ${incomplete ? "border-amber-300 bg-amber-50 text-amber-900" : "border-emerald-200 bg-emerald-50 text-emerald-900"}`}>
+      {incomplete ? <AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber-600"/> : <span className="mt-0.5 text-base">✓</span>}
       <div>
-        <p className="text-xs font-semibold">Profil belum lengkap</p>
-        <p className="mt-1 text-[11px] leading-5">Lengkapi nomor HP dan alamat utama agar proses checkout dan pengiriman pesanan lebih mudah.</p>
-        <Link href="#profile-details" className="mt-2 inline-flex text-xs font-semibold underline underline-offset-2">Lengkapi informasi profil</Link>
+        <p className="text-xs font-semibold">{incomplete ? "Profil belum lengkap" : "Profil sudah lengkap"}</p>
+        <p className="mt-1 text-[11px] leading-5">{incomplete ? "Lengkapi nomor HP dan alamat utama agar proses checkout dan pengiriman pesanan lebih mudah." : "Informasi kontak dan alamat utama sudah tersimpan dan siap digunakan saat checkout."}</p>
+        {incomplete && <Link href="#profile-details" className="mt-2 inline-flex text-xs font-semibold underline underline-offset-2">Lengkapi informasi profil</Link>}
       </div>
     </div>
   );
