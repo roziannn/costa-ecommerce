@@ -7,6 +7,7 @@ import { db } from "@/db/client";
 import { inventories, productDiscounts, productImages, productVariants, products, stores } from "@/db/schema";
 import StorefrontNavbar from "@/components/storefront/storefront-navbar";
 import StorefrontFooter from "@/components/storefront/storefront-footer";
+import CustomerServiceFloat from "@/components/storefront/customer-service-float";
 
 const money = (value: string | null) =>
   new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value ?? 0));
@@ -124,6 +125,7 @@ export default async function PromoPage() {
         )}
       </section>
       <StorefrontFooter siteName={store?.name || "Costa"}/>
+      <CustomerServiceFloat />
     </main>
   );
 }
