@@ -60,6 +60,7 @@ export default function StorefrontNavbar({ siteName, logoUrl }: { siteName: stri
   const changeLanguage = (next: Language) => {
     setLanguage(next);
     window.localStorage.setItem("costa-storefront-language", next);
+    window.dispatchEvent(new CustomEvent("costa-language-change", { detail: next }));
     setLanguageMenuOpen(false);
   };
 
