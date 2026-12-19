@@ -2,8 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, Check, MapPin } from "lucide-react";
-import { Check, ChevronDown, LoaderCircle, Search } from "lucide-react";
+import { AlertTriangle, Check, ChevronDown, LoaderCircle, MapPin, Search } from "lucide-react";
 
 type Region = { code: string; name: string };
 type RegionResponse = { data?: Region[] };
@@ -93,7 +92,7 @@ function RegionSelect({
   );
 }
 
-export type CheckoutFormData = { name: string; email: string; phone: string; address: string; postalCode: string; notes: string; province: string; city: string; district: string };
+export type CheckoutFormData = { name: string; email: string; phone: string; address: string; postalCode: string; notes: string; province: string; city: string; district: string; addressId: string };
 type SavedAddress = { id:string; label:string; recipientName:string; phone:string; addressLine:string; city:string; district:string; province:string; postalCode:string|null; isDefault:boolean };
 const isAddressComplete = (address: SavedAddress) => Boolean(address.recipientName?.trim() && address.phone?.trim() && address.addressLine?.trim() && address.city?.trim() && address.district?.trim() && address.province?.trim() && address.postalCode?.trim());
 
@@ -129,7 +128,7 @@ export default function CheckoutForm({ onShippingDestinationChange, onFormChange
         setProfileIncomplete(!complete); onProfileIncompleteChange?.(!complete);
         if (!a) return;
         setSelectedAddressId(a.id);
-        setForm(current => ({...current,name:a.recipientName,email:accountProfile.email,phone:a.phone,address:a.addressLine,postalCode:a.postalCode??"",notes:current.notes}));
+        setForm(current => ({...current,name:a.recipientName,email:accountProfile.email,phone:a.phone,address:a.addressLine,postalCode:a.postalCode??"",addressId:a.id,notes:current.notes}));
         const keyword = `${a.district} ${a.city}`;
         const response = await fetch(`/api/shipping/destinations?search=${encodeURIComponent(keyword)}`);
         const result = await response.json() as DestinationResponse;
@@ -240,7 +239,7 @@ export default function CheckoutForm({ onShippingDestinationChange, onFormChange
             <div className="flex items-center justify-between gap-3"><p className="text-[11px] font-semibold text-slate-700">Pilih alamat pengiriman</p><Link href="/account/profile" className="text-[11px] font-semibold text-slate-600 underline underline-offset-2">Kelola alamat</Link></div>
             {savedAddresses.filter(isAddressComplete).map(address => <button key={address.id} type="button" onClick={() => {
               setSelectedAddressId(address.id);
-              setForm(current => ({...current,name:address.recipientName,email:accountProfile.email,phone:address.phone,address:address.addressLine,postalCode:address.postalCode??"",notes:current.notes}));
+              setForm(current => ({...current,name:address.recipientName,email:accountProfile.email,phone:address.phone,address:address.addressLine,postalCode:address.postalCode??"",addressId:address.id,notes:current.notes}));
               setProvince(null);setRegency(null);setDistrict(null);setShippingDestination(null);onShippingDestinationChange?.(null);
             }} className={`w-full border p-4 text-left transition ${selectedAddressId===address.id?"border-slate-950 bg-slate-50":"border-slate-200 hover:border-slate-400"}`}>
               <div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold text-slate-900">{address.label || "Alamat tersimpan"}</span><span className="flex items-center gap-2">{address.isDefault&&<span className="text-[10px] font-semibold text-emerald-700">Utama</span>}{selectedAddressId===address.id&&<Check size={15} className="text-slate-900"/>}</span></div>
