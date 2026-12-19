@@ -20,12 +20,12 @@ const schema = z.object({
   sidebarColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   menuItems: z.string().max(12000),
-  whatsappNumber: z.string().trim().max(30).optional().default(""),
-  instagramUrl: z.union([z.string().url().max(500), z.literal("")]).optional().default(""),
-  tiktokUrl: z.union([z.string().url().max(500), z.literal("")]).optional().default(""),
-  facebookUrl: z.union([z.string().url().max(500), z.literal("")]).optional().default(""),
-  youtubeUrl: z.union([z.string().url().max(500), z.literal("")]).optional().default(""),
-  contactEmail: z.union([z.string().email().max(255), z.literal("")]).optional().default(""),
+  whatsappNumber: z.string().trim().max(30).regex(/^\\d*$/, "WhatsApp must contain digits only").optional().default(""),
+  instagramUrl: z.string().trim().max(500).optional().default(""),
+  tiktokUrl: z.string().trim().max(500).optional().default(""),
+  facebookUrl: z.string().trim().max(500).optional().default(""),
+  youtubeUrl: z.string().trim().max(500).optional().default(""),
+  contactEmail: z.string().trim().max(255).optional().default(""),
 });
 
 async function getSettingsStore() {
