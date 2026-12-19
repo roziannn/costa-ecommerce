@@ -6,6 +6,7 @@ import { ArrowRight, SlidersHorizontal } from "lucide-react";
 import { db } from "@/db/client";
 import { categories, inventories, productCategories, productDiscounts, productImages, productVariants, products, stores, storeSettings } from "@/db/schema";
 import StorefrontNavbar from "@/components/storefront/storefront-navbar";
+import PriceRangeFilter from "@/components/storefront/price-range-filter";
 
 type SearchParams = Promise<{ q?: string; minPrice?: string; maxPrice?: string; sort?: string; category?: string }>;
 const money = (value: string | null) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value ?? 0));
@@ -106,10 +107,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
               </div>
               <div>
                 <p className="mb-2 text-[11px] font-semibold text-slate-600">Rentang harga</p>
-                <div className="grid grid-cols-2 gap-2">
-                  <input aria-label="Harga minimum" name="minPrice" type="number" min="0" defaultValue={minPrice} placeholder="Min. Rp" className="h-10 min-w-0 w-full rounded-sm border border-slate-200 bg-white px-2 text-xs outline-none focus:border-slate-500"/>
-                  <input aria-label="Harga maksimum" name="maxPrice" type="number" min="0" defaultValue={maxPrice} placeholder="Maks. Rp" className="h-10 min-w-0 w-full rounded-sm border border-slate-200 bg-white px-2 text-xs outline-none focus:border-slate-500"/>
-                </div>
+                <PriceRangeFilter initialMin={minPrice} initialMax={maxPrice}/>
               </div>
               <div>
                 <label htmlFor="category" className="mb-2 block text-[11px] font-semibold text-slate-600">Kategori</label>
