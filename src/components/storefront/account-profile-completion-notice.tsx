@@ -17,17 +17,12 @@ export default function AccountProfileCompletionNotice() {
       })
       .then((data) => {
         if (!active) return;
-        const address = data.address;
-        setIncomplete(!(
-          data.phone?.trim()
-          && address?.recipientName?.trim()
-          && address?.phone?.trim()
-          && address?.addressLine?.trim()
-          && address?.city?.trim()
-          && address?.district?.trim()
-          && address?.province?.trim()
-          && address?.postalCode?.trim()
-        ));
+        const addresses = data.addresses?.length ? data.addresses : data.address ? [data.address] : [];
+        const hasCompleteAddress = addresses.some((address: {recipientName?:string;phone?:string;addressLine?:string;city?:string;district?:string|null;province?:string;postalCode?:string|null}) =>
+          Boolean(address.recipientName?.trim() && address.phone?.trim() && address.addressLine?.trim()
+            && address.city?.trim() && address.district?.trim() && address.province?.trim() && address.postalCode?.trim())
+        );
+        setIncomplete(!(data.phone?.trim() && hasCompleteAddress));
       })
       .catch(() => { if (active) setIncomplete(true); })
       .finally(() => { if (active) setLoaded(true); });
