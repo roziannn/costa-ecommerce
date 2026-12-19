@@ -6,6 +6,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { stores, storeSettings } from "@/db/schema";
 import StorefrontNavbar from "@/components/storefront/storefront-navbar";
+import StorefrontFooter from "@/components/storefront/storefront-footer";
 
 export default async function AboutPage() {
   const [store] = await db.select({ id: stores.id, name: stores.name })
@@ -107,7 +108,7 @@ export default async function AboutPage() {
         <Link href="/products" className="inline-flex h-11 items-center gap-3 bg-slate-950 px-5 text-xs font-semibold text-white transition hover:bg-slate-700">Explore products <ArrowUpRight size={15}/></Link>
       </section>
 
-      <footer className="bg-[#111713] text-white"><div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-5 py-10 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-12"><p className="text-lg font-bold tracking-[0.2em]">COSTA</p><div className="flex flex-wrap gap-5 text-xs text-slate-300"><Link href="/" className="hover:text-white">Beranda</Link><Link href="/products" className="hover:text-white">Produk</Link><Link href="/categories" className="hover:text-white">Kategori</Link></div><p className="text-[10px] text-slate-500">© {new Date().getFullYear()} {name}. All rights reserved.</p></div></footer>
+      <StorefrontFooter siteName={name}/>
     </main>
   );
 }
