@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, BookOpen, Clock3 } from "lucide-react";
 import StorefrontNavbar from "@/components/storefront/storefront-navbar";
 import StorefrontFooter from "@/components/storefront/storefront-footer";
+import CustomerServiceFloat from "@/components/storefront/customer-service-float";
 import { articles, articleCategories } from "@/lib/articles";
 
 export const metadata = {
@@ -69,6 +70,7 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
         </section>
       </div>
       <StorefrontFooter siteName="Costa"/>
+      <CustomerServiceFloat />
     </main>
   );
 }
