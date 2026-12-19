@@ -4,7 +4,7 @@
   "private": true,
   "packageManager": "pnpm@10.0.0",
   "scripts": {
-    "dev": "next dev",
+    "dev": "concurrently -k -n NEXT,CRON -c blue,magenta \"next dev\" \"node scripts/local-cron.mjs\"",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
@@ -50,6 +50,8 @@
     "eslint-config-next": "^16.0.0",
     "tailwindcss": "^4.1.17",
     "tsx": "^4.19.0",
-    "typescript": "^5.7.0"
+    "typescript": "^5.7.0",
+    "concurrently": "^9.2.1",
+    "node-cron": "^4.2.1"
   }
 }
