@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { currentUser } from "@clerk/nextjs/server";
+import { getCustomerSession } from "@/lib/auth/customer-session";
 import { ArrowLeft, LockKeyhole } from "lucide-react";
 
 import { getCartSnapshot } from "@/app/cart/actions";
@@ -11,11 +11,8 @@ import { getCheckoutVouchers } from "@/app/checkout/voucher-actions";
 export default async function CheckoutPage() {
   const cart = await getCartSnapshot();
   if (!cart.items.length) redirect("/");
-  const [vouchers, clerkUser] = await Promise.all([getCheckoutVouchers(), currentUser()]);
-  const accountProfile = clerkUser ? {
-    name: clerkUser.fullName?.trim() || [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(" "),
-    email: clerkUser.primaryEmailAddress?.emailAddress ?? "",
-  } : null;
+  const [vouchers, customer] = await Promise.all([getCheckoutVouchers(), getCustomerSession()]);
+  const accountProfile = customer ? { name: customer.fullName ?? "", email: customer.email } : null;
   const defaultItemWeightGram = Math.max(1, Number(process.env.RAJAONGKIR_DEFAULT_ITEM_WEIGHT_GRAM ?? 1000) || 1000);
 
   return (
