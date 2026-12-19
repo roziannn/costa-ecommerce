@@ -6,6 +6,7 @@ import { ArrowRight, SlidersHorizontal } from "lucide-react";
 import { db } from "@/db/client";
 import { categories, inventories, productCategories, productDiscounts, productImages, productVariants, products, stores, storeSettings } from "@/db/schema";
 import StorefrontNavbar from "@/components/storefront/storefront-navbar";
+import StorefrontFooter from "@/components/storefront/storefront-footer";
 import PriceRangeFilter from "@/components/storefront/price-range-filter";
 
 type SearchParams = Promise<{ q?: string; minPrice?: string; maxPrice?: string; sort?: string; category?: string }>;
@@ -171,6 +172,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
           </div>
         </div>
       </section>
+      <StorefrontFooter siteName={store?.name || "Costa"}/>
     </main>
   );
 }
