@@ -8,6 +8,7 @@ import { auth } from "@clerk/nextjs/server";
 import { db } from "@/db/client";
 import { categories, inventories, orderItems, orders, productCategories, productDiscounts, productImages, productVariants, products, orderRatings, stores } from "@/db/schema";
 import StorefrontNavbar from "@/components/storefront/storefront-navbar";
+import StorefrontFooter from "@/components/storefront/storefront-footer";
 import AddToCartButton from "@/components/storefront/add-to-cart-button";
 import FavoriteToggle from "@/components/storefront/favorite-toggle";
 import { isFavorite } from "@/app/account/favorites/actions";
@@ -217,6 +218,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           )}
         </section>
       </div>
+      <StorefrontFooter siteName={store?.name || "Costa"}/>
     </main>
   );
 }
