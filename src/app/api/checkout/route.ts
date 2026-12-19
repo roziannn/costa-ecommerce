@@ -265,7 +265,9 @@ export async function POST(request: NextRequest) {
     } catch (error) {
       await db.transaction(async (tx) => {
         await tx.update(payments).set({ status: "failed", updatedAt: new Date() })
-          .where(eq(payments.id, created.paymentId));
+          .where(and(eq(payments.id, created.paymentId), eq(payments.status, "pending")));
+        await tx.update(paymentTransactions).set({ status: "failed" })
+          .where(eq(paymentTransactions.paymentId, created.paymentId));
         await tx.update(orders).set({ status: "payment_failed", updatedAt: new Date() })
           .where(eq(orders.id, created.orderId));
         await tx.insert(orderStatusHistories).values({
@@ -279,6 +281,7 @@ export async function POST(request: NextRequest) {
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : "Checkout gagal diproses.";
-    return fail(message, 502);
+    const status = /voucher|stok|total pembayaran/i.test(message) ? 409 : 502;
+    return fail(message, status);
   }
 }
