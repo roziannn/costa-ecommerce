@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, Heart, Menu, Package, Search, Truck, X, ChevronDown, UserRound } from "lucide-react";
+import { ArrowRight, Menu, Search, Truck, X, ChevronDown } from "lucide-react";
 import CartDrawer from "@/components/storefront/cart-drawer";
-import { UserButton, useUser } from "@clerk/nextjs";
+import CustomerAccountMenu from "@/components/auth/customer-account-menu";
 
 type Language = "id" | "en";
 
@@ -51,7 +51,6 @@ export default function StorefrontNavbar({ siteName, logoUrl }: { siteName: stri
   const [open, setOpen] = useState(false);
   const [language, setLanguage] = useState<Language>("id");
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
-  const { isSignedIn, isLoaded } = useUser();
   const t = copy[language];
 
   useEffect(() => {
@@ -108,13 +107,7 @@ export default function StorefrontNavbar({ siteName, logoUrl }: { siteName: stri
               <input name="q" type="search" aria-label={t.search} placeholder={t.search} autoComplete="off" className="h-10 w-40 rounded-full border border-slate-200 bg-slate-50 pl-9 pr-10 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:bg-white lg:w-48"/><button type="submit" aria-label={t.search} className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-200 hover:text-slate-950"><ArrowRight size={14}/></button>
             </form>
             <CartDrawer/>
-            {isLoaded && (isSignedIn ? <UserButton>
-              <UserButton.MenuItems>
-                <UserButton.Link label={t.profile} labelIcon={<UserRound size={16}/>} href="/account/profile"/>
-                <UserButton.Link label={t.orders} labelIcon={<Package size={16}/>} href="/account/orders"/>
-                <UserButton.Link label={t.favorites} labelIcon={<Heart size={16}/>} href="/account/favorites"/>
-              </UserButton.MenuItems>
-            </UserButton> : <Link href="/sign-in" className="rounded-full bg-slate-950 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-700">{t.login}</Link>)}
+            <CustomerAccountMenu/>
           </div>
 
           <div className="flex items-center gap-2 md:hidden">
@@ -140,7 +133,7 @@ export default function StorefrontNavbar({ siteName, logoUrl }: { siteName: stri
           </div>
         </div>
         <div className="mt-5 border-t border-slate-100 pt-4">
-          {isLoaded && (isSignedIn ? <div className="flex items-center gap-3"><UserButton/><span className="text-xs text-slate-500">{t.account}</span></div> : <Link href="/sign-in" onClick={() => setOpen(false)} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-slate-950 px-6 text-sm font-semibold text-white transition hover:bg-slate-700">{t.login}<ArrowRight size={15}/></Link>)}
+          <CustomerAccountMenu onNavigate={() => setOpen(false)}/>
         </div>
       </div>}
     </header>
