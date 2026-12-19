@@ -71,6 +71,13 @@
       "when": 1797675186870,
       "tag": "0009_icy_anthem",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797678382299,
+      "tag": "0010_transaction_inventory_hardening",
+      "breakpoints": true
     }
   ]
 }
