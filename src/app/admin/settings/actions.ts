@@ -20,7 +20,7 @@ const schema = z.object({
   sidebarColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   menuItems: z.string().max(12000),
-  whatsappNumber: z.string().trim().max(30).regex(/^\\d*$/, "WhatsApp must contain digits only").optional().default(""),
+  whatsappNumber: z.string().trim().max(30).regex(/^[0-9]*$/, "WhatsApp must contain digits only").optional().default(""),
   instagramUrl: z.string().trim().max(500).optional().default(""),
   tiktokUrl: z.string().trim().max(500).optional().default(""),
   facebookUrl: z.string().trim().max(500).optional().default(""),
