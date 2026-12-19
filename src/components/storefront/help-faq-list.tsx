@@ -18,26 +18,13 @@ function highlightMatches(text: string, query: string): ReactNode {
   const terms = normalize(query).split(" ").filter(Boolean);
   if (!terms.length) return text;
 
-  const pattern = terms.join("|");
-  const parts = text.split(new RegExp(`(${pattern})`, "gi"));
+  const escapedTerms = terms.map((term) =>
+    term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+  );
+  const parts = text.split(new RegExp(`(${escapedTerms.join("|")})`, "gi"));
 
   return parts.map((part, index) =>
     terms.includes(normalize(part)) ? (
-      <mark key={index} className="rounded-sm bg-slate-200 px-0.5 text-slate-900">
-        {part}
-      </mark>
-    ) : (
-      part
-    ),
-  );
-}
-
-function getSearchScore(faq: Faq, query: string) {"))
-    .join("|");
-  const parts = text.split(new RegExp(`(${pattern})`, "gi"));
-
-  return parts.map((part, index) =>
-    terms.some((term) => part.toLocaleLowerCase("id-ID") === term.toLocaleLowerCase("id-ID")) ? (
       <mark key={index} className="rounded-sm bg-slate-200 px-0.5 text-slate-900">
         {part}
       </mark>
@@ -57,7 +44,7 @@ function getSearchScore(faq: Faq, query: string) {
   if (question.includes(normalizedQuery)) return 100;
   if (answer.includes(normalizedQuery)) return 60;
 
-  const terms = normalizedQuery.split(/\s+/).filter(Boolean);
+  const terms = normalizedQuery.split(" ").filter(Boolean);
   if (!terms.length || !terms.every((term) => searchableText.includes(term))) return 0;
 
   return terms.reduce((score, term) => {
