@@ -31,8 +31,9 @@ const courierBrand: Record<string, { label: string; color: string; background: s
   spx: { label: "SPX", color: "#ee4d2d", background: "#fff1ed" },
 };
 
-export default function CheckoutExperience({ cart, vouchers, defaultItemWeightGram }: {
+export default function CheckoutExperience({ cart, vouchers, defaultItemWeightGram, accountProfile }: {
   cart: CartSnapshot; vouchers: CheckoutVoucher[]; defaultItemWeightGram: number;
+  accountProfile: { name: string; email: string } | null;
 }) {
   const [destination, setDestination] = useState<ShippingDestination | null>(null);
   const [rates, setRates] = useState<ShippingRate[]>([]);
@@ -94,7 +95,7 @@ export default function CheckoutExperience({ cart, vouchers, defaultItemWeightGr
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-950 text-white"><MapPin size={16}/></span>
             <div><h2 className="text-sm font-semibold text-slate-950">Informasi penerima</h2><p className="mt-1 text-[11px] text-slate-500">Alamat lengkap dan kontak penerima.</p></div>
           </div>
-          <CheckoutForm onFormChange={setFormData} onShippingDestinationChange={(value) => { setDestination(value); setRates([]); setSelectedRate(null); setRateError(""); }} />
+          <CheckoutForm accountProfile={accountProfile} onFormChange={setFormData} onShippingDestinationChange={(value) => { setDestination(value); setRates([]); setSelectedRate(null); setRateError(""); }} />
         </section>
 
         <section className="border border-slate-200 bg-white p-5 sm:p-7">
