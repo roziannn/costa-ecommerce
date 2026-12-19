@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { and, desc, eq } from "drizzle-orm";
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { getCustomerSession } from "@/lib/auth/customer-session";
 import { redirect } from "next/navigation";
 import { ArrowLeft, Eye, Package, ReceiptText } from "lucide-react";
 import { db } from "@/db/client";
@@ -19,11 +19,10 @@ const labels: Record<string, string> = { pending: "Menunggu pembayaran", paid: "
 const statusStyle = (status: string) => ["paid", "success", "completed"].includes(status) ? "bg-emerald-50 text-emerald-700" : ["processing", "shipped"].includes(status) ? "bg-sky-50 text-sky-700" : ["failed", "payment_failed", "cancelled", "expired"].includes(status) ? "bg-rose-50 text-rose-700" : "bg-amber-50 text-amber-700";
 
 export default async function CustomerOrdersPage() {
-  const { userId } = await auth();
-  if (!userId) redirect("/sign-in");
-  const user = await currentUser();
-  const email = user?.emailAddresses.find((item) => item.id === user.primaryEmailAddressId)?.emailAddress ?? user?.emailAddresses[0]?.emailAddress;
-  if (!email) return <main className="min-h-screen bg-[#fafaf8]"><StorefrontNavbar siteName="Costa" logoUrl="" /><div className="mx-auto max-w-4xl px-5 py-16 text-sm text-slate-500">Email akun tidak ditemukan. Silakan lengkapi email akun Clerk terlebih dahulu.</div></main>;
+  const user = await getCustomerSession();
+  if (!user) redirect("/sign-in");
+  const email = user.email;
+  if (!email) return <main className="min-h-screen bg-[#fafaf8]"><StorefrontNavbar siteName="Costa" logoUrl="" /><div className="mx-auto max-w-4xl px-5 py-16 text-sm text-slate-500">Email akun tidak ditemukan.</div></main>;
 
   const [store] = await db.select({ id: stores.id }).from(stores).where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
   const rows: Transaction[] = store ? await db.select({ id: orders.id, orderNumber: orders.orderNumber, status: orders.status, grandTotal: orders.grandTotal, currencyCode: orders.currencyCode, createdAt: orders.createdAt, paymentStatus: payments.status, itemName: orderItems.productNameSnapshot, quantity: orderItems.quantity }).from(orders).leftJoin(payments, eq(payments.orderId, orders.id)).leftJoin(orderItems, eq(orderItems.orderId, orders.id)).where(and(eq(orders.storeId, store.id), eq(orders.customerEmail, email))).orderBy(desc(orders.createdAt)) : [];
