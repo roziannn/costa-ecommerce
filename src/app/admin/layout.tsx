@@ -1,10 +1,9 @@
 import { auth } from "@clerk/nextjs/server";
 import { and, eq } from "drizzle-orm";
+import { redirect } from "next/navigation";
 
 import { db } from "@/db/client";
 import { stores, storeSettings } from "@/db/schema";
-import { redirect } from "next/navigation";
-
 import {
   AuthorizationError,
   requireStorePermission,
@@ -15,29 +14,34 @@ import AdminShell from "@/components/admin/admin-shell";
 export default async function AdminLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const { userId } = await auth();
-  let isDemoSession = false;
+  // Prefer Costa's native admin session. A stale Clerk session must not
+  // override a valid costa_admin_session and send the admin back to "/".
+  const demoSession = await getDemoAdminSession();
+  const { userId } = demoSession ? { userId: null } : await auth();
+  let isDemoSession = Boolean(demoSession);
 
-  if (userId) {
+  if (!demoSession && userId) {
     try {
       await requireStorePermission("store.read");
     } catch (error) {
       if (error instanceof AuthorizationError && error.statusCode === 403) redirect("/");
       throw error;
     }
-  } else {
-    const demoSession = await getDemoAdminSession();
-    if (!demoSession) redirect("/admin-login");
-    isDemoSession = true;
+  } else if (!demoSession && !userId) {
+    redirect("/admin-login");
   }
 
-  const storeId = userId
-    ? (await requireStorePermission("store.read")).store.id
-    : (await db.select({ id: stores.id }).from(stores).where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1))[0]?.id;
-  const [preference] = storeId ? await db.select({ settingValue: storeSettings.settingValue }).from(storeSettings)
-    .where(and(eq(storeSettings.storeId, storeId), eq(storeSettings.settingKey, "admin_preferences"))).limit(1) : [];
+  const storeId = demoSession
+    ? (await db.select({ id: stores.id }).from(stores)
+        .where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1))[0]?.id
+    : (await requireStorePermission("store.read")).store.id;
+  const [preference] = storeId
+    ? await db.select({ settingValue: storeSettings.settingValue }).from(storeSettings)
+        .where(and(eq(storeSettings.storeId, storeId), eq(storeSettings.settingKey, "admin_preferences"))).limit(1)
+    : [];
   const saved = (preference?.settingValue ?? {}) as {
-    siteName?: string; logoUrl?: string; primaryColor?: string; sidebarColor?: string; accentColor?: string; menuItems?: { id: string; label: string; href: string; icon?: string }[];
+    siteName?: string; logoUrl?: string; primaryColor?: string; sidebarColor?: string; accentColor?: string;
+    menuItems?: { id: string; label: string; href: string; icon?: string }[];
   };
   const menuItems = saved.menuItems || [
     { id: "overview", icon: "LayoutDashboard", label: "Overview", href: "/admin" },
