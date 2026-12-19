@@ -52,7 +52,8 @@ export default function CheckoutExperience({ cart, vouchers, defaultItemWeightGr
   const weight = useMemo(() => Math.max(1, Math.ceil(cart.items.reduce((sum, item) => sum + item.quantity * (item.weightGram || defaultItemWeightGram), 0))), [cart.items, defaultItemWeightGram]);
 
   async function submitCheckout() {
-    if (!destination || !selectedRate) { setCheckoutError("Pilih alamat tujuan dan layanan pengiriman terlebih dahulu."); return; }
+    if (accountProfile && profileIncomplete) { setCheckoutError("Lengkapi alamat utama di halaman profil sebelum checkout."); return; }
+    if (!destination || !selectedRate) { setCheckoutError("Pilih alamat pengiriman dan layanan kurir terlebih dahulu."); return; }
     setSubmitting(true); setCheckoutError("");
     try {
       const response = await fetch("/api/checkout", {
@@ -95,11 +96,11 @@ export default function CheckoutExperience({ cart, vouchers, defaultItemWeightGr
   return (
     <>
       <div className="space-y-6">
-        {accountProfile && profileIncomplete && <div className="flex items-start gap-3 border border-amber-300 bg-amber-50 p-4 text-amber-900"><AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber-600"/><div><p className="text-xs font-semibold">Lengkapi profil sebelum checkout</p><p className="mt-1 text-[11px] leading-5">Nomor HP dan alamat utama belum lengkap. Lengkapi profil terlebih dahulu agar alamat dapat digunakan otomatis saat checkout.</p><Link href="/account/profile" className="mt-2 inline-flex text-xs font-semibold underline underline-offset-2">Buka halaman profil</Link></div></div>}
+        {accountProfile && profileIncomplete && <div role="alert" className="flex items-start gap-3 border border-amber-300 bg-amber-50 p-4 text-amber-900"><AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber-600"/><div><p className="text-xs font-semibold">Lengkapi alamat sebelum checkout</p><p className="mt-1 text-[11px] leading-5">Nomor HP dan alamat pengiriman belum lengkap. Lengkapi sekali di profil, lalu alamat akan bisa dipilih otomatis saat checkout.</p><Link href="/account/profile" className="mt-2 inline-flex text-xs font-semibold underline underline-offset-2">Buka halaman profil</Link></div></div>}
         <section className="border border-slate-200 bg-white p-5 sm:p-7">
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-950 text-white"><MapPin size={16}/></span>
-            <div><h2 className="text-sm font-semibold text-slate-950">Informasi penerima</h2><p className="mt-1 text-[11px] text-slate-500">Alamat lengkap dan kontak penerima.</p></div>
+            <div><h2 className="text-sm font-semibold text-slate-950">Alamat pengiriman</h2><p className="mt-1 text-[11px] text-slate-500">Pilih alamat yang sudah tersimpan di profil.</p></div>
           </div>
           <CheckoutForm accountProfile={accountProfile} onFormChange={setFormData} onShippingDestinationChange={handleDestinationChange} onProfileIncompleteChange={handleProfileIncompleteChange} />
         </section>
