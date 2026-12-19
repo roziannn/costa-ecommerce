@@ -2,7 +2,7 @@ import { and, eq, isNotNull, lte } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 
 import { db } from "@/db/client";
-import { orderStatusHistories, orders, payments, stockReservations } from "@/db/schema";
+import { orderStatusHistories, orders, paymentTransactions, payments, stockReservations } from "@/db/schema";
 import { releaseOrderVoucher, settleOrderInventory } from "@/lib/orders/transaction-inventory";
 
 export const runtime = "nodejs";
@@ -39,6 +39,10 @@ export async function GET(request: NextRequest) {
       if (payment?.status === "pending") {
         await tx.update(payments).set({ status: "failed", updatedAt: new Date() })
           .where(and(eq(payments.id, payment.id), eq(payments.status, "pending")));
+      }
+      if (payment?.status === "pending") {
+        await tx.update(paymentTransactions).set({ status: "failed" })
+          .where(eq(paymentTransactions.paymentId, payment.id));
       }
       if (order.status === "pending") {
         await tx.update(orders).set({ status: "payment_failed", updatedAt: new Date() })
