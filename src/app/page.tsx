@@ -157,7 +157,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
 
       <section id="about" className="mx-auto grid max-w-[1440px] gap-8 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:items-center lg:px-12"><div className="overflow-hidden bg-[#e9ebe7]"><Image unoptimized src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=85" alt="Suasana toko dengan kurasi produk" width={1200} height={850} className="h-full min-h-[300px] w-full object-cover"/></div><div className="max-w-lg lg:pl-12"><p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-400">A note from Costa</p><h2 className="mt-4 font-serif text-4xl italic leading-tight tracking-tight text-slate-900">Less, but better. Always.</h2><p className="mt-5 text-sm leading-7 text-slate-600">Costa hadir untuk membantu menemukan barang-barang yang terasa tepat — sederhana, fungsional, dan menyenangkan untuk digunakan setiap hari. Kami percaya pilihan yang baik tidak harus berlebihan.</p><Link href="#products" className="mt-8 inline-flex items-center gap-3 text-xs font-semibold text-slate-900">Jelajahi koleksi <ArrowRight size={15}/></Link></div></section>
 
-      <StorefrontFooter siteName={siteName}/>
+      <StorefrontFooter siteName={brand.siteName || store?.name || "Costa"}/>
     </main>
   );
 }
