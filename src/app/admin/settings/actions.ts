@@ -19,7 +19,7 @@ const schema = z.object({
   primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   sidebarColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-  menuItems: z.string().max(12000),
+  menuItems: z.string().max(12000),\n  whatsappNumber: z.string().trim().max(30).optional().default(""),\n  instagramUrl: z.union([z.string().url().max(500), z.literal("")]).optional().default(""),\n  tiktokUrl: z.union([z.string().url().max(500), z.literal("")]).optional().default(""),\n  facebookUrl: z.union([z.string().url().max(500), z.literal("")]).optional().default(""),\n  youtubeUrl: z.union([z.string().url().max(500), z.literal("")]).optional().default(""),\n  contactEmail: z.union([z.string().email().max(255), z.literal("")]).optional().default(""),
 });
 
 async function getSettingsStore() {
@@ -68,6 +68,6 @@ export async function saveAdminSettings(formData: FormData) {
   });
 
   revalidatePath("/admin", "layout");
-  revalidatePath("/", "layout");
+  revalidatePath("/", "layout");\n  revalidatePath("/products", "page");\n  revalidatePath("/promo", "page");\n  revalidatePath("/categories", "page");\n  revalidatePath("/about", "page");\n  revalidatePath("/articles", "page");
   redirect("/admin/settings?saved=1");
 }
