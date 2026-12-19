@@ -1,4 +1,5 @@
 import { UserProfile } from "@clerk/nextjs";
+import AccountPhoneForm from "@/components/storefront/account-phone-form";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 
@@ -17,6 +18,7 @@ export default async function AccountProfilePage() {
         <p className="mt-3 text-sm text-slate-500">Kelola nama dan alamat email yang digunakan untuk akun serta checkout.</p>
         <div className="mt-8">
           <UserProfile routing="hash" />
+          <AccountPhoneForm />
         </div>
       </div>
     </main>
