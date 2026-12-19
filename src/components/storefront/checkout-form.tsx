@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { AlertTriangle, Check, MapPin } from "lucide-react";
 import { Check, ChevronDown, LoaderCircle, Search } from "lucide-react";
 
 type Region = { code: string; name: string };
@@ -93,6 +94,8 @@ function RegionSelect({
 }
 
 export type CheckoutFormData = { name: string; email: string; phone: string; address: string; postalCode: string; notes: string; province: string; city: string; district: string };
+type SavedAddress = { id:string; label:string; recipientName:string; phone:string; addressLine:string; city:string; district:string; province:string; postalCode:string|null; isDefault:boolean };
+const isAddressComplete = (address: SavedAddress) => Boolean(address.recipientName?.trim() && address.phone?.trim() && address.addressLine?.trim() && address.city?.trim() && address.district?.trim() && address.province?.trim() && address.postalCode?.trim());
 
 export default function CheckoutForm({ onShippingDestinationChange, onFormChange, onProfileIncompleteChange, accountProfile }: { onShippingDestinationChange?: (destination: ShippingDestination | null) => void; onFormChange?: (data: CheckoutFormData) => void; onProfileIncompleteChange?: (incomplete: boolean) => void; accountProfile?: { name: string; email: string } | null }) {
   const [form, setForm] = useState({ name: accountProfile?.name ?? "", email: accountProfile?.email ?? "", phone: "", address: "", postalCode: "", notes: "" });
@@ -107,7 +110,8 @@ export default function CheckoutForm({ onShippingDestinationChange, onFormChange
   const [loadingShippingDestinations, setLoadingShippingDestinations] = useState(false);
   const [loading, setLoading] = useState({ provinces: true, regencies: false, districts: false });
   const [apiError, setApiError] = useState("");
-  const [savedAddress, setSavedAddress] = useState<{label:string;recipientName:string;phone:string;addressLine:string;city:string;district:string;province:string;postalCode:string|null}|null>(null);
+  const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
+  const [selectedAddressId, setSelectedAddressId] = useState("");
   const [profileLoading, setProfileLoading] = useState(Boolean(accountProfile));
   const [profileIncomplete, setProfileIncomplete] = useState(false);
 
@@ -116,13 +120,15 @@ export default function CheckoutForm({ onShippingDestinationChange, onFormChange
     let active = true;
     fetch("/api/account/profile", { cache: "no-store" })
       .then(async response => { if (!response.ok) throw new Error("Profil belum dapat dimuat."); return response.json(); })
-      .then(async (data: { phone?: string; address?: { label:string; recipientName:string; phone:string; addressLine:string; city:string; district:string; province:string; postalCode:string|null } | null }) => {
+      .then(async (data: { phone?: string; address?: SavedAddress | null; addresses?: SavedAddress[] }) => {
         if (!active) return;
-        const a = data.address;
-        const complete = Boolean(data.phone?.trim() && a?.recipientName?.trim() && a?.phone?.trim() && a?.addressLine?.trim() && a?.city?.trim() && a?.district?.trim() && a?.province?.trim() && a?.postalCode?.trim());
+        const addresses = data.addresses?.length ? data.addresses : data.address ? [data.address] : [];
+        setSavedAddresses(addresses);
+        const a = addresses.find(item => item.isDefault && isAddressComplete(item)) ?? addresses.find(isAddressComplete) ?? null;
+        const complete = Boolean(data.phone?.trim() && a);
         setProfileIncomplete(!complete); onProfileIncompleteChange?.(!complete);
-        if (!complete || !a) return;
-        setSavedAddress(a);
+        if (!a) return;
+        setSelectedAddressId(a.id);
         setForm(current => ({...current,name:a.recipientName,email:accountProfile.email,phone:a.phone,address:a.addressLine,postalCode:a.postalCode??"",notes:current.notes}));
         const keyword = `${a.district} ${a.city}`;
         const response = await fetch(`/api/shipping/destinations?search=${encodeURIComponent(keyword)}`);
@@ -150,10 +156,11 @@ export default function CheckoutForm({ onShippingDestinationChange, onFormChange
   }, []);
 
   useEffect(() => {
+    const savedAddress = savedAddresses.find(item => item.id === selectedAddressId);
     if (!accountProfile || !savedAddress || province || !provinces.length) return;
     const match = provinces.find(item => item.name.toLocaleLowerCase("id") === savedAddress.province.toLocaleLowerCase("id"));
     if (match) setProvince(match);
-  }, [accountProfile, savedAddress, province, provinces]);
+  }, [accountProfile, savedAddresses, selectedAddressId, province, provinces]);
 
   useEffect(() => {
     if (!province) { setRegencies([]); setRegency(null); setDistricts([]); setDistrict(null); return; }
@@ -161,11 +168,11 @@ export default function CheckoutForm({ onShippingDestinationChange, onFormChange
     setLoading((current) => ({ ...current, regencies: true }));
     fetch(`${API}/regencies/${province.code}.json`, { signal: controller.signal })
       .then(async (response) => { if (!response.ok) throw new Error("Gagal memuat kabupaten/kota."); return response.json() as Promise<RegionResponse>; })
-      .then((result) => { const items = result.data ?? []; setRegencies(items); if (accountProfile && savedAddress) { const match = items.find(item => item.name.toLocaleLowerCase("id") === savedAddress.city.toLocaleLowerCase("id")); if (match) setRegency(match); } })
+      .then((result) => { const items = result.data ?? []; setRegencies(items); const savedAddress = savedAddresses.find(item => item.id === selectedAddressId); if (accountProfile && savedAddress) { const match = items.find(item => item.name.toLocaleLowerCase("id") === savedAddress.city.toLocaleLowerCase("id")); if (match) setRegency(match); } })
       .catch((error: unknown) => { if (error instanceof Error && error.name !== "AbortError") setApiError("Kabupaten/kota gagal dimuat. Coba pilih ulang provinsi."); })
       .finally(() => setLoading((current) => ({ ...current, regencies: false })));
     return () => controller.abort();
-  }, [province, accountProfile, savedAddress]);
+  }, [province, accountProfile, savedAddresses, selectedAddressId]);
 
   useEffect(() => {
     if (!regency) { setDistricts([]); setDistrict(null); return; }
@@ -173,13 +180,14 @@ export default function CheckoutForm({ onShippingDestinationChange, onFormChange
     setLoading((current) => ({ ...current, districts: true }));
     fetch(`${API}/districts/${regency.code}.json`, { signal: controller.signal })
       .then(async (response) => { if (!response.ok) throw new Error("Gagal memuat kecamatan."); return response.json() as Promise<RegionResponse>; })
-      .then((result) => { const items = result.data ?? []; setDistricts(items); if (accountProfile && savedAddress) { const match = items.find(item => item.name.toLocaleLowerCase("id") === savedAddress.district.toLocaleLowerCase("id")); if (match) setDistrict(match); } })
+      .then((result) => { const items = result.data ?? []; setDistricts(items); const savedAddress = savedAddresses.find(item => item.id === selectedAddressId); if (accountProfile && savedAddress) { const match = items.find(item => item.name.toLocaleLowerCase("id") === savedAddress.district.toLocaleLowerCase("id")); if (match) setDistrict(match); } })
       .catch((error: unknown) => { if (error instanceof Error && error.name !== "AbortError") setApiError("Kecamatan gagal dimuat. Coba pilih ulang kabupaten/kota."); })
       .finally(() => setLoading((current) => ({ ...current, districts: false })));
     return () => controller.abort();
-  }, [regency, accountProfile, savedAddress]);
+  }, [regency, accountProfile, savedAddresses, selectedAddressId]);
 
   useEffect(() => {
+    const savedAddress = savedAddresses.find(item => item.id === selectedAddressId);
     setShippingDestination(null);
     setShippingDestinations([]);
     onShippingDestinationChange?.(null);
@@ -203,6 +211,11 @@ export default function CheckoutForm({ onShippingDestinationChange, onFormChange
             && (!kecamatan || kecamatan.includes(normalizedDistrict) || normalizedDistrict.includes(kecamatan));
         });
         setShippingDestinations(matches);
+        const savedDestination = savedAddress && matches.find(item =>
+          (item.subdistrict_name ?? "").toLocaleLowerCase("id") === savedAddress.district.toLocaleLowerCase("id")
+          && String(item.zip_code ?? item.postal_code ?? "") === String(savedAddress.postalCode ?? "")
+        );
+        if (savedDestination) { setShippingDestination(savedDestination); onShippingDestinationChange?.(savedDestination); }
         if (!matches.length) setApiError("Kelurahan tujuan tidak ditemukan di RajaOngkir. Periksa kecamatan dan kabupaten/kota yang dipilih.");
         else setApiError("");
       })
@@ -211,7 +224,7 @@ export default function CheckoutForm({ onShippingDestinationChange, onFormChange
       })
       .finally(() => { if (!controller.signal.aborted) setLoadingShippingDestinations(false); });
     return () => controller.abort();
-  }, [district, regency, province]);
+  }, [district, regency, province, savedAddresses, selectedAddressId, onShippingDestinationChange]);
 
   const update = (key: keyof typeof form, value: string) => setForm((current) => ({ ...current, [key]: value }));
 
@@ -223,7 +236,19 @@ export default function CheckoutForm({ onShippingDestinationChange, onFormChange
     <form className="mt-6" onSubmit={(event) => event.preventDefault()}>
       {accountProfile ? (
         <div className="space-y-4">
-          {profileLoading ? <div className="flex items-center gap-2 border border-slate-200 bg-slate-50 p-4 text-xs text-slate-500"><LoaderCircle size={14} className="animate-spin"/> Memuat alamat utama...</div> : profileIncomplete ? <div className="border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">Alamat utama belum tersedia. Lengkapi data pada halaman profil untuk melanjutkan checkout.</div> : savedAddress && <div className="border border-slate-200 bg-slate-50 p-4"><div className="flex items-center justify-between gap-2"><p className="text-xs font-semibold text-slate-900">{savedAddress.label || "Alamat utama"}</p><span className="bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700">Alamat tersimpan</span></div><p className="mt-3 text-xs font-medium text-slate-800">{savedAddress.recipientName} · {savedAddress.phone}</p><p className="mt-1 text-xs leading-5 text-slate-600">{savedAddress.addressLine}, {savedAddress.district}, {savedAddress.city}, {savedAddress.province} {savedAddress.postalCode}</p><Link href="/account/profile" className="mt-3 inline-flex text-[11px] font-semibold text-slate-600 underline underline-offset-2">Ubah alamat di profil</Link></div>}
+          {profileLoading ? <div className="flex items-center gap-2 border border-slate-200 bg-slate-50 p-4 text-xs text-slate-500"><LoaderCircle size={14} className="animate-spin"/> Memuat alamat tersimpan...</div> : profileIncomplete ? <div role="alert" className="flex items-start gap-3 border border-amber-300 bg-amber-50 p-4 text-amber-900"><AlertTriangle size={17} className="mt-0.5 shrink-0 text-amber-600"/><div className="text-xs"><p className="font-semibold">Alamat belum lengkap</p><p className="mt-1 leading-5">Lengkapi nomor HP dan alamat pengiriman di profil terlebih dahulu. Setelah tersimpan, alamat akan otomatis tersedia di sini.</p><Link href="/account/profile" className="mt-2 inline-flex font-semibold underline underline-offset-2">Lengkapi alamat di profil</Link></div></div> : <div className="space-y-3">
+            <div className="flex items-center justify-between gap-3"><p className="text-[11px] font-semibold text-slate-700">Pilih alamat pengiriman</p><Link href="/account/profile" className="text-[11px] font-semibold text-slate-600 underline underline-offset-2">Kelola alamat</Link></div>
+            {savedAddresses.filter(isAddressComplete).map(address => <button key={address.id} type="button" onClick={() => {
+              setSelectedAddressId(address.id);
+              setForm(current => ({...current,name:address.recipientName,email:accountProfile.email,phone:address.phone,address:address.addressLine,postalCode:address.postalCode??"",notes:current.notes}));
+              setProvince(null);setRegency(null);setDistrict(null);setShippingDestination(null);onShippingDestinationChange?.(null);
+            }} className={`w-full border p-4 text-left transition ${selectedAddressId===address.id?"border-slate-950 bg-slate-50":"border-slate-200 hover:border-slate-400"}`}>
+              <div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold text-slate-900">{address.label || "Alamat tersimpan"}</span><span className="flex items-center gap-2">{address.isDefault&&<span className="text-[10px] font-semibold text-emerald-700">Utama</span>}{selectedAddressId===address.id&&<Check size={15} className="text-slate-900"/>}</span></div>
+              <p className="mt-2 text-xs font-medium text-slate-800">{address.recipientName} · {address.phone}</p><p className="mt-1 text-xs leading-5 text-slate-600">{address.addressLine}, {address.district}, {address.city}, {address.province} {address.postalCode}</p>
+            </button>)}
+            <p className="flex items-center gap-2 text-[10px] text-slate-500"><MapPin size={13}/> Detail penerima dan wilayah diambil dari alamat tersimpan.</p>
+            {selectedAddressId&&<Link href="/account/profile" className="inline-flex text-[11px] font-semibold text-slate-600 underline underline-offset-2">Ubah detail alamat di profil</Link>}
+          </div>}
           <label className="block"><span className="mb-2 block text-[11px] font-medium text-slate-700">Catatan pesanan <span className="font-normal text-slate-400">(opsional)</span></span><textarea rows={2} value={form.notes} onChange={event=>update("notes",event.target.value)} placeholder="Catatan untuk penjual atau kurir" className="w-full resize-y border border-slate-200 bg-white px-3 py-3 text-xs outline-none transition placeholder:text-slate-400 focus:border-slate-500"/></label>
         </div>
       ) : (
@@ -240,7 +265,7 @@ export default function CheckoutForm({ onShippingDestinationChange, onFormChange
       </div>
       )}
       {apiError && <p role="alert" className="mt-4 text-[11px] text-rose-600">{apiError}</p>}
-      <p className="mt-5 text-[10px] leading-5 text-slate-400">Data wilayah mengikuti referensi administrasi Indonesia. Pilih provinsi terlebih dahulu, kemudian kabupaten/kota dan kecamatan.</p>
+      {!accountProfile && <p className="mt-5 text-[10px] leading-5 text-slate-400">Data wilayah mengikuti referensi administrasi Indonesia. Pilih provinsi terlebih dahulu, kemudian kabupaten/kota dan kecamatan.</p>}
     </form>
   );
 }
