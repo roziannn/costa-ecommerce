@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, BookOpen, Clock3 } from "lucide-react";
 import StorefrontNavbar from "@/components/storefront/storefront-navbar";
+import StorefrontFooter from "@/components/storefront/storefront-footer";
 import { articles, articleCategories } from "@/lib/articles";
 
 export const metadata = {
@@ -67,7 +68,7 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
           </div> : <p className="border border-dashed border-slate-300 px-5 py-14 text-center text-sm text-slate-500">Belum ada cerita dalam kategori ini.</p>}
         </section>
       </div>
-      <footer className="border-t border-slate-200 bg-[#f7f7f4]"><div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-5 py-8 text-[10px] text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12"><span className="font-semibold uppercase tracking-[0.18em] text-slate-900">Costa · Goods & Living</span><span>Thoughtful finds for everyday living.</span><Link href="/" className="font-semibold text-slate-800 hover:text-slate-500">Kembali ke beranda</Link></div></footer>
+      <StorefrontFooter siteName={store?.name || "Costa"}/>
     </main>
   );
 }
