@@ -68,7 +68,7 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
           </div> : <p className="border border-dashed border-slate-300 px-5 py-14 text-center text-sm text-slate-500">Belum ada cerita dalam kategori ini.</p>}
         </section>
       </div>
-      <StorefrontFooter siteName={store?.name || "Costa"}/>
+      <StorefrontFooter siteName="Costa"/>
     </main>
   );
 }
