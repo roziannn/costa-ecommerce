@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
   try { body = await request.json() as CheckoutBody; } catch { return fail("Data checkout tidak valid."); }
 
   const accountUser = await getCustomerSession();
-  const name = String(accountUser?.fullName ?? body.name ?? "").trim();
+  let name = String(accountUser?.fullName ?? body.name ?? "").trim();
   const email = String(accountUser?.email ?? body.email ?? "").trim().toLowerCase();
   let phone = "";
   let address = "";
@@ -86,7 +86,8 @@ export async function POST(request: NextRequest) {
     phone = digits.startsWith("0") ? `62${digits.slice(1)}` : digits.startsWith("8") ? `62${digits}` : digits;
     address = saved.addressLine.trim(); province = saved.province.trim(); city = saved.city.trim();
     district = (saved.district ?? "").trim(); postalCode = (saved.postalCode ?? "").trim();
-    if (!saved.recipientName.trim() || !/^62[0-9]{8,13}$/.test(phone) || !address || !province || !city || !district || !postalCode) {
+    name = saved.recipientName.trim();
+    if (!name || !/^62[0-9]{8,13}$/.test(phone) || !address || !province || !city || !district || !postalCode) {
       return fail("Alamat tersimpan belum lengkap. Perbarui alamat melalui halaman profil.", 422);
     }
   } else {
