@@ -28,11 +28,11 @@ export async function PUT(request:NextRequest){
   if(fullName!==undefined&&(fullName.length<2||fullName.length>160))return NextResponse.json({message:"Nama lengkap harus terdiri dari 2–160 karakter."},{status:422});
   let phone:string|undefined;
   if(body.phone!==undefined){const digits=String(body.phone).replace(/\D/g,"");phone=digits.startsWith("0")?"62"+digits.slice(1):digits.startsWith("8")?"62"+digits:digits;if(!/^62[0-9]{8,13}$/.test(phone))return NextResponse.json({message:"Masukkan nomor HP Indonesia yang valid."},{status:422});}
-  let address:{label:string;recipientName:string;phone:string;addressLine:string;city:string;province:string;postalCode:string|null}|undefined;
+  let address:{label:string;recipientName:string;phone:string;addressLine:string;city:string;district:string;province:string;postalCode:string|null}|undefined;
   if(body.address!==undefined){
    const a=body.address;const digits=String(a.phone??"").replace(/\D/g,"");const ap=digits.startsWith("0")?"62"+digits.slice(1):digits.startsWith("8")?"62"+digits:digits;
-   address={label:String(a.label??"Rumah").trim(),recipientName:String(a.recipientName??ctx.user.fullName??"").trim(),phone:ap,addressLine:String(a.addressLine??"").trim(),city:String(a.city??"").trim(),province:String(a.province??"").trim(),postalCode:String(a.postalCode??"").trim()||null};
-   if(!address.label||address.label.length>80||address.recipientName.length<2||address.recipientName.length>160||!/^62[0-9]{8,13}$/.test(ap)||address.addressLine.length<5||address.addressLine.length>2000||address.city.length<2||address.city.length>120||address.province.length<2||address.province.length>120||(address.postalCode?.length??0)>16)return NextResponse.json({message:"Periksa kembali nama penerima, nomor HP, alamat, kota, provinsi, dan kode pos."},{status:422});
+   address={label:String(a.label??"Rumah").trim(),recipientName:String(a.recipientName??ctx.user.fullName??"").trim(),phone:ap,addressLine:String(a.addressLine??"").trim(),city:String(a.city??"").trim(),district:String(a.district??"").trim(),province:String(a.province??"").trim(),postalCode:String(a.postalCode??"").trim()||null};
+   if(!address.label||address.label.length>80||address.recipientName.length<2||address.recipientName.length>160||!/^62[0-9]{8,13}$/.test(ap)||address.addressLine.length<5||address.addressLine.length>2000||address.city.length<2||address.city.length>120||address.district.length<2||address.district.length>120||address.province.length<2||address.province.length>120||(address.postalCode?.length??0)>16)return NextResponse.json({message:"Periksa kembali nama penerima, nomor HP, alamat, kota, provinsi, dan kode pos."},{status:422});
   }
   if(fullName===undefined&&phone===undefined&&!address)return NextResponse.json({message:"Tidak ada perubahan profil."},{status:400});
   const now=new Date();
