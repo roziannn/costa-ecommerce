@@ -99,7 +99,10 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
             <form action="/products" method="get" className="space-y-5 border-y border-slate-200 py-5">
               <div>
                 <label htmlFor="q" className="mb-2 block text-[11px] font-semibold text-slate-600">Cari produk</label>
-                <input id="q" name="q" defaultValue={query} placeholder="Nama produk..." className="h-11 w-full rounded-sm border border-slate-200 bg-white px-3 text-xs outline-none focus:border-slate-500"/>
+                <div className="relative">
+                  <input id="q" name="q" type="search" defaultValue={query} placeholder="Nama produk..." autoComplete="off" className="h-11 w-full rounded-sm border border-slate-200 bg-white py-2 pl-3 pr-11 text-xs outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200"/>
+                  <button type="submit" aria-label="Cari produk" className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-slate-500 transition hover:text-slate-950"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.2 4.2"/></svg></button>
+                </div>
               </div>
               <div>
                 <p className="mb-2 text-[11px] font-semibold text-slate-600">Rentang harga</p>
@@ -125,7 +128,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                 </select>
               </div>
               <div className="flex gap-2 pt-1">
-                <button type="submit" className="inline-flex h-11 flex-1 items-center justify-center gap-2 bg-slate-950 px-4 text-xs font-semibold text-white transition hover:bg-slate-700">Terapkan filter</button>
+                <button type="submit" className="inline-flex h-11 flex-1 items-center justify-center gap-2 bg-slate-950 px-4 text-xs font-semibold text-white transition hover:bg-slate-700">Cari & terapkan filter</button>
                 {hasFilters && <Link href="/products" className="inline-flex h-11 items-center justify-center border border-slate-200 px-3 text-xs font-semibold text-slate-600 hover:bg-slate-50">Reset</Link>}
               </div>
             </form>
