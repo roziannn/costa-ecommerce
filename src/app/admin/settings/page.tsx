@@ -11,7 +11,8 @@ import AdminToast from "@/components/admin/admin-toast";
 
 type Preferences = {
   siteName?: string; logoUrl?: string; primaryColor?: string; sidebarColor?: string; accentColor?: string;
-  menuItems?: { id: string; label: string; href: string; icon?: MenuIcon }[];\n  whatsappNumber?: string; instagramUrl?: string; tiktokUrl?: string; facebookUrl?: string; youtubeUrl?: string; contactEmail?: string;
+  menuItems?: { id: string; label: string; href: string; icon?: MenuIcon }[];
+  whatsappNumber?: string; instagramUrl?: string; tiktokUrl?: string; facebookUrl?: string; youtubeUrl?: string; contactEmail?: string;
 };
 
 async function getStoreId() {
@@ -35,7 +36,13 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     primaryColor: saved.primaryColor || "#171717",
     sidebarColor: saved.sidebarColor || "#ffffff",
     accentColor: saved.accentColor || "#f5f5f4",
-    whatsappNumber: saved.whatsappNumber || "",\n    instagramUrl: saved.instagramUrl || "",\n    tiktokUrl: saved.tiktokUrl || "",\n    facebookUrl: saved.facebookUrl || "",\n    youtubeUrl: saved.youtubeUrl || "",\n    contactEmail: saved.contactEmail || "",\n    menuItems: saved.menuItems || [
+    whatsappNumber: saved.whatsappNumber || "",
+    instagramUrl: saved.instagramUrl || "",
+    tiktokUrl: saved.tiktokUrl || "",
+    facebookUrl: saved.facebookUrl || "",
+    youtubeUrl: saved.youtubeUrl || "",
+    contactEmail: saved.contactEmail || "",
+    menuItems: saved.menuItems || [
       { id: "overview", icon: "LayoutDashboard", label: "Overview", href: "/admin" },
       { id: "products", icon: "Package", label: "Products", href: "/admin/products" },
       { id: "categories", icon: "Tags", label: "Categories", href: "/admin/categories" },
