@@ -2,7 +2,7 @@ import { and, eq, isNotNull, lte } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 
 import { db } from "@/db/client";
-import { orderStatusHistories, orders, paymentTransactions, payments, stockReservations } from "@/db/schema";
+import { carts, orderStatusHistories, orders, paymentTransactions, payments, stockReservations } from "@/db/schema";
 import { releaseOrderVoucher, settleOrderInventory } from "@/lib/orders/transaction-inventory";
 
 export const runtime = "nodejs";
@@ -20,6 +20,13 @@ export async function GET(request: NextRequest) {
       lte(stockReservations.expiresAt, new Date()),
       isNotNull(stockReservations.orderId),
     ));
+  // Recover carts left in checkout state if a server process stopped before DOKU initialization completed.
+  await db.update(carts).set({ status: "active", updatedAt: new Date() })
+    .where(and(
+      eq(carts.status, "checkout"),
+      lte(carts.updatedAt, new Date(Date.now() - 70 * 60 * 1000)),
+    ));
+
   let released = 0;
 
   for (const item of expired) {
