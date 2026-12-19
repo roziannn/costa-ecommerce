@@ -6,6 +6,7 @@ import { db } from "@/db/client";
 import { categories, stores, storeSettings } from "@/db/schema";
 import StorefrontNavbar from "@/components/storefront/storefront-navbar";
 import StorefrontFooter from "@/components/storefront/storefront-footer";
+import CustomerServiceFloat from "@/components/storefront/customer-service-float";
 
 function CategoryIcon({ name }: { name: string }) {
   const key = name.toLowerCase();
@@ -61,6 +62,7 @@ export default async function CategoriesPage() {
         <div className="mt-12 border-t border-slate-200 pt-7"><Link href="/products" className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 transition hover:text-slate-500">Lihat semua produk <ArrowUpRight size={14}/></Link></div>
       </section>
       <StorefrontFooter siteName={store?.name || "Costa"}/>
+      <CustomerServiceFloat />
     </main>
   );
 }
