@@ -48,8 +48,12 @@ export default async function AdminLayout({
     { id: "payments", icon: "CreditCard", label: "Payments", href: "/admin/payments" },
     { id: "analytics", icon: "ChartNoAxesCombined", label: "Analytics", href: "/admin/analytics" },
     { id: "articles", icon: "BookOpen", label: "Articles", href: "/admin/articles" },
+    { id: "help", icon: "CircleHelp", label: "Bantuan", href: "/admin/help" },
     { id: "settings", icon: "Settings", label: "Settings", href: "/admin/settings" },
   ];
+  if (!menuItems.some((item) => item.href === "/admin/help")) {
+    menuItems.splice(7, 0, { id: "help", icon: "CircleHelp", label: "Bantuan", href: "/admin/help" });
+  }
   if (!menuItems.some((item) => item.href === "/admin/articles")) {
     menuItems.splice(6, 0, { id: "articles", icon: "BookOpen", label: "Articles", href: "/admin/articles" });
   }
