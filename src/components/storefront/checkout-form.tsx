@@ -150,16 +150,22 @@ export default function CheckoutForm({ onShippingDestinationChange, onFormChange
   }, []);
 
   useEffect(() => {
+    if (!accountProfile || !savedAddress || province || !provinces.length) return;
+    const match = provinces.find(item => item.name.toLocaleLowerCase("id") === savedAddress.province.toLocaleLowerCase("id"));
+    if (match) setProvince(match);
+  }, [accountProfile, savedAddress, province, provinces]);
+
+  useEffect(() => {
     if (!province) { setRegencies([]); setRegency(null); setDistricts([]); setDistrict(null); return; }
     const controller = new AbortController();
     setLoading((current) => ({ ...current, regencies: true }));
     fetch(`${API}/regencies/${province.code}.json`, { signal: controller.signal })
       .then(async (response) => { if (!response.ok) throw new Error("Gagal memuat kabupaten/kota."); return response.json() as Promise<RegionResponse>; })
-      .then((result) => setRegencies(result.data ?? []))
+      .then((result) => { const items = result.data ?? []; setRegencies(items); if (accountProfile && savedAddress) { const match = items.find(item => item.name.toLocaleLowerCase("id") === savedAddress.city.toLocaleLowerCase("id")); if (match) setRegency(match); } })
       .catch((error: unknown) => { if (error instanceof Error && error.name !== "AbortError") setApiError("Kabupaten/kota gagal dimuat. Coba pilih ulang provinsi."); })
       .finally(() => setLoading((current) => ({ ...current, regencies: false })));
     return () => controller.abort();
-  }, [province]);
+  }, [province, accountProfile, savedAddress]);
 
   useEffect(() => {
     if (!regency) { setDistricts([]); setDistrict(null); return; }
@@ -167,11 +173,11 @@ export default function CheckoutForm({ onShippingDestinationChange, onFormChange
     setLoading((current) => ({ ...current, districts: true }));
     fetch(`${API}/districts/${regency.code}.json`, { signal: controller.signal })
       .then(async (response) => { if (!response.ok) throw new Error("Gagal memuat kecamatan."); return response.json() as Promise<RegionResponse>; })
-      .then((result) => setDistricts(result.data ?? []))
+      .then((result) => { const items = result.data ?? []; setDistricts(items); if (accountProfile && savedAddress) { const match = items.find(item => item.name.toLocaleLowerCase("id") === savedAddress.district.toLocaleLowerCase("id")); if (match) setDistrict(match); } })
       .catch((error: unknown) => { if (error instanceof Error && error.name !== "AbortError") setApiError("Kecamatan gagal dimuat. Coba pilih ulang kabupaten/kota."); })
       .finally(() => setLoading((current) => ({ ...current, districts: false })));
     return () => controller.abort();
-  }, [regency]);
+  }, [regency, accountProfile, savedAddress]);
 
   useEffect(() => {
     setShippingDestination(null);
