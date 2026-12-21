@@ -11,6 +11,7 @@ import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { updateProduct } from "../../actions";
 import DiscountFields from "@/components/admin/discount-fields";
 import ProductImageManager from "@/components/admin/product-image-manager";
+import ProductVariantsManager from "@/components/admin/product-variants-manager";
 import AdminFlashMessage from "@/components/admin/admin-flash-message";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -45,15 +46,15 @@ export default async function EditProductPage({
     .where(and(eq(products.id, productId), eq(products.storeId, storeId))).limit(1);
   if (!product) notFound();
 
-  const [[variant], [categoryLink], [discountRow], categoryRows] = await Promise.all([
+  const [variantRows, [categoryLink], [discountRow], categoryRows] = await Promise.all([
     db.select({
-      id: productVariants.id,
-      sku: productVariants.sku,
-      price: productVariants.price,
-      compareAtPrice: productVariants.compareAtPrice,
+      id: productVariants.id, name: productVariants.name, sku: productVariants.sku,
+      price: productVariants.price, isDefault: productVariants.isDefault,
+      stock: inventories.quantityOnHand,
     }).from(productVariants)
-      .where(and(eq(productVariants.productId, product.id), eq(productVariants.storeId, storeId), eq(productVariants.isDefault, true)))
-      .limit(1),
+      .leftJoin(inventories, and(eq(inventories.variantId, productVariants.id), eq(inventories.storeId, storeId)))
+      .where(and(eq(productVariants.productId, product.id), eq(productVariants.storeId, storeId), eq(productVariants.isActive, true)))
+      .orderBy(productVariants.isDefault),
     db.select({ categoryId: productCategories.categoryId }).from(productCategories)
       .where(eq(productCategories.productId, product.id)).limit(1),
     db.select({ discountPercent: productDiscounts.discountPercent, isActive: productDiscounts.isActive }).from(productDiscounts)
@@ -64,9 +65,6 @@ export default async function EditProductPage({
 
   const imageRows = await db.select({ id: productImages.id, url: productImages.url, altText: productImages.altText, sortOrder: productImages.sortOrder }).from(productImages)
     .where(and(eq(productImages.productId, product.id), eq(productImages.storeId, storeId))).orderBy(productImages.sortOrder);
-
-  const [inventory] = variant ? await db.select({ stock: inventories.quantityOnHand }).from(inventories)
-    .where(and(eq(inventories.variantId, variant.id), eq(inventories.storeId, storeId))).limit(1) : [undefined];
 
   const errors: Record<string, string> = {
     validation: "Please check the required fields and enter valid values.",
@@ -100,26 +98,18 @@ export default async function EditProductPage({
           <Card className="rounded-lg border border-border bg-card text-card-foreground p-4">
             <ProductImageManager productId={product.id} initialImages={imageRows} publicBaseUrl={process.env.TIGRIS_PUBLIC_BASE_URL ?? ""}/>
           </Card>
-          <Card className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
-            <h2 className="text-sm font-semibold text-foreground">Pricing</h2>
-            <div className="mt-5 max-w-sm">
-              <Label htmlFor="price" className={labelClass}>Price (IDR) *</Label>
-              <Input id="price" name="price" type="number" min="1" step="1" required defaultValue={variant?.price ?? ""} className={fieldClass}/>
-            </div>
+          <Card className="rounded-lg border border-border bg-card p-5 sm:p-6">
+            <ProductVariantsManager initialVariants={variantRows.map((variant) => ({
+              id: variant.id, name: variant.name, sku: variant.sku, price: variant.price,
+              stock: String(Number(variant.stock ?? 0)), isDefault: variant.isDefault,
+            }))}/>
           </Card>
           <DiscountFields
             defaultEnabled={Boolean(discountRow?.isActive)}
             defaultPercent={discountRow?.discountPercent ?? ""}
           />
 
-          <Card className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
-            <h2 className="text-sm font-semibold text-foreground">Inventory</h2>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <div><Label htmlFor="weightGram" className={labelClass}>Product weight (gram) *</Label><Input id="weightGram" name="weightGram" type="number" min="1" max="50000" step="1" required defaultValue={Number(product.weightGram ?? 1000)} className={fieldClass}/></div>
-              <div><Label htmlFor="sku" className={labelClass}>SKU *</Label><Input id="sku" name="sku" required minLength={2} maxLength={100} defaultValue={variant?.sku ?? ""} className={fieldClass}/></div>
-              <div><Label htmlFor="stock" className={labelClass}>Stock *</Label><Input id="stock" name="stock" type="number" min="0" step="1" required defaultValue={Number(inventory?.stock ?? 0)} className={fieldClass}/></div>
-            </div>
-          </Card>
+
         </div>
         <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
           <Card className="rounded-lg border border-border bg-card text-card-foreground p-5">
