@@ -2,12 +2,15 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { useCreatedProductId } from "@/components/admin/product-create-context";
 import { ArrowDown, ArrowUp, ImagePlus, Loader2, Star, Trash2, UploadCloud } from "lucide-react";
 
 type ProductImage = { id: string; url: string; altText: string | null; sortOrder: string };
-type Props = { productId: string | null; initialImages: ProductImage[]; publicBaseUrl: string };
+type Props = { productId?: string | null; initialImages: ProductImage[]; publicBaseUrl: string };
 
-export default function ProductImageManager({ productId, initialImages, publicBaseUrl }: Props) {
+export default function ProductImageManager({ productId: explicitProductId, initialImages, publicBaseUrl }: Props) {
+  const createdProductId = useCreatedProductId();
+  const productId = explicitProductId === undefined ? createdProductId : explicitProductId;
   const [images, setImages] = useState(initialImages);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
