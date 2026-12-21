@@ -21,13 +21,13 @@ export default function ProductCreateFlow({
 }: {
   children: ReactNode;
 }) {
-  const [productId, setProductId] = useState<string | null>(null);
+  const [createdProduct, setCreatedProduct] = useState<{ productId: string; variantIds: string[] } | null>(null);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (saving || productId) return;
+    if (saving || createdProduct) return;
     setSaving(true);
     setError("");
     try {
@@ -36,7 +36,7 @@ export default function ProductCreateFlow({
         setError(messages[result.error ?? ""] ?? (result.error?.startsWith("validation:") ? `Data tidak valid pada kolom: ${result.error.split(":")[1]}.` : "Produk gagal dibuat. Silakan coba lagi."));
         return;
       }
-      setProductId(result.productId);
+      setCreatedProduct({ productId: result.productId, variantIds: result.variantIds ?? [] });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Produk gagal dibuat. Silakan coba lagi.");
     } finally {
@@ -45,22 +45,22 @@ export default function ProductCreateFlow({
   }
 
   return (
-    <ProductCreateProvider productId={productId}>
+    <ProductCreateProvider value={createdProduct}>
     <form onSubmit={handleSubmit} className="space-y-5">
-      <fieldset disabled={Boolean(productId)} className="space-y-5 disabled:opacity-60">
+      <fieldset disabled={Boolean(createdProduct)} className="space-y-5 disabled:opacity-60">
         {children}
       </fieldset>
       {error && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">{error}</p>}
       <div className="flex justify-end">
         <Button type="submit" disabled={saving || Boolean(productId)} className="min-w-40">
           {saving && <LoaderCircle size={15} className="mr-2 animate-spin"/>}
-          {productId ? "Produk berhasil dibuat" : saving ? "Menyimpan produk..." : "Buat produk"}
+          {createdProduct ? "Produk berhasil dibuat" : saving ? "Menyimpan produk..." : "Buat produk"}
         </Button>
       </div>
-      {productId && (
+      {createdProduct && (
         <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
-          Produk berhasil dibuat. Foto yang dipilih sedang diunggah.
-          <Link className="ml-1 font-semibold underline" href={`/admin/products/${productId}/edit?created=1`}>Lanjut ke halaman edit</Link>
+          Produk berhasil dibuat. Foto gallery variant sedang diunggah otomatis.
+          <Link className="ml-1 font-semibold underline" href={`/admin/products/${createdProduct.productId}/edit?created=1`}>Lanjut ke halaman edit</Link>
         </p>
       )}
     </form>
