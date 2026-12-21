@@ -103,7 +103,7 @@ export default async function EditProductPage({
             betweenSections={<ProductVariantsManager initialVariants={variantRows.map((variant) => ({
               id: variant.id, name: variant.name, sku: variant.sku, price: variant.price,
               stock: String(Number(variant.stock ?? 0)), isDefault: variant.isDefault,
-            }))}/>
+            }))}/>} 
           />
           <Card className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
             <h2 className="text-sm font-semibold text-foreground">Shipping weight</h2>
