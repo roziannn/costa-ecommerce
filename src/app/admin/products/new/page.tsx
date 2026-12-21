@@ -8,7 +8,7 @@ import { db } from "@/db/client";
 import { categories, stores } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
-import { createProduct } from "../actions";
+import ProductCreateFlow from "@/components/admin/product-create-flow";
 import DiscountFields from "@/components/admin/discount-fields";
 import ProductVariantsManager from "@/components/admin/product-variants-manager";
 import { Input } from "@/components/ui/input";
@@ -61,7 +61,7 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
 
       {params.error && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{errors[params.error] ?? "Unable to create product."}</div>}
 
-      <form action={createProduct} className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <ProductCreateFlow publicBaseUrl={process.env.TIGRIS_PUBLIC_BASE_URL ?? ""}><div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="space-y-5">
           <Card className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
             <h2 className="text-sm font-semibold text-foreground">General information</h2>
@@ -125,7 +125,7 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
           </Card>
 
         </aside>
-      </form>
+      </ProductCreateFlow>
     </div>
   );
 }
