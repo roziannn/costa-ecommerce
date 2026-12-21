@@ -78,7 +78,21 @@ export default function ProductImageManager({ productId, initialImages, publicBa
     } finally { setBusy(false); setUploadLabel(""); setUploadKind(null); }
   }
 
-  useEffect(() => {\n    if (!productId || !pendingFiles.length || busy) return;\n    const queued = pendingFiles;\n    setPendingFiles([]);\n    setPendingPreview([]);\n    void (async () => {\n      for (const item of queued) {\n        const transfer = new DataTransfer();\n        transfer.items.add(item.file);\n        await uploadFiles(transfer.files, item.kind);\n      }\n    })();\n  }, [productId]);\n\n  async function persistOrder(nextGallery: ProductImage[], nextThumbnail = thumbnail) {
+  useEffect(() => {
+    if (!productId || !pendingFiles.length || busy) return;
+    const queued = pendingFiles;
+    setPendingFiles([]);
+    setPendingPreview([]);
+    void (async () => {
+      for (const item of queued) {
+        const transfer = new DataTransfer();
+        transfer.items.add(item.file);
+        await uploadFiles(transfer.files, item.kind);
+      }
+    })();
+  }, [productId]);
+
+  async function persistOrder(nextGallery: ProductImage[], nextThumbnail = thumbnail) {
     const completeGallery = [
       ...nextGallery.filter((image) => image.id !== nextThumbnail?.id && image.id !== thumbnail?.id),
       ...(thumbnail && thumbnail.id !== nextThumbnail?.id ? [thumbnail] : []),
@@ -92,8 +106,10 @@ export default function ProductImageManager({ productId, initialImages, publicBa
     if (!response.ok) setMessage("Gagal menyimpan urutan gambar.");
   }
 
-  async function removeImage(image: ProductImage) {\n    if (!productId) return;
-    if (!productId) return;\n    const objectKey = publicBaseUrl ? image.url.replace(publicBaseUrl.replace(/\/$/, "") + "/", "").split("/").map(decodeURIComponent).join("/") : "";
+  async function removeImage(image: ProductImage) {
+    if (!productId) return;
+    if (!productId) return;
+    const objectKey = publicBaseUrl ? image.url.replace(publicBaseUrl.replace(/\/$/, "") + "/", "").split("/").map(decodeURIComponent).join("/") : "";
     if (!objectKey) { setMessage("URL publik Tigris belum cocok. Gambar tidak dihapus."); return; }
     setBusy(true);
     try {
@@ -110,7 +126,8 @@ export default function ProductImageManager({ productId, initialImages, publicBa
   }
 
   return (
-    <div className="space-y-5">\n      {!productId && <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">Foto bisa dipilih sekarang. File akan otomatis diunggah setelah produk berhasil dibuat.</p>}
+    <div className="space-y-5">
+      {!productId && <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">Foto bisa dipilih sekarang. File akan otomatis diunggah setelah produk berhasil dibuat.</p>}
       <section className="rounded-xl border border-border p-4">
         <div className="flex items-center justify-between gap-3">
           <div><h3 className="text-sm font-semibold">Thumbnail utama</h3><p className="mt-1 text-xs text-muted-foreground">Gambar utama yang mewakili produk.</p></div>
