@@ -160,9 +160,10 @@ export default function ProductImageManager({ productId: explicitProductId, init
         ) : pendingPreview.find((item) => item.kind === "thumbnail") ? <div className="mt-4 flex items-center gap-4"><div className="relative h-28 w-28 overflow-hidden rounded-lg border bg-muted"><Image src={pendingPreview.find((item) => item.kind === "thumbnail")!.url} alt="Preview thumbnail" fill unoptimized className="object-cover"/></div><div><p className="text-sm font-medium">{pendingPreview.find((item) => item.kind === "thumbnail")!.name}</p><p className="text-xs text-muted-foreground">Preview thumbnail</p></div></div> : <div className="mt-4 flex h-32 flex-col items-center justify-center rounded-lg border border-dashed bg-muted/30 text-muted-foreground"><ImagePlus size={22}/><p className="mt-2 text-xs">Belum ada thumbnail</p></div>}
       </section>
 
-      {betweenSections}
-
-      <section className="rounded-xl border border-border p-4">
+      <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
+        <div><h3 className="text-sm font-semibold">Variasi Produk</h3><p className="mt-1 text-xs text-muted-foreground">Atur pilihan variasi dan foto gallery produk dalam satu bagian.</p></div>
+        <div className="mt-4">{betweenSections}</div>
+        <div className="mt-5 border-t border-border pt-5">
         <div className="flex items-center justify-between gap-3">
           <div><h3 className="text-sm font-semibold">Gallery produk</h3><p className="mt-1 text-xs text-muted-foreground">Tambahkan beberapa foto dan atur urutannya.</p></div>
           <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-border px-3 text-xs font-medium hover:bg-muted">
@@ -196,6 +197,7 @@ export default function ProductImageManager({ productId: explicitProductId, init
             </div>
           </div>)}
         </div> : <div className="mt-4 flex h-32 flex-col items-center justify-center rounded-lg border border-dashed bg-muted/30 text-muted-foreground"><ImagePlus size={22}/><p className="mt-2 text-xs">Belum ada gambar gallery</p></div>}
+        </div>
       </section>
       <p className="text-xs text-muted-foreground">Hanya gambar JPG, PNG, WebP, atau AVIF · Maksimal 2 MB per gambar.</p>
       {message && <p role="status" className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">{message}</p>}
