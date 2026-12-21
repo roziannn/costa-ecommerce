@@ -17,8 +17,10 @@ const money = (value: number) => new Intl.NumberFormat("id-ID", {
   style: "currency", currency: "IDR", maximumFractionDigits: 0,
 }).format(value);
 
-export default function ProductPurchaseOptions({ variants }: { variants: Variant[] }) {
-  const [selectedId, setSelectedId] = useState(variants.find((variant) => Number(variant.stock) > 0)?.id ?? variants[0]?.id ?? "");
+export default function ProductPurchaseOptions({ variants, selectedId: controlledId, onSelectedIdChange }: { variants: Variant[]; selectedId?: string; onSelectedIdChange?: (id: string) => void }) {
+  const [internalSelectedId, setInternalSelectedId] = useState(variants.find((variant) => Number(variant.stock) > 0)?.id ?? variants[0]?.id ?? "");
+  const selectedId = controlledId ?? internalSelectedId;
+  const setSelectedId = (id: string) => { setInternalSelectedId(id); onSelectedIdChange?.(id); };
   const [loading, setLoading] = useState(false);
   const [added, setAdded] = useState(false);
   const [error, setError] = useState("");
