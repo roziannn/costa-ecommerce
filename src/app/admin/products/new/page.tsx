@@ -10,8 +10,8 @@ import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import ProductCreateFlow from "@/components/admin/product-create-flow";
 import DiscountFields from "@/components/admin/discount-fields";
-import ProductVariantsManager from "@/components/admin/product-variants-manager";
 import ProductImageManager from "@/components/admin/product-image-manager";
+import ProductVariantsManager from "@/components/admin/product-variants-manager";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
@@ -82,12 +82,11 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
 
 
 
-          <Card className="rounded-lg border border-border bg-card p-5 sm:p-6">
-            <h2 className="mb-4 text-sm font-semibold">Thumbnail utama &amp; gallery produk</h2>
-            <ProductImageManager initialImages={[]} publicBaseUrl={process.env.TIGRIS_PUBLIC_BASE_URL ?? ""} />
-          </Card>
-
-          <Card className="rounded-lg border border-border bg-card p-5 sm:p-6"><ProductVariantsManager /></Card>
+          <ProductImageManager
+            initialImages={[]}
+            publicBaseUrl={process.env.TIGRIS_PUBLIC_BASE_URL ?? ""}
+            betweenSections={<Card className="rounded-lg border border-border bg-card p-5 sm:p-6"><ProductVariantsManager /></Card>}
+          />
 
           <DiscountFields />
 
