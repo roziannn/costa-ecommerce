@@ -19,6 +19,28 @@ import {
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 
+const variantsSchema = z.array(z.object({
+  id: z.string().uuid().optional(),
+  name: z.string().trim().min(1).max(160),
+  sku: z.string().trim().min(2).max(100),
+  price: z.coerce.number().positive().max(999999999999999),
+  stock: z.coerce.number().int().min(0).max(999999999),
+  isDefault: z.boolean(),
+})).min(1).max(100);
+
+function readVariants(formData: FormData) {
+  const raw = String(formData.get("variantsJson") ?? "");
+  if (!raw) return null;
+  let value: unknown;
+  try { value = JSON.parse(raw); } catch { return null; }
+  const parsed = variantsSchema.safeParse(value);
+  if (!parsed.success) return null;
+  const variants = parsed.data;
+  const skus = variants.map((item) => item.sku.toLowerCase());
+  if (new Set(skus).size !== skus.length || variants.filter((item) => item.isDefault).length !== 1) return null;
+  return variants;
+}
+
 const productSchema = z.object({
   name: z.string().trim().min(2).max(220),
   sku: z.string().trim().min(2).max(100),
@@ -105,17 +127,35 @@ export async function createProduct(formData: FormData) {
         status: data.status,
       }).returning({ id: products.id });
 
-      const [variant] = await tx.insert(productVariants).values({
-        storeId: store.id,
-        productId: product.id,
-        sku: data.sku,
-        name: "Default",
-        price: data.price.toFixed(2),
-        compareAtPrice: compareAtPrice,
-        currencyCode: "IDR",
-        isDefault: true,
-        isActive: data.status !== "archived",
-      }).returning({ id: productVariants.id });
+      const variantRows = readVariants(formData);
+      if (!variantRows) throw new Error("Variasi produk tidak valid.");
+      for (const item of variantRows) {
+        const [variant] = await tx.insert(productVariants).values({
+          storeId: store.id,
+          productId: product.id,
+          sku: item.sku,
+          name: item.name,
+          price: item.price.toFixed(2),
+          compareAtPrice: null,
+          currencyCode: "IDR",
+          isDefault: item.isDefault,
+          isActive: data.status !== "archived",
+        }).returning({ id: productVariants.id });
+        const [inventory] = await tx.insert(inventories).values({
+          storeId: store.id,
+          variantId: variant.id,
+          locationCode: "default",
+          quantityOnHand: item.stock.toFixed(3),
+          quantityReserved: "0",
+        }).returning({ id: inventories.id });
+        if (item.stock > 0) {
+          await tx.insert(inventoryMovements).values({
+            storeId: store.id, inventoryId: inventory.id, movementType: "initial_stock",
+            quantityDelta: item.stock.toFixed(3), referenceType: "product", referenceId: product.id,
+            note: "Initial stock when product was created.",
+          });
+        }
+      }
 
       if (discountEnabled) {
         await tx.insert(productDiscounts).values({
@@ -123,26 +163,6 @@ export async function createProduct(formData: FormData) {
           productId: product.id,
           discountPercent: discountPercent.toFixed(2),
           isActive: true,
-        });
-      }
-
-      const [inventory] = await tx.insert(inventories).values({
-        storeId: store.id,
-        variantId: variant.id,
-        locationCode: "default",
-        quantityOnHand: data.stock.toFixed(3),
-        quantityReserved: "0",
-      }).returning({ id: inventories.id });
-
-      if (data.stock > 0) {
-        await tx.insert(inventoryMovements).values({
-          storeId: store.id,
-          inventoryId: inventory.id,
-          movementType: "initial_stock",
-          quantityDelta: data.stock.toFixed(3),
-          referenceType: "product",
-          referenceId: product.id,
-          note: "Initial stock when product was created.",
         });
       }
 
@@ -216,70 +236,67 @@ export async function updateProduct(formData: FormData) {
         updatedAt: new Date(),
       }).where(and(eq(products.id, productId), eq(products.storeId, store.id)));
 
-      const [variant] = await tx.select({ id: productVariants.id }).from(productVariants)
-        .where(and(eq(productVariants.productId, productId), eq(productVariants.storeId, store.id), eq(productVariants.isDefault, true))).limit(1);
-
-      if (variant) {
-        await tx.update(productVariants).set({
-          sku: data.sku,
-          name: "Default",
-          price: data.price.toFixed(2),
-          compareAtPrice: compareAtPrice,
-          isActive: data.status !== "archived",
-          updatedAt: new Date(),
-        }).where(eq(productVariants.id, variant.id));
-
-        const [currentInventory] = await tx.select({
-          id: inventories.id,
-          quantityOnHand: inventories.quantityOnHand,
-        }).from(inventories).where(and(
-          eq(inventories.storeId, store.id),
-          eq(inventories.variantId, variant.id),
-          eq(inventories.locationCode, "default"),
-        )).limit(1);
-
-        if (currentInventory) {
-          const delta = data.stock - Number(currentInventory.quantityOnHand);
-          await tx.update(inventories).set({
-            quantityOnHand: data.stock.toFixed(3),
-            updatedAt: new Date(),
-          }).where(eq(inventories.id, currentInventory.id));
-
-          if (delta !== 0) {
-            await tx.insert(inventoryMovements).values({
-              storeId: store.id,
-              inventoryId: currentInventory.id,
-              movementType: "adjustment",
-              quantityDelta: delta.toFixed(3),
-              referenceType: "product",
-              referenceId: productId,
-              note: "Stock adjusted from product editor.",
-            });
-          }
-        } else {
-          const [newInventory] = await tx.insert(inventories).values({
-            storeId: store.id,
-            variantId: variant.id,
-            locationCode: "default",
-            quantityOnHand: data.stock.toFixed(3),
-            quantityReserved: "0",
-          }).returning({ id: inventories.id });
-
-          if (data.stock > 0) {
-            await tx.insert(inventoryMovements).values({
-              storeId: store.id,
-              inventoryId: newInventory.id,
-              movementType: "initial_stock",
-              quantityDelta: data.stock.toFixed(3),
-              referenceType: "product",
-              referenceId: productId,
-              note: "Initial stock set from product editor.",
-            });
-          }
+      const variantRows = readVariants(formData);
+      if (!variantRows) throw new Error("Variasi produk tidak valid.");
+      const existingVariants = await tx.select({ id: productVariants.id }).from(productVariants)
+        .where(and(eq(productVariants.productId, productId), eq(productVariants.storeId, store.id)));
+      const submittedIds = new Set(variantRows.flatMap((item) => item.id ? [item.id] : []));
+      for (const existingVariant of existingVariants) {
+        if (!submittedIds.has(existingVariant.id)) {
+          await tx.update(productVariants).set({ isActive: false, updatedAt: new Date() })
+            .where(and(eq(productVariants.id, existingVariant.id), eq(productVariants.storeId, store.id)));
         }
       }
 
-      const [savedDiscount] = await tx.update(productDiscounts).set({
+      for (const item of variantRows) {
+        let variantId = item.id;
+        if (variantId) {
+          const [owned] = await tx.select({ id: productVariants.id }).from(productVariants)
+            .where(and(eq(productVariants.id, variantId), eq(productVariants.productId, productId), eq(productVariants.storeId, store.id))).limit(1);
+          if (!owned) throw new Error("Variasi produk tidak valid.");
+          await tx.update(productVariants).set({
+            sku: item.sku, name: item.name, price: item.price.toFixed(2),
+            isDefault: item.isDefault, isActive: data.status !== "archived", updatedAt: new Date(),
+          }).where(and(eq(productVariants.id, variantId), eq(productVariants.productId, productId), eq(productVariants.storeId, store.id)));
+        } else {
+          const [created] = await tx.insert(productVariants).values({
+            storeId: store.id, productId, sku: item.sku, name: item.name,
+            price: item.price.toFixed(2), compareAtPrice: null, currencyCode: "IDR",
+            isDefault: item.isDefault, isActive: data.status !== "archived",
+          }).returning({ id: productVariants.id });
+          variantId = created.id;
+        }
+
+        const [currentInventory] = await tx.select({
+          id: inventories.id, quantityOnHand: inventories.quantityOnHand,
+          quantityReserved: inventories.quantityReserved,
+        }).from(inventories).where(and(
+          eq(inventories.storeId, store.id), eq(inventories.variantId, variantId), eq(inventories.locationCode, "default"),
+        )).limit(1);
+        if (currentInventory) {
+          const nextOnHand = Math.max(item.stock, Number(currentInventory.quantityReserved));
+          const delta = nextOnHand - Number(currentInventory.quantityOnHand);
+          await tx.update(inventories).set({ quantityOnHand: nextOnHand.toFixed(3), updatedAt: new Date() })
+            .where(eq(inventories.id, currentInventory.id));
+          if (delta !== 0) await tx.insert(inventoryMovements).values({
+            storeId: store.id, inventoryId: currentInventory.id, movementType: "adjustment",
+            quantityDelta: delta.toFixed(3), referenceType: "product", referenceId: productId,
+            note: "Stock adjusted from product editor.",
+          });
+        } else {
+          const [createdInventory] = await tx.insert(inventories).values({
+            storeId: store.id, variantId, locationCode: "default",
+            quantityOnHand: item.stock.toFixed(3), quantityReserved: "0",
+          }).returning({ id: inventories.id });
+          if (item.stock > 0) await tx.insert(inventoryMovements).values({
+            storeId: store.id, inventoryId: createdInventory.id, movementType: "initial_stock",
+            quantityDelta: item.stock.toFixed(3), referenceType: "product", referenceId: productId,
+            note: "Initial stock set from product editor.",
+          });
+        }
+      }
+
+      const [savedDiscount]      const [savedDiscount] = await tx.update(productDiscounts).set({
         discountPercent: discountEnabled ? discountPercent.toFixed(2) : undefined,
         isActive: discountEnabled,
         updatedAt: new Date(),
