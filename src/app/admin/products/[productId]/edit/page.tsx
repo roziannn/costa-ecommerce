@@ -100,10 +100,10 @@ export default async function EditProductPage({
             productId={product.id}
             initialImages={imageRows}
             publicBaseUrl={process.env.TIGRIS_PUBLIC_BASE_URL ?? ""}
-            betweenSections={<Card className="rounded-lg border border-border bg-card p-5 sm:p-6"><ProductVariantsManager initialVariants={variantRows.map((variant) => ({
+            betweenSections={<ProductVariantsManager initialVariants={variantRows.map((variant) => ({
               id: variant.id, name: variant.name, sku: variant.sku, price: variant.price,
               stock: String(Number(variant.stock ?? 0)), isDefault: variant.isDefault,
-            }))}/></Card>}
+            }))}/>
           />
           <Card className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
             <h2 className="text-sm font-semibold text-foreground">Shipping weight</h2>
