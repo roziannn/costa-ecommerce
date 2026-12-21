@@ -33,7 +33,7 @@ export default function ProductCreateFlow({
     try {
       const result = await createProduct(new FormData(event.currentTarget));
       if (!result.productId) {
-        setError(messages[result.error ?? ""] ?? "Produk gagal dibuat. Silakan coba lagi.");
+        setError(messages[result.error ?? ""] ?? (result.error?.startsWith("validation:") ? `Data tidak valid pada kolom: ${result.error.split(":")[1]}.` : "Produk gagal dibuat. Silakan coba lagi."));
         return;
       }
       setProductId(result.productId);
