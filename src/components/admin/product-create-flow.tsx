@@ -19,7 +19,7 @@ const messages: Record<string, string> = {
 export default function ProductCreateFlow({
   children,
 }: {
-  children: ReactNode;
+  children: (submitButton: ReactNode) => ReactNode;
 }) {
   const [createdProduct, setCreatedProduct] = useState<{ productId: string; variantIds: string[] } | null>(null);
   const [error, setError] = useState("");
@@ -44,19 +44,20 @@ export default function ProductCreateFlow({
     }
   }
 
+  const submitButton = (
+    <Button type="submit" disabled={saving || Boolean(createdProduct)} className="w-full">
+      {saving && <LoaderCircle size={15} className="mr-2 animate-spin"/>}
+      {createdProduct ? "Produk berhasil dibuat" : saving ? "Menyimpan produk..." : "Buat produk"}
+    </Button>
+  );
+
   return (
     <ProductCreateProvider value={createdProduct}>
     <form onSubmit={handleSubmit} className="space-y-5">
       <fieldset disabled={Boolean(createdProduct)} className="space-y-5 disabled:opacity-60">
-        {children}
+        {children(submitButton)}
       </fieldset>
       {error && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">{error}</p>}
-      <div className="flex justify-end">
-        <Button type="submit" disabled={saving || Boolean(createdProduct)} className="min-w-40">
-          {saving && <LoaderCircle size={15} className="mr-2 animate-spin"/>}
-          {createdProduct ? "Produk berhasil dibuat" : saving ? "Menyimpan produk..." : "Buat produk"}
-        </Button>
-      </div>
       {createdProduct && (
         <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
           Produk berhasil dibuat. Foto gallery variant sedang diunggah otomatis.
