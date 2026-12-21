@@ -18,7 +18,7 @@ const money = (value: number) => new Intl.NumberFormat("id-ID", {
 }).format(value);
 
 export default function ProductPurchaseOptions({ variants }: { variants: Variant[] }) {
-  const [selectedId, setSelectedId] = useState(variants[0]?.id ?? "");
+  const [selectedId, setSelectedId] = useState(variants.find((variant) => Number(variant.stock) > 0)?.id ?? variants[0]?.id ?? "");
   const [loading, setLoading] = useState(false);
   const [added, setAdded] = useState(false);
   const [error, setError] = useState("");
