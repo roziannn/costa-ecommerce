@@ -19,6 +19,17 @@ const blankVariant = (): ProductVariantInput => ({
   name: "", sku: "", price: "", stock: "0", isDefault: false,
 });
 
+function formatRupiah(value: string) {
+  const amount = Number(value);
+  if (!value || !Number.isFinite(amount)) return "";
+  return `Rp ${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Math.round(amount))}`;
+}
+
+function parseRupiah(value: string) {
+  const digits = value.replace(/\D/g, "");
+  return digits ? String(Number(digits)) : "";
+}
+
 export default function ProductVariantsManager({
   initialVariants = [], productId, publicBaseUrl = "",
 }: {
@@ -53,7 +64,6 @@ export default function ProductVariantsManager({
     finally { setUploading(null); }
   }
 
- 
   useEffect(() => {
     if (!createdProduct) return;
     void (async () => {
@@ -85,8 +95,7 @@ export default function ProductVariantsManager({
       return;
     }
     const response = await fetch("/api/admin/products/variants/images", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
+      method: "DELETE", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ productId: activeProductId, variantId, imageId: image.id, key }),
     });
     const result = await response.json();
@@ -102,10 +111,7 @@ export default function ProductVariantsManager({
   }
 
   function removePendingImage(index: number, previewIndex: number) {
-    setPendingFiles((current) => ({
-      ...current,
-      [index]: (current[index] ?? []).filter((_, i) => i !== previewIndex),
-    }));
+    setPendingFiles((current) => ({ ...current, [index]: (current[index] ?? []).filter((_, i) => i !== previewIndex) }));
     setPreviewUrls((current) => {
       const urls = current[index] ?? [];
       const removedUrl = urls[previewIndex];
@@ -138,47 +144,21 @@ export default function ProductVariantsManager({
       <input type="hidden" name="price" value={first.price}/>
       <input type="hidden" name="stock" value={first.stock}/>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-sm font-semibold text-foreground">Variasi produk</h2>
-          <p className="mt-1 text-xs text-muted-foreground">Setiap variasi memiliki nama, SKU, harga, dan stok sendiri. Contoh: Hitam / 42 atau 500 ml.</p>
-        </div>
-        <button type="button" onClick={() => setVariants((current) => [...current, blankVariant()])} className="inline-flex h-9 items-center gap-2 rounded-md bg-blue-600 px-3 text-xs font-medium text-white transition-colors hover:bg-blue-700">
-          <Plus size={14}/> Tambah variasi
-        </button>
+        <div><h2 className="text-sm font-semibold text-foreground">Variasi produk</h2><p className="mt-1 text-xs text-muted-foreground">Setiap variasi memiliki nama, SKU, harga, dan stok sendiri. Contoh: Hitam / 42 atau 500 ml.</p></div>
+        <button type="button" onClick={() => setVariants((current) => [...current, blankVariant()])} className="inline-flex h-9 items-center gap-2 rounded-md bg-blue-600 px-3 text-xs font-medium text-white transition-colors hover:bg-blue-700"><Plus size={14}/> Tambah variasi</button>
       </div>
       {variants.map((variant, index) => (
         <section key={variant.id ?? index} className="rounded-lg border border-border bg-card p-4 shadow-sm">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold">Variasi {index + 1}</span>
-              {variant.isDefault && <span className="rounded-full bg-primary/10 px-2 py-1 text-[10px] font-medium text-primary">Default</span>}
-            </div>
-            <div className="flex items-center gap-3">
-              {!variant.isDefault && <button type="button" onClick={() => makeDefault(index)} className="text-[11px] font-medium text-primary hover:underline">Jadikan default</button>}
-              {variants.length > 1 && <button type="button" onClick={() => remove(index)} aria-label={`Hapus variasi ${index + 1}`} className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-destructive"><Trash2 size={14}/></button>}
-            </div>
-          </div>
+          <div className="mb-3 flex items-center justify-between gap-3"><div className="flex items-center gap-2"><span className="text-xs font-semibold">Variasi {index + 1}</span>{variant.isDefault && <span className="rounded-full bg-primary/10 px-2 py-1 text-[10px] font-medium text-primary">Default</span>}</div><div className="flex items-center gap-3">{!variant.isDefault && <button type="button" onClick={() => makeDefault(index)} className="text-[11px] font-medium text-primary hover:underline">Jadikan default</button>}{variants.length > 1 && <button type="button" onClick={() => remove(index)} aria-label={`Hapus variasi ${index + 1}`} className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-destructive"><Trash2 size={14}/></button>}</div></div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="space-y-1 text-xs font-medium">Nama / opsi variasi
-              <input value={variant.name} onChange={(e) => update(index, { name: e.target.value })} required maxLength={160} placeholder="Contoh: Hitam / Ukuran L" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm font-normal"/>
-            </label>
-            <label className="space-y-1 text-xs font-medium">SKU
-              <input value={variant.sku} onChange={(e) => update(index, { sku: e.target.value.toUpperCase() })} required minLength={2} maxLength={100} placeholder="COSTA-001-BLK-L" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm font-normal"/>
-            </label>
-            <label className="space-y-1 text-xs font-medium">Harga (IDR)
-              <input type="number" min="1" step="1" value={variant.price} onChange={(e) => update(index, { price: e.target.value })} required className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm font-normal"/>
-            </label>
-            <label className="space-y-1 text-xs font-medium">Stok
-              <input type="number" min="0" step="1" value={variant.stock} onChange={(e) => update(index, { stock: e.target.value })} required className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm font-normal"/>
-            </label>
+            <label className="space-y-1 text-xs font-medium">Nama / opsi variasi<input value={variant.name} onChange={(e) => update(index, { name: e.target.value })} required maxLength={160} placeholder="Contoh: Hitam / Ukuran L" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm font-normal"/></label>
+            <label className="space-y-1 text-xs font-medium">SKU<input value={variant.sku} onChange={(e) => update(index, { sku: e.target.value.toUpperCase() })} required minLength={2} maxLength={100} placeholder="COSTA-001-BLK-L" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm font-normal"/></label>
+            <label className="space-y-1 text-xs font-medium">Harga (IDR)<input type="text" inputMode="numeric" autoComplete="off" value={formatRupiah(variant.price)} onChange={(e) => update(index, { price: parseRupiah(e.target.value) })} required placeholder="Rp 0" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm font-normal"/></label>
+            <label className="space-y-1 text-xs font-medium">Stok<input type="number" min="0" step="1" value={variant.stock} onChange={(e) => update(index, { stock: e.target.value })} required className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm font-normal"/></label>
           </div>
           <div className="mt-4 border-t border-border pt-4">
-            <div className="flex items-center justify-between gap-3"><div><h3 className="text-xs font-semibold">Gallery variant ini</h3><p className="mt-1 text-[11px] text-muted-foreground">Foto hanya tampil saat variant ini dipilih.</p></div>
-              <label className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-md border border-border px-3 text-[11px] font-medium hover:bg-muted"><UploadCloud size={13}/> Tambah foto<input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" disabled={uploading === variant.id} onChange={(e) => { selectVariantImages(index, e.target.files, variant.id); e.currentTarget.value = ""; }}/></label>
-            </div>
-            <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">{(variant.images ?? []).map((image) => <div key={image.id} className="relative aspect-square overflow-hidden rounded-md border"><Image src={image.url} alt={image.altText || variant.name} fill unoptimized className="object-cover"/><button type="button" onClick={() => void removeVariantImage(variant.id!, image)} className="absolute right-1 top-1 rounded bg-white/90 p-1 text-rose-600" aria-label="Hapus foto"><Trash2 size={13}/></button></div>)}
-              {(previewUrls[index] ?? []).map((url, previewIndex) => <div key={url + previewIndex} className="relative aspect-square overflow-hidden rounded-md border"><Image src={url} alt={`Preview ${variant.name}`} fill unoptimized className="object-cover"/><button type="button" onClick={() => removePendingImage(index, previewIndex)} className="absolute right-1 top-1 rounded bg-white/90 p-1 text-rose-600 shadow-sm" aria-label="Hapus foto yang dipilih"><Trash2 size={13}/></button></div>)}
-              {!variant.images?.length && !previewUrls[index]?.length && <div className="col-span-full flex h-20 items-center justify-center gap-2 rounded-md border border-dashed text-[11px] text-muted-foreground"><ImagePlus size={15}/> Belum ada foto variant</div>}</div>
+            <div className="flex items-center justify-between gap-3"><div><h3 className="text-xs font-semibold">Gallery variant ini</h3><p className="mt-1 text-[11px] text-muted-foreground">Foto hanya tampil saat variant ini dipilih.</p></div><label className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-md border border-border px-3 text-[11px] font-medium hover:bg-muted"><UploadCloud size={13}/> Tambah foto<input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" disabled={uploading === variant.id} onChange={(e) => { selectVariantImages(index, e.target.files, variant.id); e.currentTarget.value = ""; }}/></label></div>
+            <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">{(variant.images ?? []).map((image) => <div key={image.id} className="relative aspect-square overflow-hidden rounded-md border"><Image src={image.url} alt={image.altText || variant.name} fill unoptimized className="object-cover"/><button type="button" onClick={() => void removeVariantImage(variant.id!, image)} className="absolute right-1 top-1 rounded bg-white/90 p-1 text-rose-600" aria-label="Hapus foto"><Trash2 size={13}/></button></div>)}{(previewUrls[index] ?? []).map((url, previewIndex) => <div key={url + previewIndex} className="relative aspect-square overflow-hidden rounded-md border"><Image src={url} alt={`Preview ${variant.name}`} fill unoptimized className="object-cover"/><button type="button" onClick={() => removePendingImage(index, previewIndex)} className="absolute right-1 top-1 rounded bg-white/90 p-1 text-rose-600 shadow-sm" aria-label="Hapus foto yang dipilih"><Trash2 size={13}/></button></div>)}{!variant.images?.length && !previewUrls[index]?.length && <div className="col-span-full flex h-20 items-center justify-center gap-2 rounded-md border border-dashed text-[11px] text-muted-foreground"><ImagePlus size={15}/> Belum ada foto variant</div>}</div>
           </div>
         </section>
       ))}
