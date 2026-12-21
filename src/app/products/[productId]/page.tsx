@@ -125,9 +125,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         </Link>
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-          <ProductVariantMedia variants={variantRows.map((variant) => ({ id: variant.id, name: variant.name, sku: variant.sku, price: variant.price, compareAtPrice: variant.compareAtPrice, stock: String(Number(variant.stock ?? 0)), isDefault: variant.isDefault }))} images={generalImages} imagesByVariant={imagesByVariant} productName={product.name} fallbackImage={fallbackImage} />
+          <ProductVariantMedia variants={variantRows.map((variant) => ({ id: variant.id, name: variant.name, sku: variant.sku, price: variant.price, compareAtPrice: variant.compareAtPrice, stock: String(Number(variant.stock ?? 0)), isDefault: variant.isDefault }))} images={generalImages} imagesByVariant={imagesByVariant} productName={product.name} fallbackImage={fallbackImage}>
 
-          <div className="flex flex-col pt-1 lg:py-8">
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">{product.categoryName || "Costa collection"}</p>
             <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">{product.name}</h1>
             <div className="mt-7 h-px bg-slate-200" />
@@ -148,8 +147,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
             <div className="mt-3"><FavoriteToggle productId={product.id} initialSaved={initialSaved} signedIn={Boolean(userId)}/></div>
             <Link href="/#products" className="mt-10 inline-flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-black">Lanjut jelajahi produk <ArrowRight size={14}/></Link>
-          </div>
-        </div>
+        </ProductVariantMedia>
 
         <section id="reviews" className="mt-20 border-t border-slate-200 pt-12">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
