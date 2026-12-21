@@ -67,7 +67,8 @@ export default async function EditProductPage({
     .where(and(eq(productImages.productId, product.id), eq(productImages.storeId, storeId))).orderBy(productImages.sortOrder);
 
   const errors: Record<string, string> = {
-    validation: `Data ${query.field ?? "produk"} belum valid. Periksa kembali kolom tersebut.`,\n    variants: "Data variasi belum valid. Periksa nama, SKU (minimal 2 karakter dan unik), harga (lebih dari 0), stok (bilangan bulat minimal 0), serta pastikan tepat satu variasi menjadi default.",
+    validation: `Data ${query.field ?? "produk"} belum valid. Periksa kembali kolom tersebut.`,
+    variants: "Data variasi belum valid. Periksa nama, SKU (minimal 2 karakter dan unik), harga (lebih dari 0), stok (bilangan bulat minimal 0), serta pastikan tepat satu variasi menjadi default.",
     discount: "Enter a discount percentage between 1 and 99.",
     category: "Selected category is invalid.",
     duplicate: "SKU already exists. Please use a different SKU.",
