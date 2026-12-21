@@ -9,7 +9,7 @@ import { db } from "@/db/client";
 import { categories, inventories, orderItems, orders, productCategories, productDiscounts, productImages, productVariants, products, orderRatings, stores } from "@/db/schema";
 import StorefrontNavbar from "@/components/storefront/storefront-navbar";
 import StorefrontFooter from "@/components/storefront/storefront-footer";
-import AddToCartButton from "@/components/storefront/add-to-cart-button";
+import ProductPurchaseOptions from "@/components/storefront/product-purchase-options";
 import FavoriteToggle from "@/components/storefront/favorite-toggle";
 import { isFavorite } from "@/app/account/favorites/actions";
 
@@ -53,6 +53,18 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     .limit(1);
 
   if (!product) notFound();
+
+  const variantRows = await db.select({
+    id: productVariants.id, name: productVariants.name, sku: productVariants.sku,
+    price: sql<string>`CASE WHEN ${productDiscounts.isActive} = true THEN ROUND(${productVariants.price} * (1 - ${productDiscounts.discountPercent} / 100), 2)::text ELSE ${productVariants.price}::text END`,
+    compareAtPrice: sql<string | null>`CASE WHEN ${productDiscounts.isActive} = true THEN ${productVariants.price}::text ELSE NULL END`,
+    stock: inventories.quantityOnHand, isDefault: productVariants.isDefault,
+  }).from(productVariants)
+    .leftJoin(inventories, and(eq(inventories.variantId, productVariants.id), eq(inventories.storeId, store.id)))
+    .leftJoin(productDiscounts, and(eq(productDiscounts.productId, product.id), eq(productDiscounts.storeId, store.id), eq(productDiscounts.isActive, true)))
+    .where(and(eq(productVariants.productId, product.id), eq(productVariants.storeId, store.id), eq(productVariants.isActive, true)))
+    .orderBy(desc(productVariants.isDefault), productVariants.createdAt);
+
   const initialSaved = userId ? await isFavorite(product.id) : false;
 
   const images = await db.select({ url: productImages.url, altText: productImages.altText })
@@ -107,7 +119,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const imageUrl = images[0]?.url || fallbackImage;
   const discounted = product.compareAtPrice && Number(product.compareAtPrice) > Number(product.price);
   const discount = discounted ? Math.round((1 - Number(product.price) / Number(product.compareAtPrice)) * 100) : 0;
-  const inStock = Number(product.stock ?? 0) > 0;
 
   return (
     <main className="min-h-screen bg-white text-slate-900">
@@ -155,15 +166,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               <span className="h-3 w-px bg-slate-200" />
               <span className="font-medium text-slate-600">{Number(sales?.quantity ?? 0).toLocaleString("id-ID")} terjual</span>
               <span className="h-3 w-px bg-slate-200" />
-              <span className="text-slate-500">SKU: {product.sku}</span>
             </div>
-            <div className="mt-4 flex items-center gap-2 text-xs">
-              {inStock ? <><span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-50 text-emerald-700"><Check size={12}/></span><span className="font-medium text-slate-700">Tersedia</span><span className="text-slate-400">· Stok {Number(product.stock)}</span></> : <span className="font-medium text-rose-600">Stok habis</span>}
-            </div>
-            <div className="mt-8 grid gap-3 sm:grid-cols-[1fr_auto]">
-              <AddToCartButton variantId={product.variantId} disabled={!inStock}/>
-              <FavoriteToggle productId={product.id} initialSaved={initialSaved} signedIn={Boolean(userId)}/>
-            </div>
+            <ProductPurchaseOptions variants={variantRows.map((variant) => ({ id: variant.id, name: variant.name, sku: variant.sku, price: variant.price, compareAtPrice: variant.compareAtPrice, stock: String(Number(variant.stock ?? 0)) }))}/>
+            <div className="mt-3"><FavoriteToggle productId={product.id} initialSaved={initialSaved} signedIn={Boolean(userId)}/></div>
             <Link href="/#products" className="mt-10 inline-flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-black">Lanjut jelajahi produk <ArrowRight size={14}/></Link>
           </div>
         </div>
