@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
 type SearchParams = Promise<{ error?: string }>;
@@ -119,13 +119,12 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
               </Select>
             </div>
             <div className="mt-5 flex flex-col gap-2">
-              <Button type="submit" className="w-full">Save product</Button>
               <Link href="/admin/products" className={buttonVariants({ variant: "outline", className: "w-full text-muted-foreground" })}>Cancel</Link>
             </div>
           </Card>
 
         </aside>
-      </ProductCreateFlow>
+      </div></ProductCreateFlow>
     </div>
   );
 }
