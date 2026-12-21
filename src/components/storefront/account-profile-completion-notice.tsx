@@ -13,7 +13,7 @@ export default function AccountProfileCompletionNotice() {
     fetch("/api/account/profile", { cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) throw new Error("Profil tidak dapat diperiksa.");
-        return response.json() as Promise<{ phone?: string; address?: { recipientName?: string; phone?: string; addressLine?: string; city?: string; district?: string | null; province?: string; postalCode?: string | null } | null }>;
+        return response.json() as Promise<{ phone?: string; address?: { recipientName?: string; phone?: string; addressLine?: string; city?: string; district?: string | null; province?: string; postalCode?: string | null } | null; addresses?: { recipientName?: string; phone?: string; addressLine?: string; city?: string; district?: string | null; province?: string; postalCode?: string | null }[] }>;
       })
       .then((data) => {
         if (!active) return;
