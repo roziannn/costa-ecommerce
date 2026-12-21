@@ -40,7 +40,7 @@ export default function CheckoutExperience({ cart, vouchers, defaultItemWeightGr
   const [selectedRate, setSelectedRate] = useState<ShippingRate | null>(null);
   const [calculating, setCalculating] = useState(false);
   const [rateError, setRateError] = useState("");
-  const [formData, setFormData] = useState<CheckoutFormData>({ name: "", email: "", phone: "", address: "", postalCode: "", notes: "", province: "", city: "", district: "" });
+  const [formData, setFormData] = useState<CheckoutFormData>({ name: "", email: "", phone: "", address: "", postalCode: "", notes: "", province: "", city: "", district: "", addressId: "" });
   const [voucherId, setVoucherId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
