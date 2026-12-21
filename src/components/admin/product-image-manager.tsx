@@ -130,7 +130,6 @@ export default function ProductImageManager({ productId: explicitProductId, init
 
   return (
     <div className="space-y-5">
-      {!productId && <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">Foto bisa dipilih sekarang. File akan otomatis diunggah setelah produk berhasil dibuat.</p>}
       <section className="rounded-xl border border-border p-4">
         <div className="flex items-center justify-between gap-3">
           <div><h3 className="text-sm font-semibold">Thumbnail utama</h3><p className="mt-1 text-xs text-muted-foreground">Gambar utama yang mewakili produk.</p></div>
