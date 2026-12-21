@@ -124,8 +124,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           <ArrowLeft size={15} /> Kembali ke produk
         </Link>
 
-        <div className="mt-8 grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-          <ProductVariantMedia variants={variantRows.map((variant) => ({ id: variant.id, name: variant.name, sku: variant.sku, price: variant.price, compareAtPrice: variant.compareAtPrice, stock: String(Number(variant.stock ?? 0)), isDefault: variant.isDefault }))} images={generalImages} imagesByVariant={imagesByVariant} productName={product.name} fallbackImage={fallbackImage}>
+        <ProductVariantMedia variants={variantRows.map((variant) => ({ id: variant.id, name: variant.name, sku: variant.sku, price: variant.price, compareAtPrice: variant.compareAtPrice, stock: String(Number(variant.stock ?? 0)), isDefault: variant.isDefault }))} images={generalImages} imagesByVariant={imagesByVariant} productName={product.name} fallbackImage={fallbackImage}>
 
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">{product.categoryName || "Costa collection"}</p>
             <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">{product.name}</h1>
