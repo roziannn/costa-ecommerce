@@ -147,7 +147,7 @@ export default function ProductVariantsManager({
         </button>
       </div>
       {variants.map((variant, index) => (
-        <section key={variant.id ?? index} className="rounded-lg border border-border p-4">
+        <section key={variant.id ?? index} className="rounded-lg border border-border bg-card p-4 shadow-sm">
           <div className="mb-3 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold">Variasi {index + 1}</span>
