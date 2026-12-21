@@ -56,21 +56,11 @@ const productSchema = z.object({
 
 async function getAuthorizedStore() {
   const { userId } = await auth();
-
-  if (userId) {
-    const context = await requireStorePermission("products.manage");
-    return context.store;
-  }
-
+  if (userId) return (await requireStorePermission("products.manage")).store;
   const demoSession = await getDemoAdminSession();
   if (!demoSession) redirect("/admin-login");
-
-  const [store] = await db
-    .select({ id: stores.id, name: stores.name, slug: stores.slug })
-    .from(stores)
-    .where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active")))
-    .limit(1);
-
+  const [store] = await db.select({ id: stores.id, name: stores.name, slug: stores.slug }).from(stores)
+    .where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
   if (!store) throw new Error("Store not found or inactive.");
   return store;
 }
@@ -83,146 +73,83 @@ function slugify(value: string) {
 export async function createProduct(formData: FormData): Promise<{ productId?: string; variantIds?: string[]; error?: string }> {
   const store = await getAuthorizedStore();
   const parsed = productSchema.safeParse({
-    name: formData.get("name"),
-    sku: formData.get("sku"),
-    price: formData.get("price"),
-    discountEnabled: formData.get("discountEnabled") ?? "",
-    discountPercent: formData.get("discountPercent") ?? "",
-    stock: formData.get("stock"),
-    weightGram: formData.get("weightGram"),
-    categoryId: formData.get("categoryId"),
-    description: formData.get("description"),
-    status: formData.get("status"),
+    name: formData.get("name"), sku: formData.get("sku"), price: formData.get("price"),
+    discountEnabled: formData.get("discountEnabled") ?? "", discountPercent: formData.get("discountPercent") ?? "",
+    stock: formData.get("stock"), weightGram: formData.get("weightGram"), categoryId: formData.get("categoryId"),
+    description: formData.get("description"), status: formData.get("status"),
   });
-
   if (!parsed.success) return { error: `validation:${String(parsed.error.issues[0]?.path[0] ?? "unknown")}` };
-
   const data = parsed.data;
   const variantRows = readVariants(formData);
   if (!variantRows) return { error: "variants" };
-  const slugBase = slugify(data.name);
-  const slug = `${slugBase}-${crypto.randomUUID().slice(0, 8)}`;
+  const slug = `${slugify(data.name)}-${crypto.randomUUID().slice(0, 8)}`;
   const discountEnabled = data.discountEnabled === "on";
   const discountPercent = data.discountPercent?.trim() ? Number(data.discountPercent) : 0;
-  if (discountEnabled && (!Number.isFinite(discountPercent) || discountPercent < 1 || discountPercent > 99)) {
-    return { error: "discount" };
-  }
-  const compareAtPrice = null;
-
+  if (discountEnabled && (!Number.isFinite(discountPercent) || discountPercent < 1 || discountPercent > 99)) return { error: "discount" };
   if (data.categoryId) {
     const [category] = await db.select({ id: categories.id }).from(categories)
       .where(and(eq(categories.id, data.categoryId), eq(categories.storeId, store.id))).limit(1);
     if (!category) return { error: "category" };
   }
-
   try {
-    const created = await db.transaction(async (tx) => {
+    return await db.transaction(async (tx) => {
       const [product] = await tx.insert(products).values({
-        storeId: store.id,
-        name: data.name,
-        slug,
-        productType: "physical",
-        description: data.description?.trim() || null,
-        weightGram: String(data.weightGram),
-        status: data.status,
+        storeId: store.id, name: data.name, slug, productType: "physical",
+        description: data.description?.trim() || null, weightGram: String(data.weightGram), status: data.status,
       }).returning({ id: products.id });
-
       const variantIds: string[] = [];
       for (const item of variantRows) {
         const [variant] = await tx.insert(productVariants).values({
-          storeId: store.id,
-          productId: product.id,
-          sku: item.sku,
-          name: item.name,
-          price: item.price.toFixed(2),
-          compareAtPrice: null,
-          currencyCode: "IDR",
-          isDefault: item.isDefault,
-          isActive: data.status !== "archived",
+          storeId: store.id, productId: product.id, sku: item.sku, name: item.name,
+          price: item.price.toFixed(2), compareAtPrice: null, currencyCode: "IDR",
+          isDefault: item.isDefault, isActive: data.status !== "archived",
         }).returning({ id: productVariants.id });
         variantIds.push(variant.id);
         const [inventory] = await tx.insert(inventories).values({
-          storeId: store.id,
-          variantId: variant.id,
-          locationCode: "default",
-          quantityOnHand: item.stock.toFixed(3),
-          quantityReserved: "0",
+          storeId: store.id, variantId: variant.id, locationCode: "default",
+          quantityOnHand: item.stock.toFixed(3), quantityReserved: "0",
         }).returning({ id: inventories.id });
-        if (item.stock > 0) {
-          await tx.insert(inventoryMovements).values({
-            storeId: store.id, inventoryId: inventory.id, movementType: "initial_stock",
-            quantityDelta: item.stock.toFixed(3), referenceType: "product", referenceId: product.id,
-            note: "Initial stock when product was created.",
-          });
-        }
-      }
-
-      if (discountEnabled) {
-        await tx.insert(productDiscounts).values({
-          storeId: store.id,
-          productId: product.id,
-          discountPercent: discountPercent.toFixed(2),
-          isActive: true,
+        if (item.stock > 0) await tx.insert(inventoryMovements).values({
+          storeId: store.id, inventoryId: inventory.id, movementType: "initial_stock",
+          quantityDelta: item.stock.toFixed(3), referenceType: "product", referenceId: product.id,
+          note: "Initial stock when product was created.",
         });
       }
-
-      if (data.categoryId) {
-        await tx.insert(productCategories).values({
-          productId: product.id,
-          categoryId: data.categoryId,
-        });
-      }
-
+      if (discountEnabled) await tx.insert(productDiscounts).values({
+        storeId: store.id, productId: product.id, discountPercent: discountPercent.toFixed(2), isActive: true,
+      });
+      if (data.categoryId) await tx.insert(productCategories).values({ productId: product.id, categoryId: data.categoryId });
       return { productId: product.id, variantIds };
     });
-
-    return created;
   } catch (error) {
     if (error && typeof error === "object" && "digest" in error) throw error;
-    if (error && typeof error === "object" && "code" in error && error.code === "23505") {
-      return { error: "duplicate" };
-    }
+    if (error && typeof error === "object" && "code" in error && error.code === "23505") return { error: "duplicate" };
     throw error;
   }
 }
 
-
 export async function updateProduct(formData: FormData) {
   const store = await getAuthorizedStore();
   const productId = String(formData.get("productId") ?? "");
+  const editUrl = `/admin/products/${productId}/edit`;
   const parsed = productSchema.safeParse({
-    name: formData.get("name"),
-    sku: formData.get("sku"),
-    price: formData.get("price"),
-    discountEnabled: formData.get("discountEnabled") ?? "",
-    discountPercent: formData.get("discountPercent") ?? "",
-    stock: formData.get("stock"),
-    weightGram: formData.get("weightGram"),
-    categoryId: formData.get("categoryId"),
-    description: formData.get("description"),
-    status: formData.get("status"),
+    name: formData.get("name"), sku: formData.get("sku"), price: formData.get("price"),
+    discountEnabled: formData.get("discountEnabled") ?? "", discountPercent: formData.get("discountPercent") ?? "",
+    stock: formData.get("stock"), weightGram: formData.get("weightGram"), categoryId: formData.get("categoryId"),
+    description: formData.get("description"), status: formData.get("status"),
   });
-
-  if (!z.string().uuid().safeParse(productId).success || !parsed.success) {
-    redirect(`/admin/products/${productId}/edit?error=validation`);
-  }
-
+  if (!z.string().uuid().safeParse(productId).success || !parsed.success) redirect(`${editUrl}?error=validation`);
   const data = parsed.data;
   const variantRows = readVariants(formData);
-  if (!variantRows) redirect(`/admin/products/${productId}/edit?error=variants`);
+  if (!variantRows) redirect(`${editUrl}?error=variants`);
   const discountEnabled = data.discountEnabled === "on";
   const discountPercent = data.discountPercent?.trim() ? Number(data.discountPercent) : 0;
-  if (discountEnabled && (!Number.isFinite(discountPercent) || discountPercent < 1 || discountPercent > 99)) {
-    redirect(`/admin/products/${productId}/edit?error=discount`);
-  }
-  const compareAtPrice = null;
-
+  if (discountEnabled && (!Number.isFinite(discountPercent) || discountPercent < 1 || discountPercent > 99)) redirect(`${editUrl}?error=discount`);
   if (data.categoryId) {
     const [category] = await db.select({ id: categories.id }).from(categories)
       .where(and(eq(categories.id, data.categoryId), eq(categories.storeId, store.id))).limit(1);
-    if (!category) redirect(`/admin/products/${productId}/edit?error=category`);
+    if (!category) redirect(`${editUrl}?error=category`);
   }
-
   const [existing] = await db.select({ id: products.id }).from(products)
     .where(and(eq(products.id, productId), eq(products.storeId, store.id))).limit(1);
   if (!existing) redirect("/admin/products?error=notfound");
@@ -230,24 +157,17 @@ export async function updateProduct(formData: FormData) {
   try {
     await db.transaction(async (tx) => {
       await tx.update(products).set({
-        name: data.name,
-        slug: `${slugify(data.name)}-${productId.slice(0, 8)}`,
-        description: data.description?.trim() || null,
-        weightGram: String(data.weightGram),
-        status: data.status,
-        updatedAt: new Date(),
+        name: data.name, slug: `${slugify(data.name)}-${productId.slice(0, 8)}`,
+        description: data.description?.trim() || null, weightGram: String(data.weightGram),
+        status: data.status, updatedAt: new Date(),
       }).where(and(eq(products.id, productId), eq(products.storeId, store.id)));
-
       const existingVariants = await tx.select({ id: productVariants.id }).from(productVariants)
         .where(and(eq(productVariants.productId, productId), eq(productVariants.storeId, store.id)));
       const submittedIds = new Set(variantRows.flatMap((item) => item.id ? [item.id] : []));
-      for (const existingVariant of existingVariants) {
-        if (!submittedIds.has(existingVariant.id)) {
-          await tx.update(productVariants).set({ isActive: false, updatedAt: new Date() })
-            .where(and(eq(productVariants.id, existingVariant.id), eq(productVariants.storeId, store.id)));
-        }
+      for (const existingVariant of existingVariants) if (!submittedIds.has(existingVariant.id)) {
+        await tx.update(productVariants).set({ isActive: false, updatedAt: new Date() })
+          .where(and(eq(productVariants.id, existingVariant.id), eq(productVariants.storeId, store.id)));
       }
-
       for (const item of variantRows) {
         let variantId = item.id;
         if (variantId) {
@@ -266,18 +186,15 @@ export async function updateProduct(formData: FormData) {
           }).returning({ id: productVariants.id });
           variantId = created.id;
         }
-
         const [currentInventory] = await tx.select({
-          id: inventories.id, quantityOnHand: inventories.quantityOnHand,
-          quantityReserved: inventories.quantityReserved,
+          id: inventories.id, quantityOnHand: inventories.quantityOnHand, quantityReserved: inventories.quantityReserved,
         }).from(inventories).where(and(
           eq(inventories.storeId, store.id), eq(inventories.variantId, variantId), eq(inventories.locationCode, "default"),
         )).limit(1);
         if (currentInventory) {
           const nextOnHand = Math.max(item.stock, Number(currentInventory.quantityReserved));
           const delta = nextOnHand - Number(currentInventory.quantityOnHand);
-          await tx.update(inventories).set({ quantityOnHand: nextOnHand.toFixed(3), updatedAt: new Date() })
-            .where(eq(inventories.id, currentInventory.id));
+          await tx.update(inventories).set({ quantityOnHand: nextOnHand.toFixed(3), updatedAt: new Date() }).where(eq(inventories.id, currentInventory.id));
           if (delta !== 0) await tx.insert(inventoryMovements).values({
             storeId: store.id, inventoryId: currentInventory.id, movementType: "adjustment",
             quantityDelta: delta.toFixed(3), referenceType: "product", referenceId: productId,
@@ -289,40 +206,27 @@ export async function updateProduct(formData: FormData) {
             quantityOnHand: item.stock.toFixed(3), quantityReserved: "0",
           }).returning({ id: inventories.id });
           if (item.stock > 0) await tx.insert(inventoryMovements).values({
-            storeId: store.id, inventoryId: createdInventory.id, movementType: "initial_stock",
+            storeId: store.id, inventoryId: createdInventory.id, movementType: "initial_stock',
             quantityDelta: item.stock.toFixed(3), referenceType: "product", referenceId: productId,
             note: "Initial stock set from product editor.",
           });
         }
       }
-
       const [savedDiscount] = await tx.update(productDiscounts).set({
         discountPercent: discountEnabled ? discountPercent.toFixed(2) : undefined,
-        isActive: discountEnabled,
-        updatedAt: new Date(),
+        isActive: discountEnabled, updatedAt: new Date(),
       }).where(and(eq(productDiscounts.productId, productId), eq(productDiscounts.storeId, store.id)))
         .returning({ id: productDiscounts.id });
-
-      if (!savedDiscount && discountEnabled) {
-        await tx.insert(productDiscounts).values({
-          storeId: store.id,
-          productId,
-          discountPercent: discountPercent.toFixed(2),
-          isActive: true,
-        });
-      }
-
+      if (!savedDiscount && discountEnabled) await tx.insert(productDiscounts).values({
+        storeId: store.id, productId, discountPercent: discountPercent.toFixed(2), isActive: true,
+      });
       await tx.delete(productCategories).where(eq(productCategories.productId, productId));
-      if (data.categoryId) {
-        await tx.insert(productCategories).values({ productId, categoryId: data.categoryId });
-      }
+      if (data.categoryId) await tx.insert(productCategories).values({ productId, categoryId: data.categoryId });
     });
-    redirect("/admin/products?updated=1");
+    redirect(`${editUrl}?updated=1`);
   } catch (error) {
     if (error && typeof error === "object" && "digest" in error) throw error;
-    if (error && typeof error === "object" && "code" in error && error.code === "23505") {
-      redirect(`/admin/products/${productId}/edit?error=duplicate`);
-    }
+    if (error && typeof error === "object" && "code" in error && error.code === "23505") redirect(`${editUrl}?error=duplicate`);
     throw error;
   }
 }
