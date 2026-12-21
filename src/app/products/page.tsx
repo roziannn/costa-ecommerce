@@ -173,7 +173,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
           </div>
         </div>
       </section>
-      <StorefrontFooter siteName={store?.name || "Costa"}/>
+      <StorefrontFooter />
       <CustomerServiceFloat />
     </main>
   );
