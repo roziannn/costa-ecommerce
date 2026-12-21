@@ -1,14 +1,15 @@
 "use client";
 
 import Image from "next/image";
+import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { useCreatedProductId } from "@/components/admin/product-create-context";
 import { ArrowDown, ArrowUp, ImagePlus, Loader2, Star, Trash2, UploadCloud } from "lucide-react";
 
 type ProductImage = { id: string; url: string; altText: string | null; sortOrder: string };
-type Props = { productId?: string | null; initialImages: ProductImage[]; publicBaseUrl: string };
+type Props = { productId?: string | null; initialImages: ProductImage[]; publicBaseUrl: string; betweenSections?: ReactNode };
 
-export default function ProductImageManager({ productId: explicitProductId, initialImages, publicBaseUrl }: Props) {
+export default function ProductImageManager({ productId: explicitProductId, initialImages, publicBaseUrl, betweenSections }: Props) {
   const createdProductId = useCreatedProductId();
   const productId = explicitProductId === undefined ? createdProductId : explicitProductId;
   const [images, setImages] = useState(initialImages);
@@ -158,6 +159,8 @@ export default function ProductImageManager({ productId: explicitProductId, init
           </div>
         ) : pendingPreview.find((item) => item.kind === "thumbnail") ? <div className="mt-4 flex items-center gap-4"><div className="relative h-28 w-28 overflow-hidden rounded-lg border bg-muted"><Image src={pendingPreview.find((item) => item.kind === "thumbnail")!.url} alt="Preview thumbnail" fill unoptimized className="object-cover"/></div><div><p className="text-sm font-medium">{pendingPreview.find((item) => item.kind === "thumbnail")!.name}</p><p className="text-xs text-muted-foreground">Preview thumbnail</p></div></div> : <div className="mt-4 flex h-32 flex-col items-center justify-center rounded-lg border border-dashed bg-muted/30 text-muted-foreground"><ImagePlus size={22}/><p className="mt-2 text-xs">Belum ada thumbnail</p></div>}
       </section>
+
+      {betweenSections}
 
       <section className="rounded-xl border border-border p-4">
         <div className="flex items-center justify-between gap-3">
