@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
-import { useState } from "react";
 import { ImagePlus, Plus, Trash2, UploadCloud } from "lucide-react";
 
 export type ProductVariantInput = {
