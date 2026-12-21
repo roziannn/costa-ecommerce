@@ -5,8 +5,8 @@ import Link from "next/link";
 import { LoaderCircle } from "lucide-react";
 
 import { createProduct } from "@/app/admin/products/actions";
-import ProductImageManager from "@/components/admin/product-image-manager";
 import { Button } from "@/components/ui/button";
+import { ProductCreateProvider } from "@/components/admin/product-create-context";
 
 const messages: Record<string, string> = {
   validation: "Periksa kembali informasi produk dan variasinya.",
@@ -18,10 +18,8 @@ const messages: Record<string, string> = {
 
 export default function ProductCreateFlow({
   children,
-  publicBaseUrl,
 }: {
   children: ReactNode;
-  publicBaseUrl: string;
 }) {
   const [productId, setProductId] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -47,6 +45,7 @@ export default function ProductCreateFlow({
   }
 
   return (
+    <ProductCreateProvider productId={productId}>
     <form onSubmit={handleSubmit} className="space-y-5">
       <fieldset disabled={Boolean(productId)} className="space-y-5 disabled:opacity-60">
         {children}
@@ -64,10 +63,7 @@ export default function ProductCreateFlow({
           <Link className="ml-1 font-semibold underline" href={`/admin/products/${productId}/edit?created=1`}>Lanjut ke halaman edit</Link>
         </p>
       )}
-      <div className="rounded-xl border border-border bg-card p-5">
-        <h2 className="mb-4 text-sm font-semibold">Thumbnail utama &amp; gallery produk</h2>
-        <ProductImageManager productId={productId} initialImages={[]} publicBaseUrl={publicBaseUrl}/>
-      </div>
     </form>
+    </ProductCreateProvider>
   );
 }
