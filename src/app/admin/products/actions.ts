@@ -95,7 +95,7 @@ export async function createProduct(formData: FormData): Promise<{ productId?: s
     status: formData.get("status"),
   });
 
-  if (!parsed.success) return { error: "validation" };
+  if (!parsed.success) return { error: `validation:${String(parsed.error.issues[0]?.path[0] ?? "unknown")}` };
 
   const data = parsed.data;
   const variantRows = readVariants(formData);
@@ -207,7 +207,7 @@ export async function updateProduct(formData: FormData) {
 
   const data = parsed.data;
   const variantRows = readVariants(formData);
-  if (!variantRows) redirect(`/admin/products/${productId}/edit?error=validation`);
+  if (!variantRows) redirect(`/admin/products/${productId}/edit?error=variants`);
   const discountEnabled = data.discountEnabled === "on";
   const discountPercent = data.discountPercent?.trim() ? Number(data.discountPercent) : 0;
   if (discountEnabled && (!Number.isFinite(discountPercent) || discountPercent < 1 || discountPercent > 99)) {
