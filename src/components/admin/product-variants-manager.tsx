@@ -142,7 +142,7 @@ export default function ProductVariantsManager({
           <h2 className="text-sm font-semibold text-foreground">Variasi produk</h2>
           <p className="mt-1 text-xs text-muted-foreground">Setiap variasi memiliki nama, SKU, harga, dan stok sendiri. Contoh: Hitam / 42 atau 500 ml.</p>
         </div>
-        <button type="button" onClick={() => setVariants((current) => [...current, blankVariant()])} className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-xs font-medium hover:bg-muted">
+        <button type="button" onClick={() => setVariants((current) => [...current, blankVariant()])} className="inline-flex h-9 items-center gap-2 rounded-md bg-blue-600 px-3 text-xs font-medium text-white transition-colors hover:bg-blue-700">
           <Plus size={14}/> Tambah variasi
         </button>
       </div>
