@@ -124,7 +124,7 @@ export default async function PromoPage() {
           </div>
         )}
       </section>
-      <StorefrontFooter siteName={store?.name || "Costa"}/>
+      <StorefrontFooter />
       <CustomerServiceFloat />
     </main>
   );
