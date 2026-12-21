@@ -1,15 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { useCreatedProductId } from "@/components/admin/product-create-context";
 import { ArrowDown, ArrowUp, ImagePlus, Loader2, Star, Trash2, UploadCloud } from "lucide-react";
 
 type ProductImage = { id: string; url: string; altText: string | null; sortOrder: string };
-type Props = { productId?: string | null; initialImages: ProductImage[]; publicBaseUrl: string; betweenSections?: ReactNode };
+type Props = { productId?: string | null; initialImages: ProductImage[]; publicBaseUrl: string };
 
-export default function ProductImageManager({ productId: explicitProductId, initialImages, publicBaseUrl, betweenSections }: Props) {
+export default function ProductImageManager({ productId: explicitProductId, initialImages, publicBaseUrl }: Props) {
   const createdProductId = useCreatedProductId();
   const productId = explicitProductId === undefined ? createdProductId : explicitProductId;
   const [images, setImages] = useState(initialImages);
@@ -18,8 +17,8 @@ export default function ProductImageManager({ productId: explicitProductId, init
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadLabel, setUploadLabel] = useState("");
   const [uploadKind, setUploadKind] = useState<"thumbnail" | "gallery" | null>(null);
-  const [pendingFiles, setPendingFiles] = useState<{ file: File; kind: "thumbnail" | "gallery" }[]>([]);
-  const [pendingPreview, setPendingPreview] = useState<{ url: string; name: string; kind: "thumbnail" | "gallery" }[]>([]);
+  const [pendingFiles] = useState<{ file: File; kind: "thumbnail" | "gallery" }[]>([]);
+  const [pendingPreview] = useState<{ url: string; name: string; kind: "thumbnail" | "gallery" }[]>([]);
 
   useEffect(() => {
     if (!message) return;
@@ -160,45 +159,6 @@ export default function ProductImageManager({ productId: explicitProductId, init
         ) : pendingPreview.find((item) => item.kind === "thumbnail") ? <div className="mt-4 flex items-center gap-4"><div className="relative h-28 w-28 overflow-hidden rounded-lg border bg-muted"><Image src={pendingPreview.find((item) => item.kind === "thumbnail")!.url} alt="Preview thumbnail" fill unoptimized className="object-cover"/></div><div><p className="text-sm font-medium">{pendingPreview.find((item) => item.kind === "thumbnail")!.name}</p><p className="text-xs text-muted-foreground">Preview thumbnail</p></div></div> : <div className="mt-4 flex h-32 flex-col items-center justify-center rounded-lg border border-dashed bg-muted/30 text-muted-foreground"><ImagePlus size={22}/><p className="mt-2 text-xs">Belum ada thumbnail</p></div>}
       </section>
 
-      <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
-        <div><h3 className="text-sm font-semibold">Variasi Produk</h3><p className="mt-1 text-xs text-muted-foreground">Atur pilihan variasi dan foto gallery produk dalam satu bagian.</p></div>
-        <div className="mt-4">{betweenSections}</div>
-        <div className="mt-5 border-t border-border pt-5">
-        <div className="flex items-center justify-between gap-3">
-          <div><h3 className="text-sm font-semibold">Gallery produk</h3><p className="mt-1 text-xs text-muted-foreground">Tambahkan beberapa foto dan atur urutannya.</p></div>
-          <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-border px-3 text-xs font-medium hover:bg-muted">
-            {busy ? <Loader2 size={14} className="animate-spin"/> : <ImagePlus size={14}/>} Add images
-            <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" disabled={busy} onChange={(event) => { void uploadFiles(event.target.files, "gallery"); event.currentTarget.value = ""; }}/>
-          </label>
-        </div>
-        {busy && uploadKind === "gallery" && uploadLabel && (
-          <div className="mt-3 rounded-lg border border-border bg-muted/30 p-3" role="status" aria-live="polite">
-            <div className="mb-2 flex items-center justify-between gap-3">
-              <p className="min-w-0 truncate text-xs font-medium">{uploadLabel}</p>
-              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{uploadProgress}%</span>
-            </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Upload progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadProgress}>
-              <div className="h-full rounded-full bg-primary transition-[width] duration-150 ease-out" style={{ width: `${uploadProgress}%` }}/>
-            </div>
-            <p className="mt-2 text-[11px] text-muted-foreground">Jangan tutup halaman sampai proses upload selesai.</p>
-          </div>
-        )}
-        {gallery.length || pendingPreview.some((item) => item.kind === "gallery") ? <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {gallery.map((image, index) => <div key={image.id} className="overflow-hidden rounded-lg border border-border">
-            <div className="relative aspect-square bg-muted"><Image src={image.url} alt={image.altText || "Product gallery image"} fill unoptimized className="object-cover"/></div>
-            <div className="flex items-center justify-between gap-1 p-2">
-              <span className="truncate text-[11px] text-muted-foreground">Image {index + 1}</span>
-              <div className="flex items-center">
-                <button type="button" aria-label="Move image up" disabled={busy || index === 0} onClick={() => { const next = [...gallery]; [next[index - 1], next[index]] = [next[index], next[index - 1]]; void persistOrder(next); }} className="rounded p-1 hover:bg-muted disabled:opacity-30"><ArrowUp size={14}/></button>
-                <button type="button" aria-label="Move image down" disabled={busy || index === gallery.length - 1} onClick={() => { const next = [...gallery]; [next[index + 1], next[index]] = [next[index], next[index + 1]]; void persistOrder(next); }} className="rounded p-1 hover:bg-muted disabled:opacity-30"><ArrowDown size={14}/></button>
-                <button type="button" aria-label="Set as thumbnail" disabled={busy} onClick={() => void persistOrder(gallery, image)} title="Set as thumbnail" className="rounded p-1 hover:bg-muted"><Star size={14}/></button>
-                <button type="button" aria-label="Delete image" disabled={busy} onClick={() => void removeImage(image)} className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-destructive"><Trash2 size={14}/></button>
-              </div>
-            </div>
-          </div>)}
-        </div> : <div className="mt-4 flex h-32 flex-col items-center justify-center rounded-lg border border-dashed bg-muted/30 text-muted-foreground"><ImagePlus size={22}/><p className="mt-2 text-xs">Belum ada gambar gallery</p></div>}
-        </div>
-      </section>
       <p className="text-xs text-muted-foreground">Hanya gambar JPG, PNG, WebP, atau AVIF · Maksimal 2 MB per gambar.</p>
       {message && <p role="status" className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">{message}</p>}
     </div>
