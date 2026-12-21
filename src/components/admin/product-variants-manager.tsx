@@ -79,7 +79,7 @@ export default function ProductVariantsManager({
   }
   async function removeVariantImage(variantId: string, image: NonNullable<ProductVariantInput["images"]>[number]) {
     const activeProductId = productId ?? createdProduct?.productId;
-    const key = publicBaseUrl ? image.url.replace(publicBaseUrl.replace(/\\/$/, "") + "/", "").split("/").map(decodeURIComponent).join("/") : "";
+    const key = publicBaseUrl ? image.url.replace(publicBaseUrl.replace(/\/$/, "") + "/", "").split("/").map(decodeURIComponent).join("/") : "";
     if (!activeProductId || !key) {
       setGalleryMessage((v) => ({ ...v, [variantId]: "URL storage tidak cocok." }));
       return;
