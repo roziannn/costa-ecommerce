@@ -80,7 +80,7 @@ function slugify(value: string) {
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
-export async function createProduct(formData: FormData) {
+export async function createProduct(formData: FormData): Promise<{ productId?: string; error?: string }> {
   const store = await getAuthorizedStore();
   const parsed = productSchema.safeParse({
     name: formData.get("name"),
@@ -95,26 +95,24 @@ export async function createProduct(formData: FormData) {
     status: formData.get("status"),
   });
 
-  if (!parsed.success) {
-    redirect("/admin/products/new?error=validation");
-  }
+  if (!parsed.success) return { error: "validation" };
 
   const data = parsed.data;
   const variantRows = readVariants(formData);
-  if (!variantRows) redirect("/admin/products/new?error=validation");
+  if (!variantRows) return { error: "variants" };
   const slugBase = slugify(data.name);
   const slug = `${slugBase}-${crypto.randomUUID().slice(0, 8)}`;
   const discountEnabled = data.discountEnabled === "on";
   const discountPercent = data.discountPercent?.trim() ? Number(data.discountPercent) : 0;
   if (discountEnabled && (!Number.isFinite(discountPercent) || discountPercent < 1 || discountPercent > 99)) {
-    redirect("/admin/products/new?error=discount");
+    return { error: "discount" };
   }
   const compareAtPrice = null;
 
   if (data.categoryId) {
     const [category] = await db.select({ id: categories.id }).from(categories)
       .where(and(eq(categories.id, data.categoryId), eq(categories.storeId, store.id))).limit(1);
-    if (!category) redirect("/admin/products/new?error=category");
+    if (!category) return { error: "category" };
   }
 
   try {
@@ -176,11 +174,11 @@ export async function createProduct(formData: FormData) {
       return product.id;
     });
 
-    redirect(`/admin/products/${productId}/edit?created=1`);
+    return { productId };
   } catch (error) {
     if (error && typeof error === "object" && "digest" in error) throw error;
     if (error && typeof error === "object" && "code" in error && error.code === "23505") {
-      redirect("/admin/products/new?error=duplicate");
+      return { error: "duplicate" };
     }
     throw error;
   }
