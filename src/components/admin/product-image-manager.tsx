@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, ImagePlus, Loader2, Star, Trash2, UploadCloud } from "lucide-react";
 
 type ProductImage = { id: string; url: string; altText: string | null; sortOrder: string };
-type Props = { productId: string; initialImages: ProductImage[]; publicBaseUrl: string };
+type Props = { productId: string | null; initialImages: ProductImage[]; publicBaseUrl: string };
 
 export default function ProductImageManager({ productId, initialImages, publicBaseUrl }: Props) {
   const [images, setImages] = useState(initialImages);
@@ -14,6 +14,8 @@ export default function ProductImageManager({ productId, initialImages, publicBa
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadLabel, setUploadLabel] = useState("");
   const [uploadKind, setUploadKind] = useState<"thumbnail" | "gallery" | null>(null);
+  const [pendingFiles, setPendingFiles] = useState<{ file: File; kind: "thumbnail" | "gallery" }[]>([]);
+  const [pendingPreview, setPendingPreview] = useState<{ url: string; name: string; kind: "thumbnail" | "gallery" }[]>([]);
 
   useEffect(() => {
     if (!message) return;
@@ -76,7 +78,7 @@ export default function ProductImageManager({ productId, initialImages, publicBa
     } finally { setBusy(false); setUploadLabel(""); setUploadKind(null); }
   }
 
-  async function persistOrder(nextGallery: ProductImage[], nextThumbnail = thumbnail) {
+  useEffect(() => {\n    if (!productId || !pendingFiles.length || busy) return;\n    const queued = pendingFiles;\n    setPendingFiles([]);\n    setPendingPreview([]);\n    void (async () => {\n      for (const item of queued) {\n        const transfer = new DataTransfer();\n        transfer.items.add(item.file);\n        await uploadFiles(transfer.files, item.kind);\n      }\n    })();\n  }, [productId]);\n\n  async function persistOrder(nextGallery: ProductImage[], nextThumbnail = thumbnail) {
     const completeGallery = [
       ...nextGallery.filter((image) => image.id !== nextThumbnail?.id && image.id !== thumbnail?.id),
       ...(thumbnail && thumbnail.id !== nextThumbnail?.id ? [thumbnail] : []),
@@ -90,8 +92,8 @@ export default function ProductImageManager({ productId, initialImages, publicBa
     if (!response.ok) setMessage("Gagal menyimpan urutan gambar.");
   }
 
-  async function removeImage(image: ProductImage) {
-    const objectKey = publicBaseUrl ? image.url.replace(publicBaseUrl.replace(/\/$/, "") + "/", "").split("/").map(decodeURIComponent).join("/") : "";
+  async function removeImage(image: ProductImage) {\n    if (!productId) return;
+    if (!productId) return;\n    const objectKey = publicBaseUrl ? image.url.replace(publicBaseUrl.replace(/\/$/, "") + "/", "").split("/").map(decodeURIComponent).join("/") : "";
     if (!objectKey) { setMessage("URL publik Tigris belum cocok. Gambar tidak dihapus."); return; }
     setBusy(true);
     try {
@@ -108,7 +110,7 @@ export default function ProductImageManager({ productId, initialImages, publicBa
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5">\n      {!productId && <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">Foto bisa dipilih sekarang. File akan otomatis diunggah setelah produk berhasil dibuat.</p>}
       <section className="rounded-xl border border-border p-4">
         <div className="flex items-center justify-between gap-3">
           <div><h3 className="text-sm font-semibold">Thumbnail utama</h3><p className="mt-1 text-xs text-muted-foreground">Gambar utama yang mewakili produk.</p></div>
@@ -135,7 +137,7 @@ export default function ProductImageManager({ productId, initialImages, publicBa
             <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{thumbnail.altText || "Product thumbnail"}</p><p className="mt-1 text-xs text-muted-foreground">Thumbnail aktif</p></div>
             <button type="button" disabled={busy} onClick={() => void removeImage(thumbnail)} className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-destructive" aria-label="Remove thumbnail"><Trash2 size={16}/></button>
           </div>
-        ) : <div className="mt-4 flex h-32 flex-col items-center justify-center rounded-lg border border-dashed bg-muted/30 text-muted-foreground"><ImagePlus size={22}/><p className="mt-2 text-xs">Belum ada thumbnail</p></div>}
+        ) : pendingPreview.find((item) => item.kind === "thumbnail") ? <div className="mt-4 flex items-center gap-4"><div className="relative h-28 w-28 overflow-hidden rounded-lg border bg-muted"><Image src={pendingPreview.find((item) => item.kind === "thumbnail")!.url} alt="Preview thumbnail" fill unoptimized className="object-cover"/></div><div><p className="text-sm font-medium">{pendingPreview.find((item) => item.kind === "thumbnail")!.name}</p><p className="text-xs text-muted-foreground">Preview thumbnail</p></div></div> : <div className="mt-4 flex h-32 flex-col items-center justify-center rounded-lg border border-dashed bg-muted/30 text-muted-foreground"><ImagePlus size={22}/><p className="mt-2 text-xs">Belum ada thumbnail</p></div>}
       </section>
 
       <section className="rounded-xl border border-border p-4">
@@ -158,7 +160,7 @@ export default function ProductImageManager({ productId, initialImages, publicBa
             <p className="mt-2 text-[11px] text-muted-foreground">Jangan tutup halaman sampai proses upload selesai.</p>
           </div>
         )}
-        {gallery.length ? <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {gallery.length || pendingPreview.some((item) => item.kind === "gallery") ? <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {gallery.map((image, index) => <div key={image.id} className="overflow-hidden rounded-lg border border-border">
             <div className="relative aspect-square bg-muted"><Image src={image.url} alt={image.altText || "Product gallery image"} fill unoptimized className="object-cover"/></div>
             <div className="flex items-center justify-between gap-1 p-2">
