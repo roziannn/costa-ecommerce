@@ -78,11 +78,40 @@ export default function ProductVariantsManager({
     setPreviewUrls((current) => ({ ...current, [index]: [...(current[index] ?? []), ...selected.map((file) => URL.createObjectURL(file))] }));
   }
   async function removeVariantImage(variantId: string, image: NonNullable<ProductVariantInput["images"]>[number]) {
-    const key = publicBaseUrl ? image.url.replace(publicBaseUrl.replace(/\/$/, "") + "/", "").split("/").map(decodeURIComponent).join("/") : "";
-    if (!key) { setGalleryMessage((v) => ({ ...v, [variantId]: "URL storage tidak cocok." })); return; }
-    const response = await fetch("/api/admin/products/variants/images", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ productId, variantId, imageId: image.id, key }) });
-    const result = await response.json(); if (!response.ok) { setGalleryMessage((v) => ({ ...v, [variantId]: result.message || "Gagal menghapus foto." })); return; }
-    setVariants((current) => current.map((v) => v.id === variantId ? { ...v, images: (v.images ?? []).filter((item) => item.id !== image.id) } : v));
+    const activeProductId = productId ?? createdProduct?.productId;
+    const key = publicBaseUrl ? image.url.replace(publicBaseUrl.replace(/\\/$/, "") + "/", "").split("/").map(decodeURIComponent).join("/") : "";
+    if (!activeProductId || !key) {
+      setGalleryMessage((v) => ({ ...v, [variantId]: "URL storage tidak cocok." }));
+      return;
+    }
+    const response = await fetch("/api/admin/products/variants/images", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ productId: activeProductId, variantId, imageId: image.id, key }),
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      setGalleryMessage((v) => ({ ...v, [variantId]: result.message || "Gagal menghapus foto." }));
+      return;
+    }
+    setVariants((current) => current.map((v, index) =>
+      (v.id === variantId || (!v.id && createdProduct?.variantIds[index] === variantId))
+        ? { ...v, images: (v.images ?? []).filter((item) => item.id !== image.id) }
+        : v
+    ));
+  }
+
+  function removePendingImage(index: number, previewIndex: number) {
+    setPendingFiles((current) => ({
+      ...current,
+      [index]: (current[index] ?? []).filter((_, i) => i !== previewIndex),
+    }));
+    setPreviewUrls((current) => {
+      const urls = current[index] ?? [];
+      const removedUrl = urls[previewIndex];
+      if (removedUrl) URL.revokeObjectURL(removedUrl);
+      return { ...current, [index]: urls.filter((_, i) => i !== previewIndex) };
+    });
   }
 
   function update(index: number, patch: Partial<ProductVariantInput>) {
@@ -148,7 +177,7 @@ export default function ProductVariantsManager({
               <label className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-md border border-border px-3 text-[11px] font-medium hover:bg-muted"><UploadCloud size={13}/> Tambah foto<input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" disabled={uploading === variant.id} onChange={(e) => { selectVariantImages(index, e.target.files, variant.id); e.currentTarget.value = ""; }}/></label>
             </div>
             <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">{(variant.images ?? []).map((image) => <div key={image.id} className="relative aspect-square overflow-hidden rounded-md border"><Image src={image.url} alt={image.altText || variant.name} fill unoptimized className="object-cover"/><button type="button" onClick={() => void removeVariantImage(variant.id!, image)} className="absolute right-1 top-1 rounded bg-white/90 p-1 text-rose-600" aria-label="Hapus foto"><Trash2 size={13}/></button></div>)}
-              {(previewUrls[index] ?? []).map((url, previewIndex) => <div key={url + previewIndex} className="relative aspect-square overflow-hidden rounded-md border"><Image src={url} alt={`Preview ${variant.name}`} fill unoptimized className="object-cover"/></div>)}
+              {(previewUrls[index] ?? []).map((url, previewIndex) => <div key={url + previewIndex} className="relative aspect-square overflow-hidden rounded-md border"><Image src={url} alt={`Preview ${variant.name}`} fill unoptimized className="object-cover"/><button type="button" onClick={() => removePendingImage(index, previewIndex)} className="absolute right-1 top-1 rounded bg-white/90 p-1 text-rose-600 shadow-sm" aria-label="Hapus foto yang dipilih"><Trash2 size={13}/></button></div>)}
               {!variant.images?.length && !previewUrls[index]?.length && <div className="col-span-full flex h-20 items-center justify-center gap-2 rounded-md border border-dashed text-[11px] text-muted-foreground"><ImagePlus size={15}/> Belum ada foto variant</div>}</div>
           </div>
         </section>
