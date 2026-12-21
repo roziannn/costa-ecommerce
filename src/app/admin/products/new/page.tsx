@@ -99,7 +99,7 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
 
         </div>
 
-        <aside className="space-y-5">
+        <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
           <Card className="rounded-lg border border-border bg-card text-card-foreground p-5">
             <h2 className="text-sm font-semibold text-foreground">Publish</h2>
             <div className="mt-4">
