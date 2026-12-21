@@ -296,7 +296,7 @@ export async function updateProduct(formData: FormData) {
         }
       }
 
-      const [savedDiscount]      const [savedDiscount] = await tx.update(productDiscounts).set({
+      const [savedDiscount] = await tx.update(productDiscounts).set({
         discountPercent: discountEnabled ? discountPercent.toFixed(2) : undefined,
         isActive: discountEnabled,
         updatedAt: new Date(),
