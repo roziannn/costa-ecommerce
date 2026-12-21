@@ -2,11 +2,11 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { CheckCircle2, LoaderCircle } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 
 import { createProduct } from "@/app/admin/products/actions";
 import ProductImageManager from "@/components/admin/product-image-manager";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 
 const messages: Record<string, string> = {
   validation: "Periksa kembali informasi produk dan variasinya.",
@@ -29,7 +29,7 @@ export default function ProductCreateFlow({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (saving) return;
+    if (saving || productId) return;
     setSaving(true);
     setError("");
     try {
@@ -47,30 +47,26 @@ export default function ProductCreateFlow({
   }
 
   return (
-      <div className="mx-auto max-w-5xl space-y-6">
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900">
-          <div className="flex items-center gap-2 text-sm font-semibold"><CheckCircle2 size={18}/> Produk berhasil dibuat</div>
-          <p className="mt-1 text-xs leading-5">Sekarang upload thumbnail utama dan foto galeri. Kamu bisa melihat preview, mengubah urutan, dan memilih thumbnail dari galeri.</p>
-        </div>
-        <div className="rounded-xl border border-border bg-card p-5">
-          <ProductImageManager productId={productId} initialImages={[]} publicBaseUrl={publicBaseUrl}/>
-        </div>
-        <div className="flex justify-end">
-          <Link href={`/admin/products/${productId}/edit?created=1`} className={buttonVariants({ className: "min-w-40" })}>Lanjut kelola produk</Link>
-        </div>
-      </div>
-    );
-  }
-
-  return (
     <form onSubmit={handleSubmit} className="space-y-5">
-      {children}
+      <fieldset disabled={Boolean(productId)} className="space-y-5 disabled:opacity-60">
+        {children}
+      </fieldset>
       {error && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">{error}</p>}
       <div className="flex justify-end">
         <Button type="submit" disabled={saving || Boolean(productId)} className="min-w-40">
           {saving && <LoaderCircle size={15} className="mr-2 animate-spin"/>}
           {productId ? "Produk berhasil dibuat" : saving ? "Menyimpan produk..." : "Buat produk"}
         </Button>
+      </div>
+      {productId && (
+        <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
+          Produk berhasil dibuat. Foto yang dipilih sedang diunggah.
+          <Link className="ml-1 font-semibold underline" href={`/admin/products/${productId}/edit?created=1`}>Lanjut ke halaman edit</Link>
+        </p>
+      )}
+      <div className="rounded-xl border border-border bg-card p-5">
+        <h2 className="mb-4 text-sm font-semibold">Thumbnail utama &amp; gallery produk</h2>
+        <ProductImageManager productId={productId} initialImages={[]} publicBaseUrl={publicBaseUrl}/>
       </div>
     </form>
   );
