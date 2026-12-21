@@ -10,6 +10,7 @@ import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { createProduct } from "../actions";
 import DiscountFields from "@/components/admin/discount-fields";
+import ProductVariantsManager from "@/components/admin/product-variants-manager";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
@@ -83,14 +84,7 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
             <p className="mt-1 text-xs leading-5 text-muted-foreground">Simpan produk terlebih dahulu. Setelah itu, bagian upload thumbnail dan gallery tersedia tepat di bawah General information pada halaman edit.</p>
           </Card>
 
-          <Card className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
-            <h2 className="text-sm font-semibold text-foreground">Pricing</h2>
-            <p className="mt-1 text-xs text-muted-foreground">Set the current product price.</p>
-            <div className="mt-5 max-w-sm">
-              <Label htmlFor="price" className={labelClass}>Price (IDR) <span className="text-rose-500">*</span></Label>
-              <Input id="price" name="price" type="number" min="1" step="1" required placeholder="399000" className={fieldClass}/>
-            </div>
-          </Card>
+          <Card className="rounded-lg border border-border bg-card p-5 sm:p-6"><ProductVariantsManager /></Card>
 
           <DiscountFields />
 
@@ -103,20 +97,7 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
             </div>
           </Card>
 
-          <Card className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
-            <h2 className="text-sm font-semibold text-foreground">Inventory</h2>
-            <p className="mt-1 text-xs text-muted-foreground">The first version creates one default variant for this product.</p>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <div>
-                <Label htmlFor="sku" className={labelClass}>SKU <span className="text-rose-500">*</span></Label>
-                <Input id="sku" name="sku" required minLength={2} maxLength={100} placeholder="COSTA-PRODUCT-001" className={fieldClass}/>
-              </div>
-              <div>
-                <Label htmlFor="stock" className={labelClass}>Initial stock <span className="text-rose-500">*</span></Label>
-                <Input id="stock" name="stock" type="number" min="0" step="1" required defaultValue="0" className={fieldClass}/>
-              </div>
-            </div>
-          </Card>
+
         </div>
 
         <aside className="space-y-5">
