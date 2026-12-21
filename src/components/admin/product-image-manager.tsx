@@ -29,9 +29,38 @@ export default function ProductImageManager({ productId: explicitProductId, init
 
   async function uploadFiles(files: FileList | null, kind: "thumbnail" | "gallery") {
     if (!files?.length) return;
+    const selected = kind === "thumbnail" ? [files[0]] : Array.from(files);
+
+    // During Create Product, queue images until createProduct returns a real product ID.
+    if (!productId) {
+      const validFiles = selected.filter((file) => {
+        const extension = file.name.split(".").pop()?.toLowerCase();
+        const mimeByExtension: Record<string, string> = {
+          jpg: "image/jpeg", jpeg: "image/jpeg", jpe: "image/jpeg",
+          png: "image/png", webp: "image/webp", avif: "image/avif",
+        };
+        const contentType = file.type === "image/jpg" ? "image/jpeg" : (file.type || mimeByExtension[extension ?? ""]);
+        return ["image/jpeg", "image/png", "image/webp", "image/avif"].includes(contentType)
+          && file.size > 0 && file.size <= 2 * 1024 * 1024;
+      });
+      if (validFiles.length !== selected.length) {
+        setMessage("File tidak valid. Gunakan JPG, PNG, WebP, atau AVIF maksimal 2 MB.");
+        return;
+      }
+      setPendingFiles((current) => [
+        ...current.filter((item) => !(kind === "thumbnail" && item.kind === "thumbnail")),
+        ...validFiles.map((file) => ({ file, kind })),
+      ]);
+      setPendingPreview((current) => [
+        ...current.filter((item) => !(kind === "thumbnail" && item.kind === "thumbnail")),
+        ...validFiles.map((file) => ({ url: URL.createObjectURL(file), name: file.name, kind })),
+      ]);
+      setMessage("Foto akan diunggah otomatis setelah produk berhasil dibuat.");
+      return;
+    }
+
     setBusy(true); setMessage(""); setUploadKind(kind);
     try {
-      const selected = kind === "thumbnail" ? [files[0]] : Array.from(files);
       for (const [fileIndex, file] of selected.entries()) {
         setUploadProgress(0);
         setUploadLabel(selected.length > 1 ? `Mengunggah ${fileIndex + 1} dari ${selected.length}: ${file.name}` : `Mengunggah: ${file.name}`);
