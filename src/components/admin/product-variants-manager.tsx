@@ -40,7 +40,7 @@ export default function ProductVariantsManager({
         const signedResponse = await fetch("/api/admin/products/variants/images/upload", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ productId, variantId, contentType: file.type, size: file.size }) });
         const signed = await signedResponse.json(); if (!signedResponse.ok) throw new Error(signed.message || "Upload gagal disiapkan.");
         await new Promise<void>((resolve, reject) => { const xhr = new XMLHttpRequest(); xhr.open("PUT", signed.uploadUrl); xhr.setRequestHeader("Content-Type", file.type); xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error("Upload foto gagal.")); xhr.onerror = () => reject(new Error("Koneksi upload gagal.")); xhr.send(file); });
-        const savedResponse = await fetch("/api/admin/products/variants/images", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ productId, variantId, key: signed.key, altText: file.name.replace(/\\.[^.]+$/, "") }) });
+        const savedResponse = await fetch("/api/admin/products/variants/images", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ productId, variantId, key: signed.key, altText: file.name.replace(/\.[^.]+$/, "") }) });
         const saved = await savedResponse.json(); if (!savedResponse.ok) throw new Error(saved.message || "Gagal menyimpan foto.");
         setVariants((current) => current.map((v) => v.id === variantId ? { ...v, images: [...(v.images ?? []), saved.image] } : v));
       }
@@ -49,7 +49,7 @@ export default function ProductVariantsManager({
   }
 
   async function removeVariantImage(variantId: string, image: NonNullable<ProductVariantInput["images"]>[number]) {
-    const key = publicBaseUrl ? image.url.replace(publicBaseUrl.replace(/\\/$/, "") + "/", "").split("/").map(decodeURIComponent).join("/") : "";
+    const key = publicBaseUrl ? image.url.replace(publicBaseUrl.replace(/\/$/, "") + "/", "").split("/").map(decodeURIComponent).join("/") : "";
     if (!key) { setGalleryMessage((v) => ({ ...v, [variantId]: "URL storage tidak cocok." })); return; }
     const response = await fetch("/api/admin/products/variants/images", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ productId, variantId, imageId: image.id, key }) });
     const result = await response.json(); if (!response.ok) { setGalleryMessage((v) => ({ ...v, [variantId]: result.message || "Gagal menghapus foto." })); return; }
