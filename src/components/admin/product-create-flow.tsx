@@ -1,7 +1,7 @@
 "use client";
 
-import { createContext, useContext, useState, type FormEvent, type ReactNode } from "react";
-import Link from "next/link";
+import { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { LoaderCircle } from "lucide-react";
 
 import { createProduct } from "@/app/admin/products/actions";
@@ -16,7 +16,7 @@ export function ProductCreateSubmitButton() {
   return (
     <Button type="submit" disabled={state.saving || state.created} className="w-full">
       {state.saving && <LoaderCircle size={15} className="mr-2 animate-spin"/>}
-      {state.created ? "Produk berhasil dibuat" : state.saving ? "Menyimpan produk..." : "Buat produk"}
+      {state.created ? "Membuka halaman edit..." : state.saving ? "Menyimpan produk..." : "Buat produk"}
     </Button>
   );
 }
@@ -34,9 +34,15 @@ export default function ProductCreateFlow({
 }: {
   children: ReactNode;
 }) {
+  const router = useRouter();
   const [createdProduct, setCreatedProduct] = useState<{ productId: string; variantIds: string[] } | null>(null);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!createdProduct) return;
+    router.replace(`/admin/products/${createdProduct.productId}/edit?created=1`);
+  }, [createdProduct, router]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -57,24 +63,16 @@ export default function ProductCreateFlow({
     }
   }
 
-
-
   return (
     <ProductCreateProvider value={createdProduct}>
-    <SubmitStateContext.Provider value={{ saving, created: Boolean(createdProduct) }}>
-    <form onSubmit={handleSubmit} className="space-y-5">
-      <fieldset disabled={Boolean(createdProduct)} className="space-y-5 disabled:opacity-60">
-        {children}
-      </fieldset>
-      {error && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">{error}</p>}
-      {createdProduct && (
-        <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
-          Produk berhasil dibuat. Foto gallery variant sedang diunggah otomatis.
-          <Link className="ml-1 font-semibold underline" href={`/admin/products/${createdProduct.productId}/edit?created=1`}>Lanjut ke halaman edit</Link>
-        </p>
-      )}
-    </form>
-    </SubmitStateContext.Provider>
+      <SubmitStateContext.Provider value={{ saving, created: Boolean(createdProduct) }}>
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <fieldset disabled={Boolean(createdProduct)} className="space-y-5 disabled:opacity-60">
+            {children}
+          </fieldset>
+          {error && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">{error}</p>}
+        </form>
+      </SubmitStateContext.Provider>
     </ProductCreateProvider>
   );
 }
