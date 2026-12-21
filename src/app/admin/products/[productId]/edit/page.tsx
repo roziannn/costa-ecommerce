@@ -39,7 +39,7 @@ export default async function EditProductPage({
   searchParams,
 }: {
   params: Promise<{ productId: string }>;
-  searchParams: Promise<{ error?: string; created?: string }>;
+  searchParams: Promise<{ error?: string; created?: string; field?: string }>;
 }) {
   const [{ productId }, query, storeId] = await Promise.all([params, searchParams, getStoreId()]);
   const [product] = await db.select().from(products)
@@ -67,7 +67,7 @@ export default async function EditProductPage({
     .where(and(eq(productImages.productId, product.id), eq(productImages.storeId, storeId))).orderBy(productImages.sortOrder);
 
   const errors: Record<string, string> = {
-    validation: "Please check the required fields and enter valid values.",
+    validation: `Data ${query.field ?? "produk"} belum valid. Periksa kembali kolom tersebut.`,\n    variants: "Data variasi belum valid. Periksa nama, SKU (minimal 2 karakter dan unik), harga (lebih dari 0), stok (bilangan bulat minimal 0), serta pastikan tepat satu variasi menjadi default.",
     discount: "Enter a discount percentage between 1 and 99.",
     category: "Selected category is invalid.",
     duplicate: "SKU already exists. Please use a different SKU.",
