@@ -100,6 +100,8 @@ export async function createProduct(formData: FormData) {
   }
 
   const data = parsed.data;
+  const variantRows = readVariants(formData);
+  if (!variantRows) redirect("/admin/products/new?error=validation");
   const slugBase = slugify(data.name);
   const slug = `${slugBase}-${crypto.randomUUID().slice(0, 8)}`;
   const discountEnabled = data.discountEnabled === "on";
@@ -127,8 +129,6 @@ export async function createProduct(formData: FormData) {
         status: data.status,
       }).returning({ id: products.id });
 
-      const variantRows = readVariants(formData);
-      if (!variantRows) throw new Error("Variasi produk tidak valid.");
       for (const item of variantRows) {
         const [variant] = await tx.insert(productVariants).values({
           storeId: store.id,
@@ -208,6 +208,8 @@ export async function updateProduct(formData: FormData) {
   }
 
   const data = parsed.data;
+  const variantRows = readVariants(formData);
+  if (!variantRows) redirect(`/admin/products/${productId}/edit?error=validation`);
   const discountEnabled = data.discountEnabled === "on";
   const discountPercent = data.discountPercent?.trim() ? Number(data.discountPercent) : 0;
   if (discountEnabled && (!Number.isFinite(discountPercent) || discountPercent < 1 || discountPercent > 99)) {
@@ -236,8 +238,6 @@ export async function updateProduct(formData: FormData) {
         updatedAt: new Date(),
       }).where(and(eq(products.id, productId), eq(products.storeId, store.id)));
 
-      const variantRows = readVariants(formData);
-      if (!variantRows) throw new Error("Variasi produk tidak valid.");
       const existingVariants = await tx.select({ id: productVariants.id }).from(productVariants)
         .where(and(eq(productVariants.productId, productId), eq(productVariants.storeId, store.id)));
       const submittedIds = new Set(variantRows.flatMap((item) => item.id ? [item.id] : []));
