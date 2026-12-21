@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { ImagePlus, Plus, Trash2, UploadCloud } from "lucide-react";
+import { useCreatedProduct } from "@/components/admin/product-create-context";
 
 export type ProductVariantInput = {
   id?: string;
@@ -23,6 +24,9 @@ export default function ProductVariantsManager({
 }: {
   initialVariants?: ProductVariantInput[]; productId?: string; publicBaseUrl?: string;
 }) {
+  const createdProduct = useCreatedProduct();
+  const [pendingFiles, setPendingFiles] = useState<Record<number, File[]>>({});
+  const [previewUrls, setPreviewUrls] = useState<Record<number, string[]>>({});
   const [variants, setVariants] = useState<ProductVariantInput[]>(
     initialVariants.length ? initialVariants : [{ ...blankVariant(), isDefault: true }],
   );
@@ -31,16 +35,17 @@ export default function ProductVariantsManager({
   const [uploading, setUploading] = useState<string | null>(null);
   const [galleryMessage, setGalleryMessage] = useState<Record<string, string>>({});
 
-  async function uploadVariantImages(variantId: string, files: FileList | null) {
-    if (!productId || !files?.length) return;
+  async function uploadVariantImages(variantId: string, files: File[]) {
+    const activeProductId = productId ?? createdProduct?.productId;
+    if (!activeProductId || !files.length) return;
     setUploading(variantId); setGalleryMessage((v) => ({ ...v, [variantId]: "" }));
     try {
-      for (const file of Array.from(files)) {
+      for (const file of files) {
         if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type) || file.size > 2 * 1024 * 1024) throw new Error("Gunakan JPG, PNG, WebP, atau AVIF maksimal 2 MB.");
-        const signedResponse = await fetch("/api/admin/products/variants/images/upload", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ productId, variantId, contentType: file.type, size: file.size }) });
+        const signedResponse = await fetch("/api/admin/products/variants/images/upload", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ productId: activeProductId, variantId, contentType: file.type, size: file.size }) });
         const signed = await signedResponse.json(); if (!signedResponse.ok) throw new Error(signed.message || "Upload gagal disiapkan.");
         await new Promise<void>((resolve, reject) => { const xhr = new XMLHttpRequest(); xhr.open("PUT", signed.uploadUrl); xhr.setRequestHeader("Content-Type", file.type); xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error("Upload foto gagal.")); xhr.onerror = () => reject(new Error("Koneksi upload gagal.")); xhr.send(file); });
-        const savedResponse = await fetch("/api/admin/products/variants/images", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ productId, variantId, key: signed.key, altText: file.name.replace(/\.[^.]+$/, "") }) });
+        const savedResponse = await fetch("/api/admin/products/variants/images", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ productId: activeProductId, variantId, key: signed.key, altText: file.name.replace(/\.[^.]+$/, "") }) });
         const saved = await savedResponse.json(); if (!savedResponse.ok) throw new Error(saved.message || "Gagal menyimpan foto.");
         setVariants((current) => current.map((v) => v.id === variantId ? { ...v, images: [...(v.images ?? []), saved.image] } : v));
       }
@@ -48,6 +53,30 @@ export default function ProductVariantsManager({
     finally { setUploading(null); }
   }
 
+ 
+  useEffect(() => {
+    if (!createdProduct) return;
+    void (async () => {
+      for (const [indexText, files] of Object.entries(pendingFiles)) {
+        const variantId = createdProduct.variantIds[Number(indexText)];
+        if (variantId && files.length) await uploadVariantImages(variantId, files);
+      }
+      setPendingFiles({});
+      setPreviewUrls({});
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [createdProduct]);
+
+  function selectVariantImages(index: number, files: FileList | null, variantId?: string) {
+    if (!files?.length) return;
+    const selected = Array.from(files);
+    if (variantId) {
+      void uploadVariantImages(variantId, selected);
+      return;
+    }
+    setPendingFiles((current) => ({ ...current, [index]: [...(current[index] ?? []), ...selected] }));
+    setPreviewUrls((current) => ({ ...current, [index]: [...(current[index] ?? []), ...selected.map((file) => URL.createObjectURL(file))] }));
+  }
   async function removeVariantImage(variantId: string, image: NonNullable<ProductVariantInput["images"]>[number]) {
     const key = publicBaseUrl ? image.url.replace(publicBaseUrl.replace(/\/$/, "") + "/", "").split("/").map(decodeURIComponent).join("/") : "";
     if (!key) { setGalleryMessage((v) => ({ ...v, [variantId]: "URL storage tidak cocok." })); return; }
@@ -116,12 +145,11 @@ export default function ProductVariantsManager({
           </div>
           <div className="mt-4 border-t border-border pt-4">
             <div className="flex items-center justify-between gap-3"><div><h3 className="text-xs font-semibold">Gallery variant ini</h3><p className="mt-1 text-[11px] text-muted-foreground">Foto hanya tampil saat variant ini dipilih.</p></div>
-              {variant.id && <label className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-md border border-border px-3 text-[11px] font-medium hover:bg-muted"><UploadCloud size={13}/> Upload foto<input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" disabled={uploading === variant.id} onChange={(e) => { void uploadVariantImages(variant.id!, e.target.files); e.currentTarget.value = ""; }}/></label>}
+              <label className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-md border border-border px-3 text-[11px] font-medium hover:bg-muted"><UploadCloud size={13}/> Tambah foto<input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" disabled={uploading === variant.id} onChange={(e) => { selectVariantImages(index, e.target.files, variant.id); e.currentTarget.value = ""; }}/></label>
             </div>
-            {!variant.id && <p className="mt-2 text-[11px] text-amber-700">Simpan produk/variasi terlebih dahulu untuk mengunggah foto variant.</p>}
-            {variant.id && <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">{(variant.images ?? []).map((image) => <div key={image.id} className="relative aspect-square overflow-hidden rounded-md border"><Image src={image.url} alt={image.altText || variant.name} fill unoptimized className="object-cover"/><button type="button" onClick={() => void removeVariantImage(variant.id!, image)} className="absolute right-1 top-1 rounded bg-white/90 p-1 text-rose-600" aria-label="Hapus foto"><Trash2 size={13}/></button></div>)}
-              {!variant.images?.length && <div className="col-span-full flex h-20 items-center justify-center gap-2 rounded-md border border-dashed text-[11px] text-muted-foreground"><ImagePlus size={15}/> Belum ada foto variant</div>}</div>}
-            {uploading === variant.id && <p className="mt-2 text-[11px] text-muted-foreground">Mengunggah foto...</p>}{galleryMessage[variant.id ?? ""] && <p role="alert" className="mt-2 text-[11px] text-rose-600">{galleryMessage[variant.id ?? ""]}</p>}
+            <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">{(variant.images ?? []).map((image) => <div key={image.id} className="relative aspect-square overflow-hidden rounded-md border"><Image src={image.url} alt={image.altText || variant.name} fill unoptimized className="object-cover"/><button type="button" onClick={() => void removeVariantImage(variant.id!, image)} className="absolute right-1 top-1 rounded bg-white/90 p-1 text-rose-600" aria-label="Hapus foto"><Trash2 size={13}/></button></div>)}
+              {(previewUrls[index] ?? []).map((url, previewIndex) => <div key={url + previewIndex} className="relative aspect-square overflow-hidden rounded-md border"><Image src={url} alt={`Preview ${variant.name}`} fill unoptimized className="object-cover"/></div>)}
+              {!variant.images?.length && !previewUrls[index]?.length && <div className="col-span-full flex h-20 items-center justify-center gap-2 rounded-md border border-dashed text-[11px] text-muted-foreground"><ImagePlus size={15}/> Belum ada foto variant</div>}</div>
           </div>
         </section>
       ))}
