@@ -63,8 +63,11 @@ export default async function EditProductPage({
       .where(and(eq(categories.storeId, storeId), eq(categories.isActive, true))).orderBy(categories.name),
   ]);
 
-  const imageRows = await db.select({ id: productImages.id, url: productImages.url, altText: productImages.altText, sortOrder: productImages.sortOrder }).from(productImages)
-    .where(and(eq(productImages.productId, product.id), eq(productImages.storeId, storeId))).orderBy(productImages.sortOrder);
+  const [thumbnailRow] = await db.select({
+    id: productImages.id, url: productImages.url, altText: productImages.altText, sortOrder: productImages.sortOrder,
+  }).from(productImages)
+    .where(and(eq(productImages.productId, product.id), eq(productImages.storeId, storeId), eq(productImages.sortOrder, "-1")))
+    .limit(1);
   const variantImageRows = await db.select({ id: productImages.id, variantId: productImages.variantId, url: productImages.url, altText: productImages.altText, sortOrder: productImages.sortOrder }).from(productImages)
     .where(and(eq(productImages.productId, product.id), eq(productImages.storeId, storeId)));
 
@@ -85,7 +88,7 @@ export default async function EditProductPage({
           <p className="mt-0.5 text-sm text-muted-foreground">Update product information, pricing, and stock.</p>
         </div>
       </div>
-      {query.created && <AdminFlashMessage message="Produk berhasil dibuat. Sekarang tambahkan thumbnail dan foto gallery produk."/>}
+      {query.created && <AdminFlashMessage message="Product berhasil dimuat."/>}
       {query.error && <AdminFlashMessage variant="error" message={errors[query.error] ?? "Gagal memperbarui produk."}/>}
 
       <form action={updateProduct} className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
@@ -98,7 +101,7 @@ export default async function EditProductPage({
               <div><Label htmlFor="description" className={labelClass}>Description</Label><Textarea id="description" name="description" rows={5} maxLength={10000} defaultValue={product.description ?? ""} className="mt-2 min-h-28"/></div>
             </div>
           </Card>
-          <ProductImageManager productId={product.id} initialImages={imageRows.filter((image) => Number(image.sortOrder) === -1)} publicBaseUrl={process.env.TIGRIS_PUBLIC_BASE_URL ?? ""} />
+          <ProductImageManager productId={product.id} initialImages={thumbnailRow ? [thumbnailRow] : []} publicBaseUrl={process.env.TIGRIS_PUBLIC_BASE_URL ?? ""} />
           <ProductVariantsManager productId={product.id} publicBaseUrl={process.env.TIGRIS_PUBLIC_BASE_URL ?? ""} initialVariants={variantRows.map((variant) => ({
             id: variant.id, name: variant.name, sku: variant.sku, price: variant.price,
             stock: String(Number(variant.stock ?? 0)), isDefault: variant.isDefault,
@@ -109,12 +112,7 @@ export default async function EditProductPage({
             <p className="mt-1 text-xs text-muted-foreground">Berat produk untuk perhitungan ongkos kirim.</p>
             <div className="mt-4 max-w-sm"><Label htmlFor="weightGram" className={labelClass}>Product weight (gram) *</Label><Input id="weightGram" name="weightGram" type="number" min="1" max="50000" step="1" required defaultValue={product.weightGram ?? "1000"} className={fieldClass}/></div>
           </Card>
-          <DiscountFields
-            defaultEnabled={Boolean(discountRow?.isActive)}
-            defaultPercent={discountRow?.discountPercent ?? ""}
-          />
-
-
+          <DiscountFields defaultEnabled={Boolean(discountRow?.isActive)} defaultPercent={discountRow?.discountPercent ?? ""}/>
         </div>
         <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
           <Card className="rounded-lg border border-border bg-card text-card-foreground p-5">
