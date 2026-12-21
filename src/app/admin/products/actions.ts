@@ -206,7 +206,7 @@ export async function updateProduct(formData: FormData) {
             quantityOnHand: item.stock.toFixed(3), quantityReserved: "0",
           }).returning({ id: inventories.id });
           if (item.stock > 0) await tx.insert(inventoryMovements).values({
-            storeId: store.id, inventoryId: createdInventory.id, movementType: "initial_stock',
+            storeId: store.id, inventoryId: createdInventory.id, movementType: "initial_stock",
             quantityDelta: item.stock.toFixed(3), referenceType: "product", referenceId: productId,
             note: "Initial stock set from product editor.",
           });
