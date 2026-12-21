@@ -96,15 +96,15 @@ export default async function EditProductPage({
               <div><Label htmlFor="description" className={labelClass}>Description</Label><Textarea id="description" name="description" rows={5} maxLength={10000} defaultValue={product.description ?? ""} className="mt-2 min-h-28"/></div>
             </div>
           </Card>
-          <Card className="rounded-lg border border-border bg-card text-card-foreground p-4">
-            <ProductImageManager productId={product.id} initialImages={imageRows} publicBaseUrl={process.env.TIGRIS_PUBLIC_BASE_URL ?? ""}/>
-          </Card>
-          <Card className="rounded-lg border border-border bg-card p-5 sm:p-6">
-            <ProductVariantsManager initialVariants={variantRows.map((variant) => ({
+          <ProductImageManager
+            productId={product.id}
+            initialImages={imageRows}
+            publicBaseUrl={process.env.TIGRIS_PUBLIC_BASE_URL ?? ""}
+            betweenSections={<Card className="rounded-lg border border-border bg-card p-5 sm:p-6"><ProductVariantsManager initialVariants={variantRows.map((variant) => ({
               id: variant.id, name: variant.name, sku: variant.sku, price: variant.price,
               stock: String(Number(variant.stock ?? 0)), isDefault: variant.isDefault,
-            }))}/>
-          </Card>
+            }))}/></Card>}
+          />
           <Card className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
             <h2 className="text-sm font-semibold text-foreground">Shipping weight</h2>
             <p className="mt-1 text-xs text-muted-foreground">Berat produk untuk perhitungan ongkos kirim.</p>
