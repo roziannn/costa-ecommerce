@@ -80,7 +80,7 @@ function slugify(value: string) {
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
-export async function createProduct(formData: FormData): Promise<{ productId?: string; error?: string }> {
+export async function createProduct(formData: FormData): Promise<{ productId?: string; variantIds?: string[]; error?: string }> {
   const store = await getAuthorizedStore();
   const parsed = productSchema.safeParse({
     name: formData.get("name"),
@@ -116,7 +116,7 @@ export async function createProduct(formData: FormData): Promise<{ productId?: s
   }
 
   try {
-    const productId = await db.transaction(async (tx) => {
+    const created = await db.transaction(async (tx) => {
       const [product] = await tx.insert(products).values({
         storeId: store.id,
         name: data.name,
@@ -127,6 +127,7 @@ export async function createProduct(formData: FormData): Promise<{ productId?: s
         status: data.status,
       }).returning({ id: products.id });
 
+      const variantIds: string[] = [];
       for (const item of variantRows) {
         const [variant] = await tx.insert(productVariants).values({
           storeId: store.id,
@@ -139,6 +140,7 @@ export async function createProduct(formData: FormData): Promise<{ productId?: s
           isDefault: item.isDefault,
           isActive: data.status !== "archived",
         }).returning({ id: productVariants.id });
+        variantIds.push(variant.id);
         const [inventory] = await tx.insert(inventories).values({
           storeId: store.id,
           variantId: variant.id,
@@ -171,10 +173,10 @@ export async function createProduct(formData: FormData): Promise<{ productId?: s
         });
       }
 
-      return product.id;
+      return { productId: product.id, variantIds };
     });
 
-    return { productId };
+    return created;
   } catch (error) {
     if (error && typeof error === "object" && "digest" in error) throw error;
     if (error && typeof error === "object" && "code" in error && error.code === "23505") {
