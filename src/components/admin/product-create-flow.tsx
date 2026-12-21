@@ -46,8 +46,7 @@ export default function ProductCreateFlow({
     }
   }
 
-  if (productId) {
-    return (
+  return (
       <div className="mx-auto max-w-5xl space-y-6">
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900">
           <div className="flex items-center gap-2 text-sm font-semibold"><CheckCircle2 size={18}/> Produk berhasil dibuat</div>
@@ -68,9 +67,9 @@ export default function ProductCreateFlow({
       {children}
       {error && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">{error}</p>}
       <div className="flex justify-end">
-        <Button type="submit" disabled={saving} className="min-w-40">
+        <Button type="submit" disabled={saving || Boolean(productId)} className="min-w-40">
           {saving && <LoaderCircle size={15} className="mr-2 animate-spin"/>}
-          {saving ? "Menyimpan produk..." : "Buat produk"}
+          {productId ? "Produk berhasil dibuat" : saving ? "Menyimpan produk..." : "Buat produk"}
         </Button>
       </div>
     </form>
