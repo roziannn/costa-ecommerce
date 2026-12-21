@@ -82,11 +82,8 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
 
 
 
-          <ProductImageManager
-            initialImages={[]}
-            publicBaseUrl={process.env.TIGRIS_PUBLIC_BASE_URL ?? ""}
-            betweenSections={<ProductVariantsManager />}
-          />
+          <ProductImageManager initialImages={[]} publicBaseUrl={process.env.TIGRIS_PUBLIC_BASE_URL ?? ""} />
+          <ProductVariantsManager />
 
           <DiscountFields />
 
