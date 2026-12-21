@@ -65,6 +65,8 @@ export default async function EditProductPage({
 
   const imageRows = await db.select({ id: productImages.id, url: productImages.url, altText: productImages.altText, sortOrder: productImages.sortOrder }).from(productImages)
     .where(and(eq(productImages.productId, product.id), eq(productImages.storeId, storeId))).orderBy(productImages.sortOrder);
+  const variantImageRows = await db.select({ id: productImages.id, variantId: productImages.variantId, url: productImages.url, altText: productImages.altText, sortOrder: productImages.sortOrder }).from(productImages)
+    .where(and(eq(productImages.productId, product.id), eq(productImages.storeId, storeId)));
 
   const errors: Record<string, string> = {
     validation: `Kolom ${({ name: "Nama produk", sku: "SKU variasi pertama", price: "Harga variasi pertama", stock: "Stok variasi pertama", weightGram: "Berat produk", status: "Status produk", categoryId: "Kategori" } as Record<string, string>)[query.field ?? ""] ?? query.field ?? "produk"} belum valid. Periksa nilainya.`,
