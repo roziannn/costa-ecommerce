@@ -52,7 +52,7 @@ export default function ProductCreateFlow({
       </fieldset>
       {error && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">{error}</p>}
       <div className="flex justify-end">
-        <Button type="submit" disabled={saving || Boolean(productId)} className="min-w-40">
+        <Button type="submit" disabled={saving || Boolean(createdProduct)} className="min-w-40">
           {saving && <LoaderCircle size={15} className="mr-2 animate-spin"/>}
           {createdProduct ? "Produk berhasil dibuat" : saving ? "Menyimpan produk..." : "Buat produk"}
         </Button>
