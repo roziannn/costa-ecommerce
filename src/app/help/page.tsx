@@ -33,6 +33,6 @@ export default async function HelpPage() {
         <Link href="https://www.instagram.com/costa.store/" target="_blank" rel="noreferrer" className="inline-flex h-11 shrink-0 items-center justify-center gap-3 bg-slate-950 px-5 text-xs font-semibold text-white transition hover:bg-slate-700">Hubungi Costa <MessageCircle size={15}/></Link>
       </div>
     </section>
-    <StorefrontFooter siteName={name}/>
+    <StorefrontFooter />
   </main>;
 }
