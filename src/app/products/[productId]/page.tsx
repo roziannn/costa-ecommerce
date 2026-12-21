@@ -10,6 +10,7 @@ import { categories, inventories, orderItems, orders, productCategories, product
 import StorefrontNavbar from "@/components/storefront/storefront-navbar";
 import StorefrontFooter from "@/components/storefront/storefront-footer";
 import ProductPurchaseOptions from "@/components/storefront/product-purchase-options";
+import ProductImageGallery from "@/components/storefront/product-image-gallery";
 import FavoriteToggle from "@/components/storefront/favorite-toggle";
 import { isFavorite } from "@/app/account/favorites/actions";
 
@@ -124,20 +125,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         </Link>
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_104px]">
-            <div className="relative aspect-[4/5] overflow-hidden bg-[#f5f5f2]">
-              <Image unoptimized src={imageUrl} alt={images[0]?.altText || product.name} fill priority sizes="(max-width: 640px) 100vw, (max-width: 1024px) 65vw, 55vw" className="object-cover" />
-            </div>
-            {images.length > 1 && (
-              <div className="grid grid-cols-4 gap-2 sm:grid-cols-1">
-                {images.slice(1, 5).map((image, index) => (
-                  <div key={image.url + index} className="relative aspect-square overflow-hidden bg-[#f5f5f2]">
-                    <Image unoptimized src={image.url} alt={image.altText || product.name} fill sizes="104px" className="object-cover" />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <ProductImageGallery images={images} productName={product.name} fallbackImage={fallbackImage} />
 
           <div className="flex flex-col pt-1 lg:py-8">
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">{product.categoryName || "Costa collection"}</p>
