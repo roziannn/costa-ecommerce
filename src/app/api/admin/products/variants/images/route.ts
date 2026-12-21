@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { auth } from "@clerk/nextjs/server";
 import { db } from "@/db/client";
 import { productImages, productVariants, products, stores } from "@/db/schema";
@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
     if (!await ownsVariant(storeId, productId, variantId)) return NextResponse.json({ message: "Variasi tidak ditemukan." }, { status: 404 });
     const [last] = await db.select({ sortOrder: productImages.sortOrder }).from(productImages)
       .where(and(eq(productImages.storeId, storeId), eq(productImages.productId, productId), eq(productImages.variantId, variantId)))
-      .orderBy(asc(productImages.sortOrder)).limit(1);
+      .orderBy(desc(productImages.sortOrder)).limit(1);
     const [image] = await db.insert(productImages).values({
       storeId, productId, variantId, url: getTigrisPublicUrl(key),
       altText: String(body.altText ?? "").trim().slice(0,255) || null,
