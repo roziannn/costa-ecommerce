@@ -35,19 +35,28 @@ export default function ProductImageManager({ productId: explicitProductId, init
       for (const [fileIndex, file] of selected.entries()) {
         setUploadProgress(0);
         setUploadLabel(selected.length > 1 ? `Mengunggah ${fileIndex + 1} dari ${selected.length}: ${file.name}` : `Mengunggah: ${file.name}`);
-        if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type) || file.size > 2 * 1024 * 1024) {
-          throw new Error("File harus berupa gambar JPG, PNG, WebP, atau AVIF dengan ukuran maksimal 2 MB.");
+        const extension = file.name.split(".").pop()?.toLowerCase();
+        const mimeByExtension: Record<string, string> = {
+          jpg: "image/jpeg", jpeg: "image/jpeg", jpe: "image/jpeg",
+          png: "image/png", webp: "image/webp", avif: "image/avif",
+        };
+        const contentType = file.type === "image/jpg" ? "image/jpeg" : (file.type || mimeByExtension[extension ?? ""]);
+        if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(contentType)) {
+          throw new Error(`Format file tidak didukung (${file.type || extension || "tidak diketahui"}). Gunakan JPG, PNG, WebP, atau AVIF.`);
+        }
+        if (file.size < 1 || file.size > 2 * 1024 * 1024) {
+          throw new Error(`Ukuran file ${(file.size / (1024 * 1024)).toFixed(2)} MB. Maksimal 2 MB per gambar.`);
         }
         const signedResponse = await fetch("/api/admin/products/images/upload", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ productId, fileName: file.name, contentType: file.type, size: file.size, kind }),
+          body: JSON.stringify({ productId, fileName: file.name, contentType, size: file.size, kind }),
         });
         const signed = await signedResponse.json();
         if (!signedResponse.ok) throw new Error(signed.message || "Gagal menyiapkan upload.");
         await new Promise<void>((resolve, reject) => {
           const xhr = new XMLHttpRequest();
           xhr.open("PUT", signed.uploadUrl);
-          xhr.setRequestHeader("Content-Type", file.type);
+          xhr.setRequestHeader("Content-Type", contentType);
           xhr.upload.addEventListener("progress", (event) => {
             if (event.lengthComputable) setUploadProgress(Math.round((event.loaded / event.total) * 100));
           });
