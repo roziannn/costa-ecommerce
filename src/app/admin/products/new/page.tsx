@@ -85,7 +85,7 @@ export default async function NewProductPage({ searchParams }: { searchParams: S
           <ProductImageManager
             initialImages={[]}
             publicBaseUrl={process.env.TIGRIS_PUBLIC_BASE_URL ?? ""}
-            betweenSections={<Card className="rounded-lg border border-border bg-card p-5 sm:p-6"><ProductVariantsManager /></Card>}
+            betweenSections={<ProductVariantsManager />}
           />
 
           <DiscountFields />
