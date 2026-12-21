@@ -9,8 +9,7 @@ import { db } from "@/db/client";
 import { categories, inventories, orderItems, orders, productCategories, productDiscounts, productImages, productVariants, products, orderRatings, stores } from "@/db/schema";
 import StorefrontNavbar from "@/components/storefront/storefront-navbar";
 import StorefrontFooter from "@/components/storefront/storefront-footer";
-import ProductPurchaseOptions from "@/components/storefront/product-purchase-options";
-import ProductImageGallery from "@/components/storefront/product-image-gallery";
+import ProductVariantMedia from "@/components/storefront/product-variant-media";
 import FavoriteToggle from "@/components/storefront/favorite-toggle";
 import { isFavorite } from "@/app/account/favorites/actions";
 
@@ -65,7 +64,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   const initialSaved = userId ? await isFavorite(product.id) : false;
 
-  const images = await db.select({ url: productImages.url, altText: productImages.altText })
+  const images = await db.select({ variantId: productImages.variantId, url: productImages.url, altText: productImages.altText })
     .from(productImages)
     .where(and(eq(productImages.productId, product.id), eq(productImages.storeId, store.id)))
     .orderBy(asc(productImages.sortOrder), asc(productImages.createdAt));
@@ -114,7 +113,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     .orderBy(desc(orderRatings.createdAt))
     .limit(12);
 
-  const imageUrl = images[0]?.url || fallbackImage;
+  const generalImages = images.filter((image) => !image.variantId).map(({ url, altText }) => ({ url, altText }));
+  const imagesByVariant = Object.fromEntries(variantRows.map((variant) => [variant.id, images.filter((image) => image.variantId === variant.id).map(({ url, altText }) => ({ url, altText }))]));
 
   return (
     <main className="min-h-screen bg-white text-slate-900">
@@ -125,7 +125,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         </Link>
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-          <ProductImageGallery images={images} productName={product.name} fallbackImage={fallbackImage} />
+          <ProductVariantMedia variants={variantRows.map((variant) => ({ id: variant.id, name: variant.name, sku: variant.sku, price: variant.price, compareAtPrice: variant.compareAtPrice, stock: String(Number(variant.stock ?? 0)), isDefault: variant.isDefault }))} images={generalImages} imagesByVariant={imagesByVariant} productName={product.name} fallbackImage={fallbackImage} />
 
           <div className="flex flex-col pt-1 lg:py-8">
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">{product.categoryName || "Costa collection"}</p>
@@ -145,7 +145,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               <span className="font-medium text-slate-600">{Number(sales?.quantity ?? 0).toLocaleString("id-ID")} terjual</span>
               <span className="h-3 w-px bg-slate-200" />
             </div>
-            <ProductPurchaseOptions variants={variantRows.map((variant) => ({ id: variant.id, name: variant.name, sku: variant.sku, price: variant.price, compareAtPrice: variant.compareAtPrice, stock: String(Number(variant.stock ?? 0)) }))}/>
+
             <div className="mt-3"><FavoriteToggle productId={product.id} initialSaved={initialSaved} signedIn={Boolean(userId)}/></div>
             <Link href="/#products" className="mt-10 inline-flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-black">Lanjut jelajahi produk <ArrowRight size={14}/></Link>
           </div>
