@@ -113,7 +113,7 @@ export default function ProductImageManager({ productId: explicitProductId, init
 
   return (
     <div className="space-y-5">
-      <section className="rounded-xl border border-border p-4">
+      <section className="rounded-xl border border-border bg-card p-4 shadow-sm">
         <div className="flex items-center justify-between gap-3">
           <div><h3 className="text-sm font-semibold">Thumbnail utama</h3><p className="mt-1 text-xs text-muted-foreground">Gambar utama yang mewakili produk.</p></div>
           <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground hover:opacity-90">
@@ -135,7 +135,7 @@ export default function ProductImageManager({ productId: explicitProductId, init
         )}
         {thumbnail ? (
           <div className="mt-4 flex items-center gap-4">
-            <div className="relative h-28 w-28 overflow-hidden rounded-lg border bg-muted"><Image src={thumbnail.url} alt={thumbnail.altText || "Product thumbnail"} fill unoptimized className="object-cover"/></div>
+            <div className="relative h-28 w-28 overflow-hidden rounded-lg border border-border bg-muted"><Image src={thumbnail.url} alt={thumbnail.altText || "Product thumbnail"} fill unoptimized className="object-cover"/></div>
             <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{thumbnail.altText || "Product thumbnail"}</p><p className="mt-1 text-xs text-muted-foreground">Thumbnail aktif</p></div>
             <button type="button" disabled={busy} onClick={() => void removeImage(thumbnail)} className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-destructive" aria-label="Remove thumbnail"><Trash2 size={16}/></button>
           </div>
