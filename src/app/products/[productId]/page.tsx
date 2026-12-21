@@ -127,7 +127,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_104px]">
             <div className="relative aspect-[4/5] overflow-hidden bg-[#f5f5f2]">
               <Image unoptimized src={imageUrl} alt={images[0]?.altText || product.name} fill priority sizes="(max-width: 640px) 100vw, (max-width: 1024px) 65vw, 55vw" className="object-cover" />
-              {discounted && <span className="absolute left-4 top-4 bg-black px-3 py-1.5 text-[10px] font-semibold text-white">-{discount}%</span>}
             </div>
             {images.length > 1 && (
               <div className="grid grid-cols-4 gap-2 sm:grid-cols-1">
@@ -143,10 +142,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           <div className="flex flex-col pt-1 lg:py-8">
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">{product.categoryName || "Costa collection"}</p>
             <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">{product.name}</h1>
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <span className="text-xl font-semibold text-slate-950">{money(product.price)}</span>
-              {discounted && <><span className="text-sm text-slate-400 line-through">{money(product.compareAtPrice)}</span><span className="bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-700">Hemat {discount}%</span></>}
-            </div>
             <div className="mt-7 h-px bg-slate-200" />
             <div className="mt-7">
               <h2 className="text-xs font-semibold text-slate-900">Deskripsi produk</h2>
