@@ -23,7 +23,7 @@ export default function ProductImageGallery({ images, productName, fallbackImage
       {images.length > 1 && (
         <div className="grid grid-cols-4 gap-2 sm:grid-cols-1 sm:content-start">
           {images.map((image, index) => (
-            <button key={image.url + index} type="button" onClick={() => setActiveIndex(index)} aria-label={`Preview gambar ${index + 1}`} aria-pressed={activeIndex === index} className={`relative aspect-square overflow-hidden bg-[#f5f5f2] outline-none ring-offset-2 transition focus-visible:ring-2 focus-visible:ring-slate-500 ${activeIndex === index ? "ring-2 ring-slate-900" : "opacity-75 hover:opacity-100"}`}>
+            <button key={image.url + index} type="button" onClick={() => setActiveIndex(index)} aria-label={`Preview gambar ${index + 1}`} aria-pressed={activeIndex === index} className={`relative aspect-square overflow-hidden bg-[#f5f5f2] outline-none ring-offset-1 transition focus-visible:ring-1 focus-visible:ring-slate-500 ${activeIndex === index ? "ring-1 ring-slate-700" : "opacity-75 hover:opacity-100"}`}>
               <Image unoptimized src={image.url} alt={image.altText || `${productName} - gambar ${index + 1}`} fill sizes="104px" className="object-cover" />
             </button>
           ))}
