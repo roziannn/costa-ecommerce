@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { and, asc, desc, eq, notInArray, sql } from "drizzle-orm";
-import { ArrowLeft, ArrowRight, Check, Star, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, Star, UserRound } from "lucide-react";
 import { notFound } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 
@@ -12,9 +12,6 @@ import StorefrontFooter from "@/components/storefront/storefront-footer";
 import ProductPurchaseOptions from "@/components/storefront/product-purchase-options";
 import FavoriteToggle from "@/components/storefront/favorite-toggle";
 import { isFavorite } from "@/app/account/favorites/actions";
-
-const money = (value: string | null) =>
-  new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value ?? 0));
 
 const fallbackImage = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=85";
 
@@ -117,8 +114,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     .limit(12);
 
   const imageUrl = images[0]?.url || fallbackImage;
-  const discounted = product.compareAtPrice && Number(product.compareAtPrice) > Number(product.price);
-  const discount = discounted ? Math.round((1 - Number(product.price) / Number(product.compareAtPrice)) * 100) : 0;
 
   return (
     <main className="min-h-screen bg-white text-slate-900">
