@@ -109,7 +109,7 @@ export default async function AboutPage() {
         <Link href="/products" className="inline-flex h-11 items-center gap-3 bg-slate-950 px-5 text-xs font-semibold text-white transition hover:bg-slate-700">Explore products <ArrowUpRight size={15}/></Link>
       </section>
 
-      <StorefrontFooter siteName={name}/>
+      <StorefrontFooter />
 
       <CustomerServiceFloat />
     </main>
