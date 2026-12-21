@@ -67,7 +67,7 @@ export default async function EditProductPage({
     .where(and(eq(productImages.productId, product.id), eq(productImages.storeId, storeId))).orderBy(productImages.sortOrder);
 
   const errors: Record<string, string> = {
-    validation: `Data ${query.field ?? "produk"} belum valid. Periksa kembali kolom tersebut.`,
+    validation: `Kolom ${({ name: "Nama produk", sku: "SKU variasi pertama", price: "Harga variasi pertama", stock: "Stok variasi pertama", weightGram: "Berat produk", status: "Status produk", categoryId: "Kategori" } as Record<string, string>)[query.field ?? ""] ?? query.field ?? "produk"} belum valid. Periksa nilainya.`,
     variants: "Data variasi belum valid. Periksa nama, SKU (minimal 2 karakter dan unik), harga (lebih dari 0), stok (bilangan bulat minimal 0), serta pastikan tepat satu variasi menjadi default.",
     discount: "Enter a discount percentage between 1 and 99.",
     category: "Selected category is invalid.",
@@ -104,6 +104,11 @@ export default async function EditProductPage({
               id: variant.id, name: variant.name, sku: variant.sku, price: variant.price,
               stock: String(Number(variant.stock ?? 0)), isDefault: variant.isDefault,
             }))}/>
+          </Card>
+          <Card className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
+            <h2 className="text-sm font-semibold text-foreground">Shipping weight</h2>
+            <p className="mt-1 text-xs text-muted-foreground">Berat produk untuk perhitungan ongkos kirim.</p>
+            <div className="mt-4 max-w-sm"><Label htmlFor="weightGram" className={labelClass}>Product weight (gram) *</Label><Input id="weightGram" name="weightGram" type="number" min="1" max="50000" step="1" required defaultValue={product.weightGram ?? "1000"} className={fieldClass}/></div>
           </Card>
           <DiscountFields
             defaultEnabled={Boolean(discountRow?.isActive)}
