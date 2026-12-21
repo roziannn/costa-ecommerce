@@ -17,8 +17,8 @@ export default function ProductImageManager({ productId: explicitProductId, init
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadLabel, setUploadLabel] = useState("");
   const [uploadKind, setUploadKind] = useState<"thumbnail" | "gallery" | null>(null);
-  const [pendingFiles] = useState<{ file: File; kind: "thumbnail" | "gallery" }[]>([]);
-  const [pendingPreview] = useState<{ url: string; name: string; kind: "thumbnail" | "gallery" }[]>([]);
+  const [pendingFiles, setPendingFiles] = useState<{ file: File; kind: "thumbnail" | "gallery" }[]>([]);
+  const [pendingPreview, setPendingPreview] = useState<{ url: string; name: string; kind: "thumbnail" | "gallery" }[]>([]);
 
   useEffect(() => {
     if (!message) return;
