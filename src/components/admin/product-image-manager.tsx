@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useCreatedProductId } from "@/components/admin/product-create-context";
-import { ArrowDown, ArrowUp, ImagePlus, Loader2, Star, Trash2, UploadCloud } from "lucide-react";
+import { ImagePlus, Loader2, Trash2, UploadCloud } from "lucide-react";
 
 type ProductImage = { id: string; url: string; altText: string | null; sortOrder: string };
 type Props = { productId?: string | null; initialImages: ProductImage[]; publicBaseUrl: string };
@@ -26,8 +26,6 @@ export default function ProductImageManager({ productId: explicitProductId, init
     return () => window.clearTimeout(timeout);
   }, [message]);
   const thumbnail = images.find((image) => Number(image.sortOrder) === -1) ?? null;
-  const gallery = images.filter((image) => Number(image.sortOrder) !== -1)
-    .sort((a, b) => Number(a.sortOrder) - Number(b.sortOrder));
 
   async function uploadFiles(files: FileList | null, kind: "thumbnail" | "gallery") {
     if (!files?.length) return;
@@ -95,22 +93,7 @@ export default function ProductImageManager({ productId: explicitProductId, init
     })();
   }, [productId]);
 
-  async function persistOrder(nextGallery: ProductImage[], nextThumbnail = thumbnail) {
-    const completeGallery = [
-      ...nextGallery.filter((image) => image.id !== nextThumbnail?.id && image.id !== thumbnail?.id),
-      ...(thumbnail && thumbnail.id !== nextThumbnail?.id ? [thumbnail] : []),
-    ];
-    const normalizedGallery = completeGallery.map((image, index) => ({ ...image, sortOrder: String(index) }));
-    setImages([...(nextThumbnail ? [{ ...nextThumbnail, sortOrder: "-1" }] : []), ...normalizedGallery]);
-    const response = await fetch("/api/admin/products/images", {
-      method: "PATCH", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ productId, imageIds: completeGallery.map((image) => image.id), thumbnailId: nextThumbnail?.id ?? null }),
-    });
-    if (!response.ok) setMessage("Gagal menyimpan urutan gambar.");
-  }
-
   async function removeImage(image: ProductImage) {
-    if (!productId) return;
     if (!productId) return;
     const objectKey = publicBaseUrl ? image.url.replace(publicBaseUrl.replace(/\/$/, "") + "/", "").split("/").map(decodeURIComponent).join("/") : "";
     if (!objectKey) { setMessage("URL publik Tigris belum cocok. Gambar tidak dihapus."); return; }
