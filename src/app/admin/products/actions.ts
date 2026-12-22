@@ -99,11 +99,11 @@ export async function createProduct(formData: FormData): Promise<{ productId?: s
         description: data.description?.trim() || null, weightGram: String(data.weightGram), status: data.status,
       }).returning({ id: products.id });
       const variantIds: string[] = [];
-      for (const item of variantRows) {
+      for (const [index, item] of variantRows.entries()) {
         const [variant] = await tx.insert(productVariants).values({
           storeId: store.id, productId: product.id, sku: item.sku, name: item.name,
           price: item.price.toFixed(2), compareAtPrice: null, currencyCode: "IDR",
-          isDefault: item.isDefault, isActive: savedStatus !== "archived",
+          isDefault: item.isDefault, isActive: data.status !== "archived", createdAt: new Date(Date.now() + index),
         }).returning({ id: productVariants.id });
         variantIds.push(variant.id);
         const [inventory] = await tx.insert(inventories).values({
@@ -191,7 +191,7 @@ export async function updateProduct(formData: FormData) {
         await tx.update(productVariants).set({ isActive: false, updatedAt: new Date() })
           .where(and(eq(productVariants.id, existingVariant.id), eq(productVariants.storeId, store.id)));
       }
-      for (const item of variantRows) {
+      for (const [index, item] of variantRows.entries()) {
         let variantId = item.id;
         if (variantId) {
           const [owned] = await tx.select({ id: productVariants.id }).from(productVariants)
@@ -205,7 +205,7 @@ export async function updateProduct(formData: FormData) {
           const [created] = await tx.insert(productVariants).values({
             storeId: store.id, productId, sku: item.sku, name: item.name,
             price: item.price.toFixed(2), compareAtPrice: null, currencyCode: "IDR",
-            isDefault: item.isDefault, isActive: data.status !== "archived",
+            isDefault: item.isDefault, isActive: savedStatus !== "archived", createdAt: new Date(Date.now() + index),
           }).returning({ id: productVariants.id });
           variantId = created.id;
         }
