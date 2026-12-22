@@ -128,7 +128,9 @@ export default function ProductVariantsManager({
       if (submitter) submitter.disabled = true;
       try {
         const result = await updateProduct(new FormData(form));
-        if (!result || !("variantIds" in result) || !result.productId) return;
+        if (!result || !("variantIds" in result) || !result.productId) {
+          throw new Error("Respons penyimpanan produk tidak lengkap. Silakan coba simpan kembali.");
+        }
         let uploadsSucceeded = true;
         for (const [indexText, files] of Object.entries(pendingFiles)) {
           const variantId = result.variantIds[Number(indexText)];
@@ -138,13 +140,14 @@ export default function ProductVariantsManager({
           }
         }
         const finalized = await finalizeProductStatus(result.productId, result.requestedStatus);
+        if (!finalized.ok) throw new Error("Status produk gagal diperbarui. Silakan muat ulang halaman.");
         const drafted = !uploadsSucceeded || finalized.drafted;
         router.push(`/admin/products/${result.productId}/edit?updated=1${drafted ? "&drafted=1" : ""}`);
         router.refresh();
       } catch (error) {
         console.error(error);
         if (submitter) submitter.disabled = false;
-        setGalleryMessage((current) => ({ ...current, form: "Gagal menyimpan perubahan. Silakan coba lagi." }));
+        setGalleryMessage((current) => ({ ...current, form: error instanceof Error ? error.message : "Gagal menyimpan perubahan. Silakan coba lagi." }));
       }
     };
     form.addEventListener("submit", handleSubmit);
