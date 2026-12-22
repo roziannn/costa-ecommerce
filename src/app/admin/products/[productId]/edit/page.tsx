@@ -39,7 +39,7 @@ export default async function EditProductPage({
   searchParams,
 }: {
   params: Promise<{ productId: string }>;
-  searchParams: Promise<{ error?: string; created?: string; updated?: string; field?: string }>;
+  searchParams: Promise<{ error?: string; created?: string; updated?: string; drafted?: string; field?: string }>;
 }) {
   const [{ productId }, query, storeId] = await Promise.all([params, searchParams, getStoreId()]);
   const [product] = await db.select().from(products)
@@ -78,7 +78,7 @@ export default async function EditProductPage({
         <div><h1 className="text-[25px] font-semibold tracking-tight text-foreground">Edit product</h1><p className="mt-0.5 text-sm text-muted-foreground">Update product information, pricing, and stock.</p></div>
       </div>
       {query.created && <AdminFlashMessage message="Product berhasil dimuat."/>}
-      {query.updated && <AdminFlashMessage message="Perubahan produk berhasil disimpan."/>}
+      {query.updated && <AdminFlashMessage message={query.drafted ? "Perubahan berhasil disimpan. Status produk otomatis diubah menjadi Draft karena ada variasi yang belum memiliki foto." : "Perubahan produk berhasil disimpan."}/>}
       {query.error && <AdminFlashMessage variant="error" message={errors[query.error] ?? "Gagal memperbarui produk."}/>}
 
       <form action={updateProduct} className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
