@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 
@@ -58,7 +58,7 @@ export default async function EditProductPage({
   ]);
 
   const productImageRows = await db.select({ id: productImages.id, url: productImages.url, altText: productImages.altText, sortOrder: productImages.sortOrder })
-    .from(productImages).where(and(eq(productImages.productId, product.id), eq(productImages.storeId, storeId), isNull(productImages.variantId))).orderBy(productImages.sortOrder);
+    .from(productImages).where(and(eq(productImages.productId, product.id), eq(productImages.storeId, storeId), eq(productImages.sortOrder, "-1"))).limit(1);
   const variantImageRows = await db.select({ id: productImages.id, variantId: productImages.variantId, url: productImages.url, altText: productImages.altText, sortOrder: productImages.sortOrder })
     .from(productImages).where(and(eq(productImages.productId, product.id), eq(productImages.storeId, storeId)));
 
