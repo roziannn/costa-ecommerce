@@ -65,6 +65,7 @@ export default async function EditProductPage({
   const errors: Record<string, string> = {
     validation: `Kolom ${({ name: "Nama produk", sku: "SKU variasi pertama", price: "Harga variasi pertama", stock: "Stok variasi pertama", weightGram: "Berat produk", status: "Status produk", categoryId: "Kategori" } as Record<string, string>)[query.field ?? ""] ?? query.field ?? "produk"} belum valid. Periksa nilainya.`,
     variants: "Data variasi belum valid. Periksa nama, SKU (minimal 2 karakter dan unik), harga (lebih dari 0), stok (bilangan bulat minimal 0), serta pastikan tepat satu variasi menjadi default.",
+    variant_images: "Produk tidak bisa dipublish. Setiap variasi wajib memiliki minimal 1 foto di gallery variant-nya.",
     discount: "Enter a discount percentage between 1 and 99.",
     category: "Selected category is invalid.",
     duplicate: "SKU already exists. Please use a different SKU.",
