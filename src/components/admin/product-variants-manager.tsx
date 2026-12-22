@@ -138,7 +138,7 @@ export default function ProductVariantsManager({
           }
         }
         const finalized = await finalizeProductStatus(result.productId, result.requestedStatus);
-        const drafted = !uploadsSucceeded || finalized.drafted || result.drafted;
+        const drafted = !uploadsSucceeded || finalized.drafted;
         router.push(`/admin/products/${result.productId}/edit?updated=1${drafted ? "&drafted=1" : ""}`);
         router.refresh();
       } catch (error) {
