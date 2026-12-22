@@ -6,7 +6,7 @@ import { db } from "@/db/client";
 import { productImages, products, stores } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
-import { deleteTigrisObject, getTigrisPublicUrl, uploadTigrisObject } from "@/lib/storage/tigris";
+import { deleteTigrisObject, uploadTigrisObject } from "@/lib/storage/tigris";
 
 export const runtime = "nodejs";
 
@@ -50,13 +50,7 @@ export async function POST(request: NextRequest) {
     const imageUrl = await uploadTigrisObject(uploadedKey, contentType, bytes);
 
     if (kind === "thumbnail") {
-      const oldThumbnails = await db.select({ id: productImages.id }).from(productImages)
-        .where(and(eq(productImages.productId, productId), eq(productImages.storeId, storeId), eq(productImages.sortOrder, "-1")));
       await db.delete(productImages).where(and(eq(productImages.productId, productId), eq(productImages.storeId, storeId), eq(productImages.sortOrder, "-1")));
-      for (const old of oldThumbnails) {
-        // Existing thumbnail objects are left untouched to avoid deleting a shared or externally managed object.
-        void old;
-      }
     }
 
     const [last] = await db.select({ sortOrder: productImages.sortOrder }).from(productImages)
