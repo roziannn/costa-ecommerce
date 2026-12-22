@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, AlertCircle, Info, X } from "lucide-react";
 
-type Props = { message: string; variant?: "success" | "error" | "info" };
+type Props = { message: string; variant?: "success" | "error" | "info" | "warning" };
 
 export default function AdminFlashMessage({ message, variant = "success" }: Props) {
   const [visible, setVisible] = useState(true);
@@ -11,7 +11,7 @@ export default function AdminFlashMessage({ message, variant = "success" }: Prop
     const timer = window.setTimeout(() => {
       setVisible(false);
       const url = new URL(window.location.href);
-      ["created", "updated", "deleted", "saved", "error"].forEach((key) => url.searchParams.delete(key));
+      ["created", "updated", "deleted", "saved", "error", "drafted"].forEach((key) => url.searchParams.delete(key));
       window.history.replaceState({}, "", url.pathname + (url.search ? url.search : "") + url.hash);
     }, 4000);
     return () => window.clearTimeout(timer);
@@ -23,8 +23,9 @@ export default function AdminFlashMessage({ message, variant = "success" }: Prop
     success: "border-emerald-200 bg-emerald-50 text-emerald-800",
     error: "border-rose-200 bg-rose-50 text-rose-700",
     info: "border-blue-200 bg-blue-50 text-blue-800",
+    warning: "border-amber-200 bg-amber-50 text-amber-800",
   };
-  const Icon = variant === "success" ? CheckCircle2 : variant === "error" ? AlertCircle : Info;
+  const Icon = variant === "success" ? CheckCircle2 : variant === "error" || variant === "warning" ? AlertCircle : Info;
 
   return (
     <div role={variant === "error" ? "alert" : "status"} aria-live="polite"
