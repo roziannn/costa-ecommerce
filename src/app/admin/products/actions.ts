@@ -177,6 +177,7 @@ export async function updateProduct(formData: FormData) {
     if (downgradedToDraft) savedStatus = "draft";
   }
 
+  const savedVariantIds: string[] = [];
   try {
     await db.transaction(async (tx) => {
       await tx.update(products).set({
@@ -209,6 +210,7 @@ export async function updateProduct(formData: FormData) {
           }).returning({ id: productVariants.id });
           variantId = created.id;
         }
+        savedVariantIds.push(variantId);
         const [currentInventory] = await tx.select({
           id: inventories.id, quantityOnHand: inventories.quantityOnHand, quantityReserved: inventories.quantityReserved,
         }).from(inventories).where(and(
@@ -246,10 +248,33 @@ export async function updateProduct(formData: FormData) {
       await tx.delete(productCategories).where(eq(productCategories.productId, productId));
       if (data.categoryId) await tx.insert(productCategories).values({ productId, categoryId: data.categoryId });
     });
-    redirect(`${editUrl}?updated=1${"${downgradedToDraft ? \"&drafted=1\" : \"\"}"}`);
+    return { productId, variantIds: savedVariantIds, requestedStatus: data.status, drafted: downgradedToDraft };
   } catch (error) {
     if (error && typeof error === "object" && "digest" in error) throw error;
     if (error && typeof error === "object" && "code" in error && error.code === "23505") redirect(`${editUrl}?error=duplicate`);
     throw error;
   }
+}
+
+
+export async function finalizeProductStatus(productId: string, requestedStatus: "draft" | "active" | "archived") {
+  const store = await getAuthorizedStore();
+  if (!z.string().uuid().safeParse(productId).success) return { ok: false, drafted: true };
+  const [product] = await db.select({ id: products.id }).from(products)
+    .where(and(eq(products.id, productId), eq(products.storeId, store.id))).limit(1);
+  if (!product) return { ok: false, drafted: true };
+  let finalStatus = requestedStatus;
+  let drafted = false;
+  if (requestedStatus === "active") {
+    const variants = await db.select({ id: productVariants.id }).from(productVariants)
+      .where(and(eq(productVariants.productId, productId), eq(productVariants.storeId, store.id), eq(productVariants.isActive, true)));
+    for (const variant of variants) {
+      const [image] = await db.select({ id: productImages.id }).from(productImages)
+        .where(and(eq(productImages.productId, productId), eq(productImages.variantId, variant.id), eq(productImages.storeId, store.id))).limit(1);
+      if (!image) { finalStatus = "draft"; drafted = true; break; }
+    }
+  }
+  await db.update(products).set({ status: finalStatus, updatedAt: new Date() })
+    .where(and(eq(products.id, productId), eq(products.storeId, store.id)));
+  return { ok: true, drafted };
 }
