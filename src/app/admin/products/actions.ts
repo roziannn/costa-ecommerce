@@ -103,7 +103,7 @@ export async function createProduct(formData: FormData): Promise<{ productId?: s
         const [variant] = await tx.insert(productVariants).values({
           storeId: store.id, productId: product.id, sku: item.sku, name: item.name,
           price: item.price.toFixed(2), compareAtPrice: null, currencyCode: "IDR",
-          isDefault: item.isDefault, isActive: data.status !== "archived",
+          isDefault: item.isDefault, isActive: savedStatus !== "archived",
         }).returning({ id: productVariants.id });
         variantIds.push(variant.id);
         const [inventory] = await tx.insert(inventories).values({
@@ -155,17 +155,26 @@ export async function updateProduct(formData: FormData) {
     .where(and(eq(products.id, productId), eq(products.storeId, store.id))).limit(1);
   if (!existing) redirect("/admin/products?error=notfound");
 
+  let savedStatus = data.status;
+  let downgradedToDraft = false;
   if (data.status === "active") {
     for (const item of variantRows) {
-      if (!item.id) redirect(`${editUrl}?error=variant_images`);
+      if (!item.id) {
+        downgradedToDraft = true;
+        break;
+      }
       const [image] = await db.select({ id: productImages.id }).from(productImages)
         .where(and(
           eq(productImages.productId, productId),
           eq(productImages.variantId, item.id),
           eq(productImages.storeId, store.id),
         )).limit(1);
-      if (!image) redirect(`${editUrl}?error=variant_images`);
+      if (!image) {
+        downgradedToDraft = true;
+        break;
+      }
     }
+    if (downgradedToDraft) savedStatus = "draft";
   }
 
   try {
@@ -173,7 +182,7 @@ export async function updateProduct(formData: FormData) {
       await tx.update(products).set({
         name: data.name, slug: `${slugify(data.name)}-${productId.slice(0, 8)}`,
         description: data.description?.trim() || null, weightGram: String(data.weightGram),
-        status: data.status, updatedAt: new Date(),
+        status: savedStatus, updatedAt: new Date(),
       }).where(and(eq(products.id, productId), eq(products.storeId, store.id)));
       const existingVariants = await tx.select({ id: productVariants.id }).from(productVariants)
         .where(and(eq(productVariants.productId, productId), eq(productVariants.storeId, store.id)));
@@ -190,7 +199,7 @@ export async function updateProduct(formData: FormData) {
           if (!owned) throw new Error("Variasi produk tidak valid.");
           await tx.update(productVariants).set({
             sku: item.sku, name: item.name, price: item.price.toFixed(2),
-            isDefault: item.isDefault, isActive: data.status !== "archived", updatedAt: new Date(),
+            isDefault: item.isDefault, isActive: savedStatus !== "archived", updatedAt: new Date(),
           }).where(and(eq(productVariants.id, variantId), eq(productVariants.productId, productId), eq(productVariants.storeId, store.id)));
         } else {
           const [created] = await tx.insert(productVariants).values({
@@ -237,7 +246,7 @@ export async function updateProduct(formData: FormData) {
       await tx.delete(productCategories).where(eq(productCategories.productId, productId));
       if (data.categoryId) await tx.insert(productCategories).values({ productId, categoryId: data.categoryId });
     });
-    redirect(`${editUrl}?updated=1`);
+    redirect(`${editUrl}?updated=1${"${downgradedToDraft ? \"&drafted=1\" : \"\"}"}`);
   } catch (error) {
     if (error && typeof error === "object" && "digest" in error) throw error;
     if (error && typeof error === "object" && "code" in error && error.code === "23505") redirect(`${editUrl}?error=duplicate`);
