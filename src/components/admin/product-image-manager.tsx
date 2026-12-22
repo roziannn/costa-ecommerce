@@ -77,40 +77,21 @@ export default function ProductImageManager({ productId: explicitProductId, init
         if (file.size < 1 || file.size > 2 * 1024 * 1024) {
           throw new Error(`Ukuran file ${(file.size / (1024 * 1024)).toFixed(2)} MB. Maksimal 2 MB per gambar.`);
         }
-        const signedResponse = await fetch("/api/admin/products/images/upload", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ productId, fileName: file.name, contentType, size: file.size, kind }),
+        const uploadData = new FormData();
+        const normalizedFile = file.type === contentType ? file : new File([file], file.name, { type: contentType });
+        uploadData.append("productId", productId);
+        uploadData.append("kind", kind);
+        uploadData.append("file", normalizedFile);
+        const uploadResponse = await fetch("/api/admin/products/images/upload", {
+          method: "POST",
+          body: uploadData,
         });
-        const signed = await signedResponse.json();
-        if (!signedResponse.ok) throw new Error(signed.message || "Gagal menyiapkan upload.");
-        await new Promise<void>((resolve, reject) => {
-          const xhr = new XMLHttpRequest();
-          xhr.open("PUT", signed.uploadUrl);
-          xhr.setRequestHeader("Content-Type", contentType);
-          xhr.upload.addEventListener("progress", (event) => {
-            if (event.lengthComputable) setUploadProgress(Math.round((event.loaded / event.total) * 100));
-          });
-          xhr.addEventListener("load", () => {
-            if (xhr.status >= 200 && xhr.status < 300) {
-              setUploadProgress(100);
-              resolve();
-            } else {
-              reject(new Error(`Upload ke Tigris gagal (HTTP ${xhr.status}). Periksa izin bucket dan konfigurasi CORS.`));
-            }
-          });
-          xhr.addEventListener("error", () => reject(new Error("Upload ke Tigris gagal. Periksa koneksi, izin bucket, dan konfigurasi CORS.")));
-          xhr.addEventListener("abort", () => reject(new Error("Upload dibatalkan.")));
-          xhr.send(file);
-        });
-        const savedResponse = await fetch("/api/admin/products/images", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ productId, key: signed.key, kind, altText: file.name.replace(/\.[^.]+$/, "") }),
-        });
-        const saved = await savedResponse.json();
-        if (!savedResponse.ok) throw new Error(saved.message || "Gagal menyimpan data gambar.");
+        const uploaded = await uploadResponse.json();
+        if (!uploadResponse.ok) throw new Error(uploaded.message || "Gagal mengunggah gambar.");
+        setUploadProgress(100);
         setImages((current) => kind === "thumbnail"
-          ? [...current.filter((item) => Number(item.sortOrder) !== -1), saved.image]
-          : [...current, saved.image]);
+          ? [...current.filter((item) => Number(item.sortOrder) !== -1), uploaded.image]
+          : [...current, uploaded.image]);
       }
       setMessage(kind === "thumbnail" ? "Thumbnail berhasil diperbarui." : "Gambar gallery berhasil diunggah.");
     } catch (error) {
