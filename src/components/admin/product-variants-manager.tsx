@@ -146,8 +146,9 @@ export default function ProductVariantsManager({
         router.refresh();
       } catch (error) {
         console.error(error);
-        if (submitter) submitter.disabled = false;
         setGalleryMessage((current) => ({ ...current, form: error instanceof Error ? error.message : "Gagal menyimpan perubahan. Silakan coba lagi." }));
+      } finally {
+        if (submitter) submitter.disabled = false;
       }
     };
     form.addEventListener("submit", handleSubmit);
