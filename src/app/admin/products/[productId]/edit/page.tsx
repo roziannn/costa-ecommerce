@@ -49,7 +49,7 @@ export default async function EditProductPage({
   const [variantRows, [categoryLink], [discountRow], categoryRows] = await Promise.all([
     db.select({ id: productVariants.id, name: productVariants.name, sku: productVariants.sku, price: productVariants.price, isDefault: productVariants.isDefault, stock: inventories.quantityOnHand })
       .from(productVariants).leftJoin(inventories, and(eq(inventories.variantId, productVariants.id), eq(inventories.storeId, storeId)))
-      .where(and(eq(productVariants.productId, product.id), eq(productVariants.storeId, storeId), eq(productVariants.isActive, true))).orderBy(productVariants.isDefault),
+      .where(and(eq(productVariants.productId, product.id), eq(productVariants.storeId, storeId), eq(productVariants.isActive, true))).orderBy(productVariants.createdAt),
     db.select({ categoryId: productCategories.categoryId }).from(productCategories).where(eq(productCategories.productId, product.id)).limit(1),
     db.select({ discountPercent: productDiscounts.discountPercent, isActive: productDiscounts.isActive }).from(productDiscounts)
       .where(and(eq(productDiscounts.productId, product.id), eq(productDiscounts.storeId, storeId))).limit(1),
