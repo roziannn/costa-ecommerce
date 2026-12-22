@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { finalizeProductStatus, updateProduct } from "@/app/admin/products/actions";
 import Image from "next/image";
 import { ImagePlus, LoaderCircle, Plus, Trash2, UploadCloud } from "lucide-react";
 import { useCreatedProduct } from "@/components/admin/product-create-context";
@@ -36,6 +38,7 @@ export default function ProductVariantsManager({
   initialVariants?: ProductVariantInput[]; productId?: string; publicBaseUrl?: string;
 }) {
   const createdProduct = useCreatedProduct();
+  const router = useRouter();
   const [pendingFiles, setPendingFiles] = useState<Record<number, File[]>>({});
   const [previewUrls, setPreviewUrls] = useState<Record<number, string[]>>({});
   const [variants, setVariants] = useState<ProductVariantInput[]>(
@@ -91,6 +94,7 @@ export default function ProductVariantsManager({
       }
     } catch (error) {
       setGalleryMessage((v) => ({ ...v, [variantId]: error instanceof Error ? error.message : "Upload gagal." }));
+      return false;
     } finally {
       setUploading(null);
       window.setTimeout(() => setUploadProgress((current) => {
@@ -99,6 +103,7 @@ export default function ProductVariantsManager({
         return next;
       }), 700);
     }
+    return true;
   }
   useEffect(() => {
     if (!createdProduct) return;
@@ -112,6 +117,40 @@ export default function ProductVariantsManager({
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [createdProduct]);
+
+  useEffect(() => {
+    if (!productId) return;
+    const form = document.querySelector<HTMLFormElement>('form[action]');
+    if (!form) return;
+    const handleSubmit = async (event: SubmitEvent) => {
+      event.preventDefault();
+      const submitter = event.submitter as HTMLButtonElement | null;
+      if (submitter) submitter.disabled = true;
+      try {
+        const result = await updateProduct(new FormData(form));
+        if (!result || !("variantIds" in result) || !result.productId) return;
+        let uploadsSucceeded = true;
+        for (const [indexText, files] of Object.entries(pendingFiles)) {
+          const variantId = result.variantIds[Number(indexText)];
+          if (variantId && files.length) {
+            const uploaded = await uploadVariantImages(variantId, files);
+            if (!uploaded) uploadsSucceeded = false;
+          }
+        }
+        const finalized = await finalizeProductStatus(result.productId, result.requestedStatus);
+        const drafted = !uploadsSucceeded || finalized.drafted || result.drafted;
+        router.push(`/admin/products/${result.productId}/edit?updated=1${drafted ? "&drafted=1" : ""}`);
+        router.refresh();
+      } catch (error) {
+        console.error(error);
+        if (submitter) submitter.disabled = false;
+        setGalleryMessage((current) => ({ ...current, form: "Gagal menyimpan perubahan. Silakan coba lagi." }));
+      }
+    };
+    form.addEventListener("submit", handleSubmit);
+    return () => form.removeEventListener("submit", handleSubmit);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [productId, pendingFiles]);
 
   function selectVariantImages(index: number, files: FileList | null, variantId?: string) {
     if (!files?.length) return;
@@ -188,6 +227,7 @@ export default function ProductVariantsManager({
       <input type="hidden" name="sku" value={first.sku}/>
       <input type="hidden" name="price" value={first.price}/>
       <input type="hidden" name="stock" value={first.stock}/>
+      {galleryMessage.form && <p role="alert" className="rounded-md bg-destructive/10 p-3 text-xs text-destructive">{galleryMessage.form}</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div><h2 className="text-sm font-semibold text-foreground">Variasi produk</h2><p className="mt-1 text-xs text-muted-foreground">Setiap variasi memiliki nama, SKU, harga, dan stok sendiri. Contoh: Hitam / 42 atau 500 ml.</p></div>
         <button type="button" onClick={() => setVariants((current) => [...current, blankVariant()])} className="inline-flex h-9 items-center gap-2 rounded-md bg-blue-600 px-3 text-xs font-medium text-white transition-colors hover:bg-blue-700"><Plus size={14}/> Tambah variasi</button>
