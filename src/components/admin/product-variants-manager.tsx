@@ -44,28 +44,59 @@ export default function ProductVariantsManager({
   const json = useMemo(() => JSON.stringify(variants), [variants]);
   const first = variants[0] ?? blankVariant();
   const [uploading, setUploading] = useState<string | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<Record<string, number>>({});
   const [galleryMessage, setGalleryMessage] = useState<Record<string, string>>({});
 
   async function uploadVariantImages(variantId: string, files: File[]) {
     const activeProductId = productId ?? createdProduct?.productId;
     if (!activeProductId || !files.length) return;
-    setUploading(variantId); setGalleryMessage((v) => ({ ...v, [variantId]: "" }));
+    setUploading(variantId);
+    setUploadProgress((current) => ({ ...current, [variantId]: 0 }));
+    setGalleryMessage((v) => ({ ...v, [variantId]: "" }));
     try {
-      for (const file of files) {
-        if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type) || file.size > 2 * 1024 * 1024) throw new Error("Gunakan JPG, PNG, WebP, atau AVIF maksimal 2 MB.");
+      for (let index = 0; index < files.length; index++) {
+        const file = files[index];
+        if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type) || file.size > 2 * 1024 * 1024) {
+          throw new Error("Gunakan JPG, PNG, WebP, atau AVIF maksimal 2 MB.");
+        }
         const uploadData = new FormData();
         uploadData.append("productId", activeProductId);
         uploadData.append("variantId", variantId);
         uploadData.append("file", file);
-        const response = await fetch("/api/admin/products/variants/images/upload", { method: "POST", body: uploadData });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.message || "Gagal mengunggah foto variant.");
-        setVariants((current) => current.map((v, index) => (v.id === variantId || (!v.id && createdProduct?.variantIds[index] === variantId)) ? { ...v, images: [...(v.images ?? []), result.image] } : v));
+        const result = await new Promise<{ image: NonNullable<ProductVariantInput["images"]>[number] }>((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open("POST", "/api/admin/products/variants/images/upload");
+          xhr.upload.onprogress = (event) => {
+            if (!event.lengthComputable) return;
+            const totalProgress = ((index + event.loaded / event.total) / files.length) * 100;
+            setUploadProgress((current) => ({ ...current, [variantId]: Math.min(99, Math.round(totalProgress)) }));
+          };
+          xhr.onload = () => {
+            let payload: { image?: NonNullable<ProductVariantInput["images"]>[number]; message?: string } = {};
+            try { payload = JSON.parse(xhr.responseText); } catch { /* invalid response */ }
+            if (xhr.status >= 200 && xhr.status < 300 && payload.image) resolve({ image: payload.image });
+            else reject(new Error(payload.message || "Gagal mengunggah foto variant."));
+          };
+          xhr.onerror = () => reject(new Error("Koneksi upload gagal."));
+          xhr.onabort = () => reject(new Error("Upload dibatalkan."));
+          xhr.send(uploadData);
+        });
+        setVariants((current) => current.map((v, currentIndex) =>
+          (v.id === variantId || (!v.id && createdProduct?.variantIds[currentIndex] === variantId))
+            ? { ...v, images: [...(v.images ?? []), result.image] }
+            : v
+        ));
+        setUploadProgress((current) => ({ ...current, [variantId]: Math.round(((index + 1) / files.length) * 100) }));
       }
     } catch (error) {
       setGalleryMessage((v) => ({ ...v, [variantId]: error instanceof Error ? error.message : "Upload gagal." }));
     } finally {
       setUploading(null);
+      window.setTimeout(() => setUploadProgress((current) => {
+        const next = { ...current };
+        delete next[variantId];
+        return next;
+      }), 700);
     }
   }
   useEffect(() => {
@@ -162,6 +193,17 @@ export default function ProductVariantsManager({
           </div>
           <div className="mt-4 border-t border-border pt-4">
             <div className="flex items-center justify-between gap-3"><div><h3 className="text-xs font-semibold">Gallery variant ini</h3><p className="mt-1 text-[11px] text-muted-foreground">Foto hanya tampil saat variant ini dipilih.</p></div><label className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-md border border-border px-3 text-[11px] font-medium hover:bg-muted"><UploadCloud size={13}/> Tambah foto<input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" disabled={uploading === variant.id} onChange={(e) => { selectVariantImages(index, e.target.files, variant.id); e.currentTarget.value = ""; }}/></label></div>
+            {uploading === variant.id && (
+              <div className="mt-3 space-y-1.5" role="status" aria-live="polite">
+                <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                  <span>Mengunggah foto...</span><span className="font-medium tabular-nums">{uploadProgress[variant.id] ?? 0}%</span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                  <div className="h-full rounded-full bg-primary transition-[width] duration-200 ease-out" style={{ width: `${uploadProgress[variant.id] ?? 0}%` }} />
+                </div>
+              </div>
+            )}
+            {galleryMessage[variant.id ?? ""] && <p className="mt-2 text-[11px] text-destructive">{galleryMessage[variant.id ?? ""]}</p>}
             <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">{(variant.images ?? []).map((image) => <div key={image.id} className="relative aspect-square overflow-hidden rounded-md border"><Image src={image.url} alt={image.altText || variant.name} fill unoptimized className="object-cover"/><button type="button" onClick={() => void removeVariantImage(variant.id!, image)} className="absolute right-1 top-1 rounded bg-white/90 p-1 text-rose-600" aria-label="Hapus foto"><Trash2 size={13}/></button></div>)}{(previewUrls[index] ?? []).map((url, previewIndex) => <div key={url + previewIndex} className="relative aspect-square overflow-hidden rounded-md border"><Image src={url} alt={`Preview ${variant.name}`} fill unoptimized className="object-cover"/><button type="button" onClick={() => removePendingImage(index, previewIndex)} className="absolute right-1 top-1 rounded bg-white/90 p-1 text-rose-600 shadow-sm" aria-label="Hapus foto yang dipilih"><Trash2 size={13}/></button></div>)}{!variant.images?.length && !previewUrls[index]?.length && <div className="col-span-full flex h-20 items-center justify-center gap-2 rounded-md border border-dashed text-[11px] text-muted-foreground"><ImagePlus size={15}/> Belum ada foto variant</div>}</div>
           </div>
         </section>
