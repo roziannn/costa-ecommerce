@@ -52,6 +52,13 @@ export async function createTigrisUploadUrl(key: string, contentType: string) {
   };
 }
 
+export async function uploadTigrisObject(key: string, contentType: string, body: Uint8Array) {
+  const cfg = config();
+  const client = createClient();
+  await client.send(new PutObjectCommand({ Bucket: cfg.bucket, Key: key, ContentType: contentType, Body: body }));
+  return getTigrisPublicUrl(key);
+}
+
 export function getTigrisPublicUrl(key: string) {
   const cfg = config();
   return `${cfg.publicBaseUrl}/${key.split("/").map(encodeURIComponent).join("/")}`;
