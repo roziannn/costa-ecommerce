@@ -12,6 +12,7 @@ import {
   inventoryMovements,
   productCategories,
   productDiscounts,
+  productImages,
   productVariants,
   products,
   stores,
@@ -153,6 +154,19 @@ export async function updateProduct(formData: FormData) {
   const [existing] = await db.select({ id: products.id }).from(products)
     .where(and(eq(products.id, productId), eq(products.storeId, store.id))).limit(1);
   if (!existing) redirect("/admin/products?error=notfound");
+
+  if (data.status === "active") {
+    for (const item of variantRows) {
+      if (!item.id) redirect(`${editUrl}?error=variant_images`);
+      const [image] = await db.select({ id: productImages.id }).from(productImages)
+        .where(and(
+          eq(productImages.productId, productId),
+          eq(productImages.variantId, item.id),
+          eq(productImages.storeId, store.id),
+        )).limit(1);
+      if (!image) redirect(`${editUrl}?error=variant_images`);
+    }
+  }
 
   try {
     await db.transaction(async (tx) => {
