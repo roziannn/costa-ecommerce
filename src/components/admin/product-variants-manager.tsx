@@ -53,17 +53,21 @@ export default function ProductVariantsManager({
     try {
       for (const file of files) {
         if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type) || file.size > 2 * 1024 * 1024) throw new Error("Gunakan JPG, PNG, WebP, atau AVIF maksimal 2 MB.");
-        const signedResponse = await fetch("/api/admin/products/variants/images/upload", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ productId: activeProductId, variantId, contentType: file.type, size: file.size }) });
-        const signed = await signedResponse.json(); if (!signedResponse.ok) throw new Error(signed.message || "Upload gagal disiapkan.");
-        await new Promise<void>((resolve, reject) => { const xhr = new XMLHttpRequest(); xhr.open("PUT", signed.uploadUrl); xhr.setRequestHeader("Content-Type", file.type); xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error("Upload foto gagal.")); xhr.onerror = () => reject(new Error("Koneksi upload gagal.")); xhr.send(file); });
-        const savedResponse = await fetch("/api/admin/products/variants/images", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ productId: activeProductId, variantId, key: signed.key, altText: file.name.replace(/\.[^.]+$/, "") }) });
-        const saved = await savedResponse.json(); if (!savedResponse.ok) throw new Error(saved.message || "Gagal menyimpan foto.");
-        setVariants((current) => current.map((v, index) => (v.id === variantId || (!v.id && createdProduct?.variantIds[index] === variantId)) ? { ...v, images: [...(v.images ?? []), saved.image] } : v));
+        const uploadData = new FormData();
+        uploadData.append("productId", activeProductId);
+        uploadData.append("variantId", variantId);
+        uploadData.append("file", file);
+        const response = await fetch("/api/admin/products/variants/images/upload", { method: "POST", body: uploadData });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Gagal mengunggah foto variant.");
+        setVariants((current) => current.map((v, index) => (v.id === variantId || (!v.id && createdProduct?.variantIds[index] === variantId)) ? { ...v, images: [...(v.images ?? []), result.image] } : v));
       }
-    } catch (error) { setGalleryMessage((v) => ({ ...v, [variantId]: error instanceof Error ? error.message : "Upload gagal." })); }
-    finally { setUploading(null); }
+    } catch (error) {
+      setGalleryMessage((v) => ({ ...v, [variantId]: error instanceof Error ? error.message : "Upload gagal." }));
+    } finally {
+      setUploading(null);
+    }
   }
-
   useEffect(() => {
     if (!createdProduct) return;
     void (async () => {
