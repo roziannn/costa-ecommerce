@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { ImagePlus, Plus, Trash2, UploadCloud } from "lucide-react";
+import { ImagePlus, LoaderCircle, Plus, Trash2, UploadCloud } from "lucide-react";
 import { useCreatedProduct } from "@/components/admin/product-create-context";
 
 export type ProductVariantInput = {
@@ -46,6 +46,7 @@ export default function ProductVariantsManager({
   const [uploading, setUploading] = useState<string | null>(null);
   const [uploadProgress, setUploadProgress] = useState<Record<string, number>>({});
   const [galleryMessage, setGalleryMessage] = useState<Record<string, string>>({});
+  const [deletingImages, setDeletingImages] = useState<Record<string, boolean>>({});
 
   async function uploadVariantImages(variantId: string, files: File[]) {
     const activeProductId = productId ?? createdProduct?.productId;
@@ -129,20 +130,29 @@ export default function ProductVariantsManager({
       setGalleryMessage((v) => ({ ...v, [variantId]: "URL storage tidak cocok." }));
       return;
     }
-    const response = await fetch("/api/admin/products/variants/images", {
-      method: "DELETE", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ productId: activeProductId, variantId, imageId: image.id, key }),
-    });
-    const result = await response.json();
-    if (!response.ok) {
-      setGalleryMessage((v) => ({ ...v, [variantId]: result.message || "Gagal menghapus foto." }));
-      return;
+    setDeletingImages((current) => ({ ...current, [image.id]: true }));
+    setGalleryMessage((v) => ({ ...v, [variantId]: "" }));
+    try {
+      const response = await fetch("/api/admin/products/variants/images", {
+        method: "DELETE", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId: activeProductId, variantId, imageId: image.id, key }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || "Gagal menghapus foto.");
+      setVariants((current) => current.map((v, index) =>
+        (v.id === variantId || (!v.id && createdProduct?.variantIds[index] === variantId))
+          ? { ...v, images: (v.images ?? []).filter((item) => item.id !== image.id) }
+          : v
+      ));
+    } catch (error) {
+      setGalleryMessage((v) => ({ ...v, [variantId]: error instanceof Error ? error.message : "Gagal menghapus foto." }));
+    } finally {
+      setDeletingImages((current) => {
+        const next = { ...current };
+        delete next[image.id];
+        return next;
+      });
     }
-    setVariants((current) => current.map((v, index) =>
-      (v.id === variantId || (!v.id && createdProduct?.variantIds[index] === variantId))
-        ? { ...v, images: (v.images ?? []).filter((item) => item.id !== image.id) }
-        : v
-    ));
   }
 
   function removePendingImage(index: number, previewIndex: number) {
@@ -204,7 +214,7 @@ export default function ProductVariantsManager({
               </div>
             )}
             {galleryMessage[variant.id ?? ""] && <p className="mt-2 text-[11px] text-destructive">{galleryMessage[variant.id ?? ""]}</p>}
-            <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">{(variant.images ?? []).map((image) => <div key={image.id} className="relative aspect-square overflow-hidden rounded-md border"><Image src={image.url} alt={image.altText || variant.name} fill unoptimized className="object-cover"/><button type="button" onClick={() => void removeVariantImage(variant.id!, image)} className="absolute right-1 top-1 rounded bg-white/90 p-1 text-rose-600" aria-label="Hapus foto"><Trash2 size={13}/></button></div>)}{(previewUrls[index] ?? []).map((url, previewIndex) => <div key={url + previewIndex} className="relative aspect-square overflow-hidden rounded-md border"><Image src={url} alt={`Preview ${variant.name}`} fill unoptimized className="object-cover"/><button type="button" onClick={() => removePendingImage(index, previewIndex)} className="absolute right-1 top-1 rounded bg-white/90 p-1 text-rose-600 shadow-sm" aria-label="Hapus foto yang dipilih"><Trash2 size={13}/></button></div>)}{!variant.images?.length && !previewUrls[index]?.length && <div className="col-span-full flex h-20 items-center justify-center gap-2 rounded-md border border-dashed text-[11px] text-muted-foreground"><ImagePlus size={15}/> Belum ada foto variant</div>}</div>
+            <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">{(variant.images ?? []).map((image) => <div key={image.id} className="relative aspect-square overflow-hidden rounded-md border"><Image src={image.url} alt={image.altText || variant.name} fill unoptimized className="object-cover"/><button type="button" disabled={!!deletingImages[image.id]} onClick={() => void removeVariantImage(variant.id!, image)} className="absolute right-1 top-1 z-10 rounded bg-white/90 p-1 text-rose-600 disabled:cursor-not-allowed disabled:opacity-60" aria-label="Hapus foto"><Trash2 size={13}/></button>{deletingImages[image.id] && <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-1 bg-black/45 text-white" role="status" aria-label="Menghapus foto"><LoaderCircle size={22} className="animate-spin"/><span className="text-[10px] font-medium">Menghapus...</span></div>}</div>)}{(previewUrls[index] ?? []).map((url, previewIndex) => <div key={url + previewIndex} className="relative aspect-square overflow-hidden rounded-md border"><Image src={url} alt={`Preview ${variant.name}`} fill unoptimized className="object-cover"/><button type="button" onClick={() => removePendingImage(index, previewIndex)} className="absolute right-1 top-1 rounded bg-white/90 p-1 text-rose-600 shadow-sm" aria-label="Hapus foto yang dipilih"><Trash2 size={13}/></button></div>)}{!variant.images?.length && !previewUrls[index]?.length && <div className="col-span-full flex h-20 items-center justify-center gap-2 rounded-md border border-dashed text-[11px] text-muted-foreground"><ImagePlus size={15}/> Belum ada foto variant</div>}</div>
           </div>
         </section>
       ))}
