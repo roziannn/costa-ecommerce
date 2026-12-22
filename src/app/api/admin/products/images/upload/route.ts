@@ -59,9 +59,9 @@ export async function POST(request: NextRequest) {
     const sortOrder = kind === "thumbnail" ? "-1" : String(Math.max(0, Number(last?.sortOrder ?? -1) + 1));
     const [saved] = await db.insert(productImages).values({
       storeId, productId, url: imageUrl,
-      altText: file.name.replace(/\\.[^.]+$/, "").trim().slice(0, 255) || null,
+      altText: file.name.replace(/\.[^.]+$/, "").trim().slice(0, 255) || null,
       sortOrder,
-    }).returning({ id: productImages.id, url: productImages.url, altText: productImages.altText, sortOrder: productImages.sortOrder });
+      altText: file.name.replace(/\.[^.]+$/, "").trim().slice(0, 255) || null,
 
     return NextResponse.json({ image: saved, key: uploadedKey });
   } catch (error) {
