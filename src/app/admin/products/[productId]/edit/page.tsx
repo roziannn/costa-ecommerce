@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 
@@ -57,8 +57,8 @@ export default async function EditProductPage({
       .where(and(eq(categories.storeId, storeId), eq(categories.isActive, true))).orderBy(categories.name),
   ]);
 
-  const [thumbnailRow] = await db.select({ id: productImages.id, url: productImages.url, altText: productImages.altText, sortOrder: productImages.sortOrder })
-    .from(productImages).where(and(eq(productImages.productId, product.id), eq(productImages.storeId, storeId), eq(productImages.sortOrder, "-1"))).limit(1);
+  const productImageRows = await db.select({ id: productImages.id, url: productImages.url, altText: productImages.altText, sortOrder: productImages.sortOrder })
+    .from(productImages).where(and(eq(productImages.productId, product.id), eq(productImages.storeId, storeId), isNull(productImages.variantId))).orderBy(productImages.sortOrder);
   const variantImageRows = await db.select({ id: productImages.id, variantId: productImages.variantId, url: productImages.url, altText: productImages.altText, sortOrder: productImages.sortOrder })
     .from(productImages).where(and(eq(productImages.productId, product.id), eq(productImages.storeId, storeId)));
 
@@ -90,7 +90,7 @@ export default async function EditProductPage({
               <div><Label htmlFor="description" className={labelClass}>Description</Label><Textarea id="description" name="description" rows={5} maxLength={10000} defaultValue={product.description ?? ""} className="mt-2 min-h-28"/></div>
             </div>
           </Card>
-          <ProductImageManager productId={product.id} initialImages={thumbnailRow ? [thumbnailRow] : []} publicBaseUrl={process.env.TIGRIS_PUBLIC_BASE_URL ?? ""}/>
+          <ProductImageManager productId={product.id} initialImages={productImageRows} publicBaseUrl={process.env.TIGRIS_PUBLIC_BASE_URL ?? ""}/>
           <ProductVariantsManager productId={product.id} publicBaseUrl={process.env.TIGRIS_PUBLIC_BASE_URL ?? ""} initialVariants={variantRows.map((variant) => ({
             id: variant.id, name: variant.name, sku: variant.sku, price: variant.price,
             stock: String(Number(variant.stock ?? 0)), isDefault: variant.isDefault,
