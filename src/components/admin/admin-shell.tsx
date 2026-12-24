@@ -52,12 +52,18 @@ export default function AdminShell({
       <aside className="relative border-b border-border bg-[var(--sidebar-background)] lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r">
         <div className={`flex h-[72px] items-center border-b border-border ${collapsed ? "justify-center px-2" : "justify-between px-5"}`}>
           {!collapsed && (
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-muted text-foreground">{settings.logoUrl ? <img src={settings.logoUrl} alt="" className="h-full w-full object-contain" /> : <ShoppingBag size={19} strokeWidth={1.9} />}</div>
-              <div>
-                <p className="text-sm font-bold tracking-tight text-foreground">{settings.siteName}</p>
-                <p className="text-[11px] text-muted-foreground">Store administration</p>
-              </div>
+            <div className="flex min-w-0 flex-1 items-center">
+              {settings.logoUrl ? (
+                <img src={settings.logoUrl} alt={settings.siteName} className="block h-auto max-h-14 w-full max-w-[205px] object-contain object-left" />
+              ) : (
+                <div className="flex items-center gap-3">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-muted text-foreground"><ShoppingBag size={19} strokeWidth={1.9} /></div>
+                  <div>
+                    <p className="text-sm font-bold tracking-tight text-foreground">{settings.siteName}</p>
+                    <p className="text-[11px] text-muted-foreground">Store administration</p>
+                  </div>
+                </div>
+              )}
             </div>
           )}
           <button
