@@ -145,3 +145,91 @@ button, input, textarea, select {
 .admin-theme table td {
   font-weight: 450;
 }
+
+/* Admin dark mode: translate legacy hard-coded neutral Tailwind colors to theme tokens. */
+.dark .admin-theme [class~="bg-white"],
+.dark .admin-theme [class~="bg-white/90"] {
+  background-color: var(--card) !important;
+}
+.dark .admin-theme [class~="bg-slate-50"],
+.dark .admin-theme [class~="bg-slate-100"],
+.dark .admin-theme [class~="bg-gray-50"],
+.dark .admin-theme [class~="bg-gray-100"],
+.dark .admin-theme [class~="bg-stone-50"],
+.dark .admin-theme [class~="bg-stone-100"],
+.dark .admin-theme [class~="bg-zinc-50"],
+.dark .admin-theme [class~="bg-zinc-100"],
+.dark .admin-theme [class~="bg-neutral-50"],
+.dark .admin-theme [class~="bg-neutral-100"] {
+  background-color: var(--muted) !important;
+}
+.dark .admin-theme [class~="text-slate-900"],
+.dark .admin-theme [class~="text-slate-800"],
+.dark .admin-theme [class~="text-gray-900"],
+.dark .admin-theme [class~="text-gray-800"],
+.dark .admin-theme [class~="text-stone-900"],
+.dark .admin-theme [class~="text-stone-800"],
+.dark .admin-theme [class~="text-zinc-900"],
+.dark .admin-theme [class~="text-zinc-800"],
+.dark .admin-theme [class~="text-neutral-900"],
+.dark .admin-theme [class~="text-neutral-800"] {
+  color: var(--foreground) !important;
+}
+.dark .admin-theme [class~="text-slate-700"],
+.dark .admin-theme [class~="text-slate-600"],
+.dark .admin-theme [class~="text-slate-500"],
+.dark .admin-theme [class~="text-slate-400"],
+.dark .admin-theme [class~="text-gray-700"],
+.dark .admin-theme [class~="text-gray-600"],
+.dark .admin-theme [class~="text-gray-500"],
+.dark .admin-theme [class~="text-gray-400"],
+.dark .admin-theme [class~="text-stone-700"],
+.dark .admin-theme [class~="text-stone-600"],
+.dark .admin-theme [class~="text-stone-500"],
+.dark .admin-theme [class~="text-zinc-700"],
+.dark .admin-theme [class~="text-zinc-600"],
+.dark .admin-theme [class~="text-zinc-500"],
+.dark .admin-theme [class~="text-neutral-700"],
+.dark .admin-theme [class~="text-neutral-600"],
+.dark .admin-theme [class~="text-neutral-500"] {
+  color: var(--muted-foreground) !important;
+}
+.dark .admin-theme [class~="border-slate-50"],
+.dark .admin-theme [class~="border-slate-100"],
+.dark .admin-theme [class~="border-slate-200"],
+.dark .admin-theme [class~="border-gray-100"],
+.dark .admin-theme [class~="border-gray-200"],
+.dark .admin-theme [class~="border-stone-100"],
+.dark .admin-theme [class~="border-stone-200"],
+.dark .admin-theme [class~="border-zinc-100"],
+.dark .admin-theme [class~="border-zinc-200"],
+.dark .admin-theme [class~="border-neutral-100"],
+.dark .admin-theme [class~="border-neutral-200"],
+.dark .admin-theme [class~="divide-slate-50"],
+.dark .admin-theme [class~="divide-slate-100"],
+.dark .admin-theme [class~="divide-slate-200"] {
+  border-color: var(--border) !important;
+}
+.dark .admin-theme input,
+.dark .admin-theme textarea,
+.dark .admin-theme select {
+  color: var(--foreground);
+  border-color: var(--input);
+}
+.dark .admin-theme input::placeholder,
+.dark .admin-theme textarea::placeholder {
+  color: var(--muted-foreground);
+}
+.dark .admin-theme [class~="hover:bg-slate-50"]:hover,
+.dark .admin-theme [class~="hover:bg-slate-100"]:hover,
+.dark .admin-theme [class~="hover:bg-gray-50"]:hover,
+.dark .admin-theme [class~="hover:bg-gray-100"]:hover,
+.dark .admin-theme [class~="hover:bg-stone-50"]:hover,
+.dark .admin-theme [class~="hover:bg-stone-100"]:hover {
+  background-color: var(--muted) !important;
+}
+.dark .admin-theme [class~="focus:bg-white"]:focus,
+.dark .admin-theme [class~="focus:bg-slate-50"]:focus {
+  background-color: var(--card) !important;
+}
+
