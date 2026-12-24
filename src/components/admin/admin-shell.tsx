@@ -53,8 +53,8 @@ export default function AdminShell({
         <div className={`flex h-[72px] items-center border-b border-border ${collapsed ? "justify-center px-2" : "justify-between px-5"}`}>
           {!collapsed && (
             <div className="flex min-w-0 flex-1 items-center">
-              {settings.logoUrl ? (
-                <img src={settings.logoUrl} alt={settings.siteName} className="block h-auto max-h-14 w-full max-w-[205px] object-contain object-left" />
+              {(darkMode ? settings.darkLogoUrl || settings.logoUrl : settings.logoUrl) ? (
+                <img src={darkMode ? settings.darkLogoUrl || settings.logoUrl : settings.logoUrl} alt={settings.siteName} className="block h-auto max-h-14 w-full max-w-[205px] object-contain object-left" />
               ) : (
                 <div className="flex items-center gap-3">
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-muted text-foreground"><ShoppingBag size={19} strokeWidth={1.9} /></div>
