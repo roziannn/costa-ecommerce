@@ -41,7 +41,7 @@ export default function AdminDataTable<T extends { id: string }>({
     return basePath + "?" + params.toString();
   };
 
-  const pageLinkClass = "inline-flex h-8 items-center gap-1.5 rounded-md border border-input bg-background px-3 text-xs font-medium text-foreground shadow-sm transition-colors hover:bg-muted hover:text-foreground";
+  const pageLinkClass = "inline-flex h-8 w-8 items-center justify-center rounded-md border border-input bg-background text-foreground shadow-sm transition-colors hover:bg-muted hover:text-foreground";
   const disabledClass = "pointer-events-none opacity-40";
 
   return (
@@ -84,12 +84,12 @@ export default function AdminDataTable<T extends { id: string }>({
           Showing {totalCount === 0 ? 0 : (page - 1) * pageSize + 1}–{Math.min(page * pageSize, totalCount)} of {totalCount} records
         </span>
         <div className="flex items-center justify-end gap-2">
-          <Link href={pageHref(Math.max(1, page - 1))} aria-disabled={page === 1} tabIndex={page === 1 ? -1 : 0} className={pageLinkClass + (page === 1 ? " " + disabledClass : "")}>
-            <ChevronLeft size={14} /> Previous
+          <Link href={pageHref(Math.max(1, page - 1))} aria-label="Previous page" title="Previous page" aria-disabled={page === 1} tabIndex={page === 1 ? -1 : 0} className={pageLinkClass + (page === 1 ? " " + disabledClass : "")}>
+            <ChevronLeft size={16} />
           </Link>
           <span className="min-w-12 text-center text-xs tabular-nums text-muted-foreground">{page} / {totalPages}</span>
-          <Link href={pageHref(Math.min(totalPages, page + 1))} aria-disabled={page === totalPages} tabIndex={page === totalPages ? -1 : 0} className={pageLinkClass + (page === totalPages ? " " + disabledClass : "")}>
-            Next <ChevronRight size={14} />
+          <Link href={pageHref(Math.min(totalPages, page + 1))} aria-label="Next page" title="Next page" aria-disabled={page === totalPages} tabIndex={page === totalPages ? -1 : 0} className={pageLinkClass + (page === totalPages ? " " + disabledClass : "")}>
+            <ChevronRight size={16} />
           </Link>
         </div>
       </div>
