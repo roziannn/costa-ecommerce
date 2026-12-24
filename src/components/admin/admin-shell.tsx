@@ -5,6 +5,10 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
   Search,
+  Crown,
+  X,
+  Check,
+  Sparkles,
   Sun,
   Moon,
   Bell,
@@ -31,6 +35,7 @@ export default function AdminShell({
   const [collapsed, setCollapsed] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
+  const [pricingOpen, setPricingOpen] = useState(false);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -101,11 +106,62 @@ export default function AdminShell({
         </div>
 
         {!collapsed && (
-          <div className="absolute bottom-0 hidden w-full px-5 pb-5 lg:block">
-            <div className="rounded-2xl bg-muted p-4">
-              <p className="text-xs font-semibold text-popover-foreground">Costa Demo Store</p>
-              <p className="mt-1 text-[11px] text-muted-foreground">Single-store workspace</p>
-            </div>
+          <div className="absolute bottom-0 hidden w-full px-4 pb-5 lg:block">
+            <button
+              type="button"
+              onClick={() => setPricingOpen(true)}
+              className="group relative w-full overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#343434] via-[#1e1e1e] to-[#111111] p-4 text-left shadow-[0_10px_30px_rgba(0,0,0,0.22)] transition duration-300 hover:-translate-y-0.5 hover:border-white/30 hover:shadow-[0_14px_34px_rgba(0,0,0,0.34)]"
+            >
+              <span className="pointer-events-none absolute -right-8 -top-12 h-28 w-28 rounded-full bg-white/10 blur-2xl transition group-hover:bg-white/15" />
+              <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
+              <span className="relative flex items-center justify-between gap-2">
+                <span className="flex items-center gap-2 text-xs font-semibold text-white"><Crown size={15} className="text-amber-200" /> Costa Premium</span>
+                <Sparkles size={15} className="text-white/70 transition group-hover:rotate-12 group-hover:scale-110" />
+              </span>
+              <span className="relative mt-2 block text-[11px] leading-relaxed text-white/65">Unlock more tools and grow your store.</span>
+              <span className="relative mt-3 flex items-center justify-between text-[11px] font-semibold text-white">
+                Explore plans <span aria-hidden="true">→</span>
+              </span>
+            </button>
+          </div>
+        )}
+
+        {pricingOpen && (
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
+            role="presentation"
+            onMouseDown={(event) => { if (event.target === event.currentTarget) setPricingOpen(false); }}
+          >
+            <section role="dialog" aria-modal="true" aria-labelledby="costa-pricing-title" className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-white/10 bg-[#171717] p-5 text-white shadow-2xl sm:p-8">
+              <button type="button" onClick={() => setPricingOpen(false)} aria-label="Close pricing" className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/70 transition hover:bg-white/10 hover:text-white"><X size={17} /></button>
+              <div className="mx-auto max-w-xl text-center">
+                <span className="inline-flex items-center gap-2 rounded-full border border-amber-200/20 bg-amber-100/10 px-3 py-1.5 text-[11px] font-semibold tracking-wide text-amber-100"><Crown size={13} /> COSTA MEMBERSHIP</span>
+                <h2 id="costa-pricing-title" className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">Choose how you grow</h2>
+                <p className="mt-2 text-sm text-white/55">Simple plans for every stage of your store.</p>
+              </div>
+              <div className="mt-8 grid gap-4 md:grid-cols-2">
+                <article className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+                  <div className="flex items-center justify-between"><h3 className="text-base font-semibold">Starter</h3><span className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-medium text-white/65">Current plan</span></div>
+                  <p className="mt-3 text-3xl font-semibold">Free</p>
+                  <p className="mt-1 text-xs text-white/50">Everything you need to get started.</p>
+                  <ul className="mt-5 space-y-3 text-xs text-white/75">
+                    {["Store dashboard","Product and order management","Basic store settings","Standard support"].map((feature) => <li key={feature} className="flex items-center gap-2"><Check size={14} className="text-white/50" />{feature}</li>)}
+                  </ul>
+                  <button type="button" disabled className="mt-7 h-10 w-full rounded-xl border border-white/10 bg-white/5 text-xs font-semibold text-white/45">Your current plan</button>
+                </article>
+                <article className="relative overflow-hidden rounded-2xl border border-amber-100/30 bg-gradient-to-b from-[#34302a] to-[#211f1c] p-5 shadow-[0_12px_40px_rgba(0,0,0,0.25)]">
+                  <span className="absolute right-0 top-0 rounded-bl-xl bg-amber-100 px-3 py-1.5 text-[10px] font-bold tracking-wide text-[#28231b]">PREMIUM</span>
+                  <div className="flex items-center gap-2"><Crown size={17} className="text-amber-100" /><h3 className="text-base font-semibold">Premium</h3></div>
+                  <p className="mt-3 text-3xl font-semibold">Coming soon</p>
+                  <p className="mt-1 text-xs text-white/55">More control, insights, and room to scale.</p>
+                  <ul className="mt-5 space-y-3 text-xs text-white/80">
+                    {["Advanced store analytics","More customization options","Marketing and growth tools","Priority support"].map((feature) => <li key={feature} className="flex items-center gap-2"><Check size={14} className="text-amber-100" />{feature}</li>)}
+                  </ul>
+                  <button type="button" onClick={() => setPricingOpen(false)} className="mt-7 h-10 w-full rounded-xl bg-amber-100 text-xs font-bold text-[#28231b] transition hover:bg-white">Got it</button>
+                </article>
+              </div>
+              <p className="mt-5 text-center text-[11px] text-white/35">Premium plans and pricing details will be announced soon.</p>
+            </section>
           </div>
         )}
       </aside>
