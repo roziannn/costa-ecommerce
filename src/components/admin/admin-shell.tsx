@@ -54,7 +54,7 @@ export default function AdminShell({
       className="admin-theme min-h-screen bg-muted font-sans text-[13px] text-foreground lg:grid"
       style={{ gridTemplateColumns: collapsed ? "76px minmax(0, 1fr)" : "248px minmax(0, 1fr)", "--primary": settings.primaryColor, "--ring": darkMode ? "#94a3b8" : settings.primaryColor, "--accent": darkMode ? "#303030" : settings.accentColor, "--sidebar-background": darkMode ? "#151515" : settings.sidebarColor } as React.CSSProperties}
     >
-      <aside className="relative border-b border-border bg-[var(--sidebar-background)] lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r">
+      <aside className="relative border-b border-border bg-[var(--sidebar-background)] lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:overflow-hidden lg:border-b-0 lg:border-r">
         <div className={`flex h-[72px] items-center border-b border-border ${collapsed ? "justify-center px-2" : "justify-between px-5"}`}>
           {!collapsed && (
             <div className="flex min-w-0 flex-1 items-center">
@@ -82,7 +82,7 @@ export default function AdminShell({
           </button>
         </div>
 
-        <div className={`py-5 ${collapsed ? "px-2" : "px-4"}`}>
+        <div className={`py-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto ${collapsed ? "px-2" : "px-4"}`}>
           <nav className="grid gap-1">
             {settings.menuItems.map((item) => {
               const iconMap: Record<string, React.ComponentType<{ size?: number; strokeWidth?: number }>> = { LayoutDashboard, House, Package, Tags, ShoppingCart, Users, CreditCard, ChartNoAxesCombined, Settings, Truck, Warehouse, FileText, TicketPercent, Store, Megaphone, Image, Mail, CalendarDays, ClipboardList, ChartPie, BookOpen, CircleHelp };
@@ -106,7 +106,7 @@ export default function AdminShell({
         </div>
 
         {!collapsed && (
-          <div className="absolute bottom-0 hidden w-full px-4 pb-5 lg:block">
+          <div className="hidden w-full shrink-0 px-4 pb-5 lg:block">
             <div
               className="group relative w-full overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#343434] via-[#1e1e1e] to-[#111111] p-4 text-left shadow-[0_10px_30px_rgba(0,0,0,0.22)]"
             >
