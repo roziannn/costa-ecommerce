@@ -183,10 +183,6 @@ export default async function AdminNotificationsPage({ searchParams }: { searchP
       </div>
 
       <section className="space-y-3">
-        <div>
-          <h2 className="text-sm font-semibold text-foreground">Aktivitas terbaru</h2>
-          <p className="mt-1 text-xs text-muted-foreground">Riwayat aktivitas pesanan dan pembayaran.</p>
-        </div>
         <AdminDataTable
           rows={activities}
           columns={columns}
