@@ -77,7 +77,7 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
               <input name="darkLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/avif" className="h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1 file:text-xs file:font-medium" onChange={(event) => { const file = event.target.files?.[0]; if (file) setDarkLogoPreview(URL.createObjectURL(file)); }} />
               <span className="text-[11px] font-normal text-muted-foreground">Logo untuk tampilan gelap. Disarankan menggunakan logo putih transparan. Maksimal 5 MB.</span>
             </label>
-            {darkLogoPreview && <div className="flex h-20 items-center rounded-xl border border-border bg-slate-950 p-3"><img src={darkLogoPreview} alt="Dark mode logo preview" className="max-h-14 max-w-48 object-contain object-left" /></div>}
+            {darkLogoPreview && <div className="flex h-20 items-center rounded-xl border border-border bg-[#1b1b1b] p-3"><img src={darkLogoPreview} alt="Dark mode logo preview" className="max-h-14 max-w-48 object-contain object-left" /></div>}
           </div>
         </div>
       </section>
