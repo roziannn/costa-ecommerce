@@ -6,7 +6,6 @@ import {
   ChevronDown,
   CircleDollarSign,
   Package,
-  Plus,
   ShoppingBag,
   ShoppingCart,
   CreditCard,
@@ -15,7 +14,6 @@ import {
 
 import { db } from "@/db/client";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import {
   customers,
   orderItems,
@@ -283,9 +281,6 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
               </div>
             </form>
           </details>
-          <Button type="button" size="default" className="gap-2 rounded-full bg-blue-600 px-4 text-xs font-semibold text-white shadow-sm shadow-blue-200 hover:bg-blue-700">
-            <Plus size={16} strokeWidth={2.2} /> Add widget
-          </Button>
         </div>
       </div>
 
