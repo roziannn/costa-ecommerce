@@ -61,7 +61,7 @@ export default function AdminDataTable<T extends { id: string }>({
             </TableHeader>
             <TableBody>
               {rows.map((row, index) => (
-                <TableRow key={row.id} className="border-b border-border/60 text-sm text-foreground transition-colors hover:bg-muted/40 data-[state=selected]:bg-muted">
+                <TableRow key={`${row.id}-${index}`} className="border-b border-border/60 text-sm text-foreground transition-colors hover:bg-muted/40 data-[state=selected]:bg-muted">
                   {columns.map((column) => (
                     <TableCell key={column.key} className={column.cellClassName ?? "px-4 py-3.5 align-middle"}>
                       {column.render(row, (page - 1) * pageSize + index)}
