@@ -9,6 +9,7 @@ export type MenuItem = { id: string; label: string; href: string; icon?: MenuIco
 type Settings = {
   siteName: string;
   logoUrl: string;
+  darkLogoUrl: string;
   primaryColor: string;
   sidebarColor: string;
   accentColor: string;
@@ -27,6 +28,7 @@ function Field({ label, name, defaultValue, type = "text", required = true }: { 
 export default function SettingsForm({ settings }: { settings: Settings }) {
   const [menuItems, setMenuItems] = useState<MenuItem[]>(settings.menuItems);
   const [logoPreview, setLogoPreview] = useState(settings.logoUrl);
+  const [darkLogoPreview, setDarkLogoPreview] = useState(settings.darkLogoUrl);
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const moveMenu = (targetId: string) => {
     if (!draggedId || draggedId === targetId) return;
@@ -61,13 +63,23 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
         <p className="mt-1 text-xs text-muted-foreground">Atur identitas yang tampil di website dan area admin.</p>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <Field label="Website name" name="siteName" defaultValue={settings.siteName} />
-          <input type="hidden" name="logoUrl" value={settings.logoUrl} />
-          <label className="grid gap-2 text-xs font-medium text-foreground">Upload logo
-            <input name="logoFile" type="file" accept="image/png,image/jpeg,image/webp,image/avif" className="h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1 file:text-xs file:font-medium" onChange={(event) => { const file = event.target.files?.[0]; if (file) setLogoPreview(URL.createObjectURL(file)); }} />
-            <span className="text-[11px] font-normal text-muted-foreground">PNG, JPG, WebP, atau AVIF. Maksimal 5 MB.</span>
-          </label>
+          <div className="grid gap-2">
+            <input type="hidden" name="logoUrl" value={settings.logoUrl} />
+            <label className="grid gap-2 text-xs font-medium text-foreground">Logo light mode
+              <input name="logoFile" type="file" accept="image/png,image/jpeg,image/webp,image/avif" className="h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1 file:text-xs file:font-medium" onChange={(event) => { const file = event.target.files?.[0]; if (file) setLogoPreview(URL.createObjectURL(file)); }} />
+              <span className="text-[11px] font-normal text-muted-foreground">Logo untuk tampilan terang. PNG, JPG, WebP, atau AVIF, maksimal 5 MB.</span>
+            </label>
+            {logoPreview && <div className="flex h-20 items-center rounded-xl border border-border bg-white p-3"><img src={logoPreview} alt="Light mode logo preview" className="max-h-14 max-w-48 object-contain object-left" /></div>}
+          </div>
+          <div className="grid gap-2">
+            <input type="hidden" name="darkLogoUrl" value={settings.darkLogoUrl} />
+            <label className="grid gap-2 text-xs font-medium text-foreground">Logo dark mode
+              <input name="darkLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/avif" className="h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1 file:text-xs file:font-medium" onChange={(event) => { const file = event.target.files?.[0]; if (file) setDarkLogoPreview(URL.createObjectURL(file)); }} />
+              <span className="text-[11px] font-normal text-muted-foreground">Logo untuk tampilan gelap. Disarankan menggunakan logo putih transparan. Maksimal 5 MB.</span>
+            </label>
+            {darkLogoPreview && <div className="flex h-20 items-center rounded-xl border border-border bg-slate-950 p-3"><img src={darkLogoPreview} alt="Dark mode logo preview" className="max-h-14 max-w-48 object-contain object-left" /></div>}
+          </div>
         </div>
-        {logoPreview && <div className="mt-4 flex items-center gap-3 rounded-xl bg-muted p-3"><img src={logoPreview} alt="Logo preview" className="h-14 max-w-48 rounded-lg object-contain" /><span className="text-xs text-muted-foreground">Logo preview</span></div>}
       </section>
 
       <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
