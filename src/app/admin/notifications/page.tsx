@@ -1,11 +1,11 @@
-import { and, desc, eq } from "drizzle-orm";
+import { count, desc, eq } from "drizzle-orm";
 import Link from "next/link";
-import { ArrowUpRight, CheckCircle2, Clock3, CreditCard, PackageCheck, ShoppingBag } from "lucide-react";
+import { ArrowUpRight, Clock3, CreditCard, ShoppingBag } from "lucide-react";
 
 import { db } from "@/db/client";
 import { orders, payments } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
-import { Card } from "@/components/ui/card";
+import AdminDataTable, { type AdminTableColumn } from "@/components/admin/admin-data-table";
 
 type Activity = {
   id: string;
@@ -16,6 +16,10 @@ type Activity = {
   href: string;
   status: string;
 };
+
+type SearchParams = Promise<{ page?: string }>;
+
+const PAGE_SIZE = 10;
 
 const dateTime = (value: Date) =>
   new Intl.DateTimeFormat("id-ID", {
@@ -54,10 +58,18 @@ const statusLabel: Record<string, string> = {
 const needsAttention = (status: string) =>
   ["pending", "payment_failed", "failed", "expired"].includes(status);
 
-export default async function AdminNotificationsPage() {
-  const { store } = await requireStorePermission("payments.manage");
+export default async function AdminNotificationsPage({ searchParams }: { searchParams: SearchParams }) {
+  const [{ store }, params] = await Promise.all([
+    requireStorePermission("payments.manage"),
+    searchParams,
+  ]);
+  const page = Math.max(1, Number(params.page) || 1);
+  const offset = (page - 1) * PAGE_SIZE;
+  const fetchLimit = offset + PAGE_SIZE;
 
-  const [recentOrders, recentPayments] = await Promise.all([
+  const [orderCountRows, paymentCountRows, recentOrders, recentPayments] = await Promise.all([
+    db.select({ value: count() }).from(orders).where(eq(orders.storeId, store.id)),
+    db.select({ value: count() }).from(payments).where(eq(payments.storeId, store.id)),
     db.select({
       id: orders.id,
       orderNumber: orders.orderNumber,
@@ -68,10 +80,9 @@ export default async function AdminNotificationsPage() {
       .from(orders)
       .where(eq(orders.storeId, store.id))
       .orderBy(desc(orders.createdAt))
-      .limit(30),
+      .limit(fetchLimit),
     db.select({
       id: payments.id,
-      orderId: payments.orderId,
       orderNumber: orders.orderNumber,
       status: payments.status,
       amount: payments.amount,
@@ -82,8 +93,11 @@ export default async function AdminNotificationsPage() {
       .innerJoin(orders, eq(payments.orderId, orders.id))
       .where(eq(payments.storeId, store.id))
       .orderBy(desc(payments.createdAt))
-      .limit(30),
+      .limit(fetchLimit),
   ]);
+
+  const totalCount = (orderCountRows[0]?.value ?? 0) + (paymentCountRows[0]?.value ?? 0);
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
 
   const activities: Activity[] = [
     ...recentOrders.map((order) => ({
@@ -104,67 +118,88 @@ export default async function AdminNotificationsPage() {
       href: "/admin/payments",
       status: payment.status,
     })),
-  ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+    .slice(offset, offset + PAGE_SIZE);
+
+  const columns: AdminTableColumn<Activity>[] = [
+    {
+      key: "activity",
+      header: "Aktivitas",
+      render: (item) => {
+        const Icon = item.kind === "order" ? ShoppingBag : CreditCard;
+        return (
+          <Link href={item.href} className="group flex min-w-[220px] items-center gap-3">
+            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${item.kind === "order" ? "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300" : "bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300"}`}>
+              <Icon size={17} strokeWidth={1.8} />
+            </span>
+            <span className="font-medium text-foreground group-hover:underline">{item.title}</span>
+          </Link>
+        );
+      },
+    },
+    {
+      key: "detail",
+      header: "Detail",
+      render: (item) => (
+        <div className="min-w-[180px]">
+          <p className="text-xs text-muted-foreground">{item.description}</p>
+          <span className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-[10px] font-medium ${needsAttention(item.status) ? "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300" : "bg-muted text-muted-foreground"}`}>
+            {statusLabel[item.status] ?? item.status}
+          </span>
+        </div>
+      ),
+    },
+    {
+      key: "type",
+      header: "Jenis",
+      render: (item) => <span className="text-xs text-muted-foreground">{item.kind === "order" ? "Pesanan" : "Pembayaran"}</span>,
+    },
+    {
+      key: "date",
+      header: "Waktu",
+      render: (item) => (
+        <div className="min-w-[150px]">
+          <p className="flex items-center gap-1.5 text-xs text-foreground"><Clock3 size={12} />{relativeTime(item.createdAt)}</p>
+          <p className="mt-1 text-[10px] text-muted-foreground">{dateTime(item.createdAt)}</p>
+        </div>
+      ),
+    },
+    {
+      key: "action",
+      header: "",
+      render: (item) => <Link href={item.href} aria-label={`Buka ${item.title}`} className="inline-flex items-center gap-1 text-xs font-medium text-foreground hover:underline">Buka <ArrowUpRight size={14} /></Link>,
+      headerClassName: "h-11 px-4 text-right text-xs font-medium text-muted-foreground",
+      cellClassName: "px-4 py-3.5 text-right align-middle",
+    },
+  ];
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <h1 className="text-[26px] font-semibold tracking-tight text-foreground">Notifikasi</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Pantau aktivitas pesanan dan pembayaran terbaru di toko Anda.
-          </p>
-        </div>
+      <div>
+        <h1 className="text-[26px] font-semibold tracking-tight text-foreground">Notifikasi</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Pantau aktivitas pesanan dan pembayaran terbaru di toko Anda.
+        </p>
       </div>
 
-      <Card className="overflow-hidden">
-        <div className="flex flex-col gap-2 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-sm font-semibold text-foreground">Aktivitas terbaru</h2>
-            <p className="mt-1 text-[11px] text-muted-foreground">Maksimal 60 aktivitas terbaru dari pesanan dan pembayaran.</p>
-          </div>
-          <span className="w-fit rounded-full bg-muted px-3 py-1 text-[11px] font-medium text-muted-foreground">{activities.length} aktivitas</span>
+      <section className="space-y-3">
+        <div>
+          <h2 className="text-sm font-semibold text-foreground">Aktivitas terbaru</h2>
+          <p className="mt-1 text-xs text-muted-foreground">Riwayat aktivitas pesanan dan pembayaran.</p>
         </div>
-
-        {activities.length ? (
-          <div className="divide-y divide-border">
-            {activities.map((item) => {
-              const isOrder = item.kind === "order";
-              const Icon = isOrder ? ShoppingBag : CreditCard;
-              const attention = needsAttention(item.status);
-              return (
-                <Link key={item.id} href={item.href} className="group flex items-start gap-4 px-5 py-4 transition-colors hover:bg-muted/50">
-                  <span className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isOrder ? "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300" : "bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300"}`}>
-                    <Icon size={18} strokeWidth={1.8} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-2">
-                      <span className="text-[13px] font-semibold text-foreground">{item.title}</span>
-                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${attention ? "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300" : "bg-muted text-muted-foreground"}`}>
-                        {statusLabel[item.status] ?? item.status}
-                      </span>
-                    </span>
-                    <span className="mt-1 block text-xs text-muted-foreground">{item.description}</span>
-                    <span className="mt-2 flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                      <Clock3 size={12} /> {relativeTime(item.createdAt)} · {dateTime(item.createdAt)}
-                    </span>
-                  </span>
-                  <ArrowUpRight size={16} className="mt-1 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </Link>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="px-5 py-16 text-center">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground"><CheckCircle2 size={22} /></span>
-            <h3 className="mt-4 text-sm font-semibold text-foreground">Belum ada notifikasi</h3>
-            <p className="mt-1 text-xs text-muted-foreground">Aktivitas pesanan dan pembayaran akan muncul di sini.</p>
-            <Link href="/admin" className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-foreground hover:underline">
-              Kembali ke dashboard <PackageCheck size={13} />
-            </Link>
-          </div>
-        )}
-      </Card>
+        <AdminDataTable
+          rows={activities}
+          columns={columns}
+          page={page}
+          totalPages={totalPages}
+          totalCount={totalCount}
+          pageSize={PAGE_SIZE}
+          basePath="/admin/notifications"
+          emptyTitle="Belum ada notifikasi"
+          emptyDescription="Aktivitas pesanan dan pembayaran akan muncul di sini."
+          minWidth="900px"
+        />
+      </section>
     </div>
   );
 }
