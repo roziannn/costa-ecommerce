@@ -1,6 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
 import Link from "next/link";
-import { ArrowUpRight, Bell, CheckCircle2, Clock3, CreditCard, PackageCheck, ShoppingBag } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Clock3, CreditCard, PackageCheck, ShoppingBag } from "lucide-react";
 
 import { db } from "@/db/client";
 import { orders, payments } from "@/db/schema";
@@ -106,23 +106,14 @@ export default async function AdminNotificationsPage() {
     })),
   ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
-  const pendingCount = activities.filter((item) => needsAttention(item.status)).length;
-
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <div className="mb-2 flex items-center gap-2 text-xs font-medium text-muted-foreground">
-            <Bell size={14} /> Admin / Notifications
-          </div>
           <h1 className="text-[26px] font-semibold tracking-tight text-foreground">Notifikasi</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Pantau aktivitas pesanan dan pembayaran terbaru di toko Anda.
           </p>
-        </div>
-        <div className="rounded-xl border border-border bg-card px-4 py-3">
-          <p className="text-[11px] text-muted-foreground">Perlu diperhatikan</p>
-          <p className="mt-1 text-xl font-semibold text-foreground">{pendingCount} <span className="text-xs font-normal text-muted-foreground">aktivitas</span></p>
         </div>
       </div>
 
