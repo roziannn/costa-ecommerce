@@ -8,7 +8,6 @@ import {
   Crown,
   X,
   Check,
-  Sparkles,
   Sun,
   Moon,
   Bell,
@@ -107,22 +106,19 @@ export default function AdminShell({
 
         {!collapsed && (
           <div className="absolute bottom-0 hidden w-full px-4 pb-5 lg:block">
-            <button
-              type="button"
-              onClick={() => setPricingOpen(true)}
-              className="group relative w-full overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#343434] via-[#1e1e1e] to-[#111111] p-4 text-left shadow-[0_10px_30px_rgba(0,0,0,0.22)] transition duration-300 hover:-translate-y-0.5 hover:border-white/30 hover:shadow-[0_14px_34px_rgba(0,0,0,0.34)]"
+            <div
+              className="group relative w-full overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#343434] via-[#1e1e1e] to-[#111111] p-4 text-left shadow-[0_10px_30px_rgba(0,0,0,0.22)]"
             >
               <span className="pointer-events-none absolute -right-8 -top-12 h-28 w-28 rounded-full bg-white/10 blur-2xl transition group-hover:bg-white/15" />
               <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
               <span className="relative flex items-center justify-between gap-2">
                 <span className="flex items-center gap-2 text-xs font-semibold text-white"><Crown size={15} className="text-amber-200" /> Costa Premium</span>
-                <Sparkles size={15} className="text-white/70 transition group-hover:rotate-12 group-hover:scale-110" />
               </span>
               <span className="relative mt-2 block text-[11px] leading-relaxed text-white/65">Unlock more tools and grow your store.</span>
-              <span className="relative mt-3 flex items-center justify-between text-[11px] font-semibold text-white">
+              <button type="button" onClick={() => setPricingOpen(true)} className="relative mt-3 inline-flex h-8 items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-3 text-[11px] font-semibold text-white transition hover:border-white/35 hover:bg-white/15">
                 Explore plans <span aria-hidden="true">→</span>
-              </span>
-            </button>
+              </button>
+            </div>
           </div>
         )}
 
