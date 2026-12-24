@@ -40,7 +40,7 @@ export default async function AdminLayout({
         .where(and(eq(storeSettings.storeId, storeId), eq(storeSettings.settingKey, "admin_preferences"))).limit(1)
     : [];
   const saved = (preference?.settingValue ?? {}) as {
-    siteName?: string; logoUrl?: string; primaryColor?: string; sidebarColor?: string; accentColor?: string;
+    siteName?: string; logoUrl?: string; darkLogoUrl?: string; primaryColor?: string; sidebarColor?: string; accentColor?: string;
     menuItems?: { id: string; label: string; href: string; icon?: string }[];
   };
   const menuItems = saved.menuItems || [
@@ -73,6 +73,7 @@ export default async function AdminLayout({
   const settings = {
     siteName: saved.siteName || "Costa Commerce",
     logoUrl: saved.logoUrl || "",
+    darkLogoUrl: saved.darkLogoUrl || "",
     primaryColor: saved.primaryColor || "#171717",
     sidebarColor: saved.sidebarColor || "#ffffff",
     accentColor: saved.accentColor || "#f5f5f4",
