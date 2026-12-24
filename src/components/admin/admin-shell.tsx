@@ -6,6 +6,7 @@ import Link from "next/link";
 import {
   Search,
   Crown,
+  ArrowRight,
   X,
   Check,
   Sun,
@@ -116,7 +117,7 @@ export default function AdminShell({
               </span>
               <span className="relative mt-2 block text-[11px] leading-relaxed text-white/65">Unlock more tools and grow your store.</span>
               <button type="button" onClick={() => setPricingOpen(true)} className="relative mt-3 inline-flex h-8 items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-3 text-[11px] font-semibold text-white transition hover:border-white/35 hover:bg-white/15">
-                Explore plans <span aria-hidden="true">→</span>
+                Explore plans <ArrowRight size={13} strokeWidth={2} />
               </button>
             </div>
           </div>
