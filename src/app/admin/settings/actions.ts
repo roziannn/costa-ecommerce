@@ -10,12 +10,14 @@ import { db } from "@/db/client";
 import { stores, storeSettings } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
+import { uploadTigrisObject } from "@/lib/storage/tigris";
 
 const menuIconValues = ["LayoutDashboard", "House", "Package", "Tags", "ShoppingCart", "Users", "CreditCard", "ChartNoAxesCombined", "Settings", "Truck", "Warehouse", "FileText", "TicketPercent", "Store", "Megaphone", "Image", "Mail", "CalendarDays", "ClipboardList", "ChartPie"] as const;
 
 const schema = z.object({
   siteName: z.string().trim().min(2).max(100),
   logoUrl: z.union([z.string().url().max(1000), z.literal("")]),
+  logoFile: z.instanceof(File).optional(),
   primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   sidebarColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
@@ -44,6 +46,14 @@ export async function saveAdminSettings(formData: FormData) {
   if (!parsed.success) redirect("/admin/settings?error=validation");
 
   const data = parsed.data;
+  let logoUrl = data.logoUrl;
+  if (data.logoFile && data.logoFile.size > 0) {
+    const allowedTypes: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/avif": "avif" };
+    const extension = allowedTypes[data.logoFile.type];
+    if (!extension || data.logoFile.size > 5 * 1024 * 1024) redirect("/admin/settings?error=logo");
+    const key = `branding/${store.id}/logo-${crypto.randomUUID()}.${extension}`;
+    logoUrl = await uploadTigrisObject(key, data.logoFile.type, new Uint8Array(await data.logoFile.arrayBuffer()));
+  }
   let menuItems: { id: string; label: string; href: string; icon: typeof menuIconValues[number] }[];
   try {
     const decoded: unknown = JSON.parse(data.menuItems);
@@ -56,7 +66,7 @@ export async function saveAdminSettings(formData: FormData) {
   }
   const value = {
     siteName: data.siteName,
-    logoUrl: data.logoUrl,
+    logoUrl,
     primaryColor: data.primaryColor,
     sidebarColor: data.sidebarColor,
     accentColor: data.accentColor,
