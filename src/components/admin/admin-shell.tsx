@@ -126,6 +126,9 @@ export default function AdminShell({
           </div>
         )}
 
+
+      </aside>
+
         {pricingOpen && (
           <div
             className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
@@ -164,7 +167,6 @@ export default function AdminShell({
             </section>
           </div>
         )}
-      </aside>
 
       <div className="min-w-0">
         <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-border bg-card/95 px-5 backdrop-blur sm:px-8">
