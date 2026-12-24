@@ -33,12 +33,11 @@ const money = (amount: string | number, currency: string) =>
 const dateTime = (value: Date) =>
   new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(value);
 
-function statusClass(status: string) {
-  if (["paid", "completed"].includes(status)) return "border-emerald-200 bg-emerald-50 text-emerald-700";
-  if (["processing", "shipped"].includes(status)) return "border-sky-200 bg-sky-50 text-sky-700";
-  if (["pending"].includes(status)) return "border-amber-200 bg-amber-50 text-amber-700";
-  if (["payment_failed", "cancelled"].includes(status)) return "border-rose-200 bg-rose-50 text-rose-700";
-  return "border-border bg-muted text-muted-foreground";
+function statusVariant(status: string): "success" | "warning" | "destructive" | "secondary" {
+  if (["paid", "completed"].includes(status)) return "success";
+  if (["pending", "processing", "shipped"].includes(status)) return "warning";
+  if (["payment_failed", "cancelled"].includes(status)) return "destructive";
+  return "secondary";
 }
 
 async function getStoreId() {
@@ -99,8 +98,8 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
     { key: "items", header: "Items", render: (row) => <span className="block max-w-[220px] truncate text-xs text-muted-foreground" title={row.itemSummary}>{row.itemSummary}</span> },
     { key: "customer", header: "Ship to", render: (row) => <div><p className="text-sm text-foreground">{row.recipientName || "—"}</p><p className="text-xs text-muted-foreground">{row.city || "—"}</p></div> },
     { key: "total", header: "Total", render: (row) => <span className="font-medium tabular-nums text-foreground">{money(row.grandTotal, row.currencyCode)}</span> },
-    { key: "payment", header: "Payment", render: (row) => <span className={`inline-flex rounded-full border px-2.5 py-1 text-[11px] capitalize ${statusClass(row.paymentStatus)}`}>{row.paymentStatus.replaceAll("_", " ")}</span> },
-    { key: "status", header: "Order status", render: (row) => <span className={`inline-flex rounded-full border px-2.5 py-1 text-[11px] capitalize ${statusClass(row.status)}`}>{row.status.replaceAll("_", " ")}</span> },
+    { key: "payment", header: "Payment", render: (row) => <Badge variant={statusVariant(row.paymentStatus)} className="capitalize">{row.paymentStatus.replaceAll("_", " ")}</Badge> },
+    { key: "status", header: "Order status", render: (row) => <Badge variant={statusVariant(row.status)} className="capitalize">{row.status.replaceAll("_", " ")}</Badge> },
     { key: "created", header: "Order date", render: (row) => <span className="whitespace-nowrap text-xs text-muted-foreground">{dateTime(row.createdAt)}</span> },
     { key: "action", header: "Owner action", render: (row) => {
       const next: Record<string, { value: string; label: string }> = {
