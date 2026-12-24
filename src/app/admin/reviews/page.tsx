@@ -33,11 +33,10 @@ export default async function CustomerReviewsPage() {
 
   return <div className="space-y-6">
     <div>
-      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Customer feedback</p>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-foreground">Ulasan pelanggan</h1>
+      <h1 className="text-xl font-semibold tracking-tight text-foreground">Ulasan pelanggan</h1>
       <p className="mt-1 text-sm text-muted-foreground">Rating dan komentar dari pelanggan setelah pesanan diterima.</p>
     </div>
-    <section className="grid gap-4 sm:grid-cols-2">
+    <section className="grid gap-3 sm:grid-cols-2">
       <Card>
         <CardHeader className="pb-2"><CardDescription>Total ulasan</CardDescription><CardTitle className="text-3xl tabular-nums">{uniqueReviews.length}</CardTitle></CardHeader>
         <CardContent><p className="text-xs text-muted-foreground">Rating pesanan yang telah dikirim pelanggan</p></CardContent>
@@ -47,8 +46,8 @@ export default async function CustomerReviewsPage() {
         <CardContent><p className="text-xs text-muted-foreground">Dari seluruh rating yang masuk</p></CardContent>
       </Card>
     </section>
-    <Card className="overflow-hidden">
-      <CardHeader className="border-b px-5 py-4">
+    <Card className="overflow-hidden rounded-xl border-border/80 shadow-sm">
+      <CardHeader className="border-b border-border/70 bg-muted/20 px-5 py-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <CardTitle className="text-base">Semua ulasan</CardTitle>
@@ -60,7 +59,7 @@ export default async function CustomerReviewsPage() {
       {uniqueReviews.length ? (
         <CardContent className="divide-y p-0">
           {uniqueReviews.map((review) => (
-            <article key={review.id} className="flex flex-col gap-4 px-5 py-5 sm:px-6 sm:py-6">
+            <article key={review.id} className="flex flex-col gap-4 px-5 py-5 transition-colors hover:bg-muted/10 sm:px-6">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 flex-1 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
@@ -79,7 +78,7 @@ export default async function CustomerReviewsPage() {
                     <span>{new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(review.createdAt)}</span>
                   </div>
                 </div>
-                <a href="/admin/orders" className="inline-flex w-fit shrink-0 items-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground">
+                <a href="/admin/orders" className="inline-flex h-9 w-fit shrink-0 items-center gap-2 rounded-lg border border-border bg-background px-3.5 text-xs font-medium text-foreground shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground">
                   <MessageSquareText size={14}/> Lihat pesanan
                 </a>
               </div>
