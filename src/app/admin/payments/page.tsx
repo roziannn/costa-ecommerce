@@ -31,18 +31,17 @@ const dateTime = (value: Date | null) => value
   ? new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(value)
   : "—";
 
-function statusStyle(status: string) {
+function statusVariant(status: string): "success" | "warning" | "destructive" | "secondary" {
   switch (status.toLowerCase()) {
     case "paid": case "succeeded": case "success": case "completed":
-      return "border-emerald-200 bg-emerald-50 text-emerald-700";
+      return "success";
     case "pending": case "processing": case "requires_action":
-      return "border-amber-200 bg-amber-50 text-amber-700";
+      return "warning";
     case "failed": case "expired": case "cancelled":
-      return "border-rose-200 bg-rose-50 text-rose-700";
+      return "destructive";
     case "refunded": case "partially_refunded":
-      return "border-violet-200 bg-violet-50 text-violet-700";
     default:
-      return "border-border bg-muted text-muted-foreground";
+      return "secondary";
   }
 }
 
@@ -71,7 +70,7 @@ const columns: AdminTableColumn<PaymentRow>[] = [
   },
   {
     key: "status", header: "Status",
-    render: (row) => <span className={`inline-flex rounded-full border px-2.5 py-1 text-[11px] font-medium capitalize ${statusStyle(row.status)}`}>{row.status.replaceAll("_", " ")}</span>,
+    render: (row) => <Badge variant={statusVariant(row.status)} className="capitalize">{row.status.replaceAll("_", " ")}</Badge>,
   },
   {
     key: "paidAt", header: "Paid at",
