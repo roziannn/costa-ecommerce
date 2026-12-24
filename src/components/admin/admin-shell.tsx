@@ -7,6 +7,7 @@ import {
   Search,
   Crown,
   ArrowRight,
+  ChevronRight,
   X,
   Check,
   Sun,
@@ -37,6 +38,19 @@ export default function AdminShell({
   const [darkMode, setDarkMode] = useState(false);
   const [pricingOpen, setPricingOpen] = useState(false);
   const pathname = usePathname();
+  const breadcrumbItems = (() => {
+    const segments = pathname.split("/").filter(Boolean).slice(1);
+    const items = [{ label: "Overview", href: "/admin" }];
+    let href = "/admin";
+    for (const segment of segments) {
+      href += `/${segment}`;
+      const menuItem = settings.menuItems.find((item) => item.href === href);
+      const isRecordId = /^[0-9a-f-]{16,}$/i.test(segment) || /^\\d+$/.test(segment);
+      const label = menuItem?.label ?? (isRecordId ? "Details" : segment.replace(/[-_]/g, " ").replace(/\\b\\w/g, (char) => char.toUpperCase()));
+      items.push({ label, href });
+    }
+    return items;
+  })();
 
   useEffect(() => {
     setDarkMode(document.documentElement.classList.contains("dark"));
@@ -166,19 +180,35 @@ export default function AdminShell({
         )}
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-border bg-card/95 px-5 backdrop-blur sm:px-8">
-          <div className="relative w-full max-w-[280px]">
+        <header className="sticky top-0 z-30 grid h-[72px] grid-cols-[minmax(0,1fr)_minmax(220px,400px)_minmax(0,1fr)] items-center gap-4 border-b border-border bg-card/95 px-5 backdrop-blur sm:px-8">
+          <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1 overflow-hidden text-[12px]">
+            {breadcrumbItems.map((item, index) => {
+              const current = index === breadcrumbItems.length - 1;
+              return (
+                <span key={item.href} className="flex min-w-0 shrink-0 items-center gap-1">
+                  {index > 0 && <ChevronRight size={13} className="shrink-0 text-muted-foreground/60" />}
+                  {current ? (
+                    <span aria-current="page" className="truncate font-semibold text-foreground">{item.label}</span>
+                  ) : (
+                    <Link href={item.href} className="truncate text-muted-foreground transition-colors hover:text-foreground">{item.label}</Link>
+                  )}
+                </span>
+              );
+            })}
+          </nav>
+
+          <div className="relative w-full">
             <Search size={16} strokeWidth={1.8} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               type="search"
               placeholder="Search anything..."
               aria-label="Search admin"
-              className="h-10 w-full rounded-full border border-input bg-muted pl-10 pr-14 text-[13px] text-popover-foreground outline-none transition placeholder:text-slate-400 focus:border-stone-400 focus:bg-background focus:ring-2 focus:ring-stone-200"
+              className="h-10 w-full rounded-full border border-input bg-muted pl-10 pr-14 text-[13px] text-popover-foreground outline-none transition placeholder:text-muted-foreground focus:border-stone-400 focus:bg-background focus:ring-2 focus:ring-stone-200"
             />
-            <kbd className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md border border-border bg-background px-1.5 py-0.5 text-[11px] font-medium text-slate-400">⌘K</kbd>
+            <kbd className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md border border-border bg-background px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">⌘K</kbd>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center justify-end gap-2.5">
             <button type="button" onClick={toggleTheme} aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"} title={darkMode ? "Light mode" : "Dark mode"} className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-accent-foreground">
               {darkMode ? <Sun size={17} strokeWidth={1.8} /> : <Moon size={17} strokeWidth={1.8} />}
             </button>
