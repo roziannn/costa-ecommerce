@@ -47,7 +47,7 @@ export default function AdminShell({
   return (
     <div
       className="admin-theme min-h-screen bg-muted font-sans text-[13px] text-foreground lg:grid"
-      style={{ gridTemplateColumns: collapsed ? "76px minmax(0, 1fr)" : "248px minmax(0, 1fr)", "--primary": settings.primaryColor, "--ring": darkMode ? "#94a3b8" : settings.primaryColor, "--accent": darkMode ? "#223149" : settings.accentColor, "--sidebar-background": darkMode ? "#111c2e" : settings.sidebarColor } as React.CSSProperties}
+      style={{ gridTemplateColumns: collapsed ? "76px minmax(0, 1fr)" : "248px minmax(0, 1fr)", "--primary": settings.primaryColor, "--ring": darkMode ? "#94a3b8" : settings.primaryColor, "--accent": darkMode ? "#303030" : settings.accentColor, "--sidebar-background": darkMode ? "#151515" : settings.sidebarColor } as React.CSSProperties}
     >
       <aside className="relative border-b border-border bg-[var(--sidebar-background)] lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r">
         <div className={`flex h-[72px] items-center border-b border-border ${collapsed ? "justify-center px-2" : "justify-between px-5"}`}>
