@@ -10,7 +10,7 @@ import SettingsForm, { type MenuIcon } from "./settings-form";
 import AdminToast from "@/components/admin/admin-toast";
 
 type Preferences = {
-  siteName?: string; logoUrl?: string; primaryColor?: string; sidebarColor?: string; accentColor?: string;
+  siteName?: string; logoUrl?: string; darkLogoUrl?: string; primaryColor?: string; sidebarColor?: string; accentColor?: string;
   menuItems?: { id: string; label: string; href: string; icon?: MenuIcon }[];
   whatsappNumber?: string; instagramUrl?: string; tiktokUrl?: string; facebookUrl?: string; youtubeUrl?: string; contactEmail?: string;
 };
@@ -33,6 +33,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const settings = {
     siteName: saved.siteName || "Costa Commerce",
     logoUrl: saved.logoUrl || "",
+    darkLogoUrl: saved.darkLogoUrl || "",
     primaryColor: saved.primaryColor || "#171717",
     sidebarColor: saved.sidebarColor || "#ffffff",
     accentColor: saved.accentColor || "#f5f5f4",
