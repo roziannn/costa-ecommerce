@@ -121,9 +121,9 @@ export default function AdminShell({
             <button type="button" onClick={toggleTheme} aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"} title={darkMode ? "Light mode" : "Dark mode"} className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-accent-foreground">
               {darkMode ? <Sun size={17} strokeWidth={1.8} /> : <Moon size={17} strokeWidth={1.8} />}
             </button>
-            <button type="button" aria-label="Notifications" className="relative flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground">
+            <Link href="/admin/notifications" aria-label="Notifications" title="Notifications" aria-current={pathname === "/admin/notifications" ? "page" : undefined} className={`relative flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background transition-colors hover:bg-accent hover:text-accent-foreground ${pathname === "/admin/notifications" ? "text-foreground ring-2 ring-ring/20" : "text-muted-foreground"}`}>
               <Bell size={17} strokeWidth={1.8} />
-            </button>
+            </Link>
             <div className="relative ml-1">
               <button
                 type="button"
