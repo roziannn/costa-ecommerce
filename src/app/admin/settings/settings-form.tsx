@@ -61,23 +61,25 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
       <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
         <h2 className="text-sm font-semibold text-foreground">Website branding</h2>
         <p className="mt-1 text-xs text-muted-foreground">Atur identitas yang tampil di website dan area admin.</p>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        <div className="mt-5 space-y-5">
           <Field label="Website name" name="siteName" defaultValue={settings.siteName} />
-          <div className="grid gap-2">
-            <input type="hidden" name="logoUrl" defaultValue={settings.logoUrl || ""} />
-            <label className="grid gap-2 text-xs font-medium text-foreground">Logo light mode
-              <input name="logoFile" type="file" accept="image/png,image/jpeg,image/webp,image/avif" className="h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1 file:text-xs file:font-medium" onChange={(event) => { const file = event.target.files?.[0]; if (file) setLogoPreview(URL.createObjectURL(file)); }} />
-              <span className="text-[11px] font-normal text-muted-foreground">Logo untuk tampilan terang. PNG, JPG, WebP, atau AVIF, maksimal 5 MB.</span>
-            </label>
-            {logoPreview && <div className="flex h-20 items-center rounded-xl border border-border bg-white p-3"><img src={logoPreview} alt="Light mode logo preview" className="max-h-14 max-w-48 object-contain object-left" /></div>}
-          </div>
-          <div className="grid gap-2">
-            <input type="hidden" name="darkLogoUrl" defaultValue={settings.darkLogoUrl || ""} />
-            <label className="grid gap-2 text-xs font-medium text-foreground">Logo dark mode
-              <input name="darkLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/avif" className="h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1 file:text-xs file:font-medium" onChange={(event) => { const file = event.target.files?.[0]; if (file) setDarkLogoPreview(URL.createObjectURL(file)); }} />
-              <span className="text-[11px] font-normal text-muted-foreground">Logo untuk tampilan gelap. Disarankan menggunakan logo putih transparan. Maksimal 5 MB.</span>
-            </label>
-            {darkLogoPreview && <div className="flex h-20 items-center rounded-xl border border-border bg-[#1b1b1b] p-3"><img src={darkLogoPreview} alt="Dark mode logo preview" className="max-h-14 max-w-48 object-contain object-left" /></div>}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid content-start gap-2">
+              <input type="hidden" name="logoUrl" defaultValue={settings.logoUrl || ""} />
+              <label className="grid gap-2 text-xs font-medium text-foreground">Logo light mode
+                <input name="logoFile" type="file" accept="image/png,image/jpeg,image/webp,image/avif" className="h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1 file:text-xs file:font-medium" onChange={(event) => { const file = event.target.files?.[0]; if (file) setLogoPreview(URL.createObjectURL(file)); }} />
+                <span className="text-[11px] font-normal text-muted-foreground">Logo untuk tampilan terang. PNG, JPG, WebP, atau AVIF, maksimal 5 MB.</span>
+              </label>
+              {logoPreview && <div className="flex h-20 items-center rounded-xl border border-border bg-white p-3"><img src={logoPreview} alt="Light mode logo preview" className="max-h-14 max-w-48 object-contain object-left" /></div>}
+            </div>
+            <div className="grid content-start gap-2">
+              <input type="hidden" name="darkLogoUrl" defaultValue={settings.darkLogoUrl || ""} />
+              <label className="grid gap-2 text-xs font-medium text-foreground">Logo dark mode
+                <input name="darkLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/avif" className="h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1 file:text-xs file:font-medium" onChange={(event) => { const file = event.target.files?.[0]; if (file) setDarkLogoPreview(URL.createObjectURL(file)); }} />
+                <span className="text-[11px] font-normal text-muted-foreground">Logo untuk tampilan gelap. Disarankan menggunakan logo putih transparan. Maksimal 5 MB.</span>
+              </label>
+              {darkLogoPreview && <div className="flex h-20 items-center rounded-xl border border-border bg-[#1b1b1b] p-3"><img src={darkLogoPreview} alt="Dark mode logo preview" className="max-h-14 max-w-48 object-contain object-left" /></div>}
+            </div>
           </div>
         </div>
       </section>
