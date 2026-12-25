@@ -266,3 +266,38 @@ button, input, textarea, select {
     grid-row: 1;
   }
 }
+
+/* Costa admin action sizing: one readable label size and one standard action height. */
+.admin-theme button {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.admin-theme button:not([aria-label]):not([title]):not([class*="absolute"]):is(
+  [class*="bg-"],
+  [class*="border"],
+  [class*="inline-flex"]
+) {
+  box-sizing: border-box;
+  height: 36px !important;
+  min-height: 36px;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 14px;
+  padding-right: 14px;
+  border-radius: 8px;
+}
+
+.admin-theme a[class*="inline-flex"][class*="h-"]:not([aria-label]) {
+  box-sizing: border-box;
+  height: 36px !important;
+  min-height: 36px;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  border-radius: 8px;
+}
+
