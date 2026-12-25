@@ -2,7 +2,7 @@ import Link from "next/link";
 import { and, desc, eq } from "drizzle-orm";
 import { getCustomerSession } from "@/lib/auth/customer-session";
 import { redirect } from "next/navigation";
-import { ArrowLeft, Eye, Package, PackageCheck, ReceiptText } from "lucide-react";
+import { ArrowLeft, Eye, Package, ReceiptText } from "lucide-react";
 import { db } from "@/db/client";
 import { orderItems, orderRatings, orders, payments, stores } from "@/db/schema";
 import StorefrontNavbar from "@/components/storefront/storefront-navbar";
