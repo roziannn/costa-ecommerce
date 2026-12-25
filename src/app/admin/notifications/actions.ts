@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { auth } from "@clerk/nextjs/server";
 
@@ -32,10 +32,13 @@ export async function retryOrderEmailNotification(formData: FormData) {
   }).where(and(
     eq(orderEmailNotifications.id, notificationId),
     eq(orderEmailNotifications.storeId, storeId),
-    eq(orderEmailNotifications.status, "failed"),
+    or(
+      eq(orderEmailNotifications.status, "failed"),
+      eq(orderEmailNotifications.status, "queued"),
+    ),
   )).returning({ id: orderEmailNotifications.id });
 
-  if (!queued) throw new Error("Notifikasi tidak ditemukan atau tidak berstatus gagal.");
+  if (!queued) throw new Error("Notifikasi tidak ditemukan atau tidak dapat dikirim ulang.");
   await dispatchOrderEmailNotification(queued.id);
   revalidatePath("/admin/notifications");
 }
