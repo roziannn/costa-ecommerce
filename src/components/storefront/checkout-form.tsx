@@ -96,6 +96,28 @@ export type CheckoutFormData = { name: string; email: string; phone: string; add
 type SavedAddress = { id:string; label:string; recipientName:string; phone:string; addressLine:string; city:string; district:string; province:string; postalCode:string|null; isDefault:boolean };
 const isAddressComplete = (address: SavedAddress) => Boolean(address.recipientName?.trim() && address.phone?.trim() && address.addressLine?.trim() && address.city?.trim() && address.district?.trim() && address.province?.trim() && address.postalCode?.trim());
 
+const normalizeRegionName = (value: string) => value
+  .normalize("NFD")
+  .replace(/[\\u0300-\\u036f]/g, "")
+  .toLocaleLowerCase("id")
+  .replace(/\\b(kabupaten|kab|kota|kecamatan|kec)\\b/g, "")
+  .replace(/[^a-z0-9]/g, "");
+
+const normalizePostalCode = (value: string | null | undefined) => (value ?? "").replace(/\\D/g, "");
+
+function matchesSavedDestination(item: ShippingDestination, address: SavedAddress) {
+  const itemCity = normalizeRegionName(item.city_name ?? "");
+  const savedCity = normalizeRegionName(address.city);
+  const itemDistrict = normalizeRegionName(item.district_name ?? "");
+  const savedDistrict = normalizeRegionName(address.district);
+  const itemPostalCode = normalizePostalCode(item.zip_code ?? item.postal_code);
+  const savedPostalCode = normalizePostalCode(address.postalCode);
+
+  return Boolean(
+    item.id ?? item.destination_id
+  ) && itemCity === savedCity && itemDistrict === savedDistrict && itemPostalCode === savedPostalCode;
+}
+
 export default function CheckoutForm({ onShippingDestinationChange, onFormChange, onProfileIncompleteChange, accountProfile }: { onShippingDestinationChange?: (destination: ShippingDestination | null) => void; onFormChange?: (data: CheckoutFormData) => void; onProfileIncompleteChange?: (incomplete: boolean) => void; accountProfile?: { name: string; email: string } | null }) {
   const [form, setForm] = useState({ name: accountProfile?.name ?? "", email: accountProfile?.email ?? "", phone: "", address: "", postalCode: "", notes: "", addressId: "" });
   const [provinces, setProvinces] = useState<Region[]>([]);
@@ -129,15 +151,7 @@ export default function CheckoutForm({ onShippingDestinationChange, onFormChange
         if (!a) return;
         setSelectedAddressId(a.id);
         setForm(current => ({...current,name:a.recipientName,email:accountProfile.email,phone:a.phone,address:a.addressLine,postalCode:a.postalCode??"",addressId:a.id,notes:current.notes}));
-        const keyword = `${a.district} ${a.city}`;
-        const response = await fetch(`/api/shipping/destinations?search=${encodeURIComponent(keyword)}`);
-        const result = await response.json() as DestinationResponse;
-        if (!response.ok) throw new Error(result.message || "Tujuan pengiriman gagal dimuat.");
-        const items = result.data ?? [];
-        const match = items.find(item => (item.subdistrict_name ?? "").toLocaleLowerCase("id") === a.district.toLocaleLowerCase("id") && String(item.zip_code ?? item.postal_code ?? "") === String(a.postalCode ?? ""))
-          ?? items.find(item => (item.subdistrict_name ?? "").toLocaleLowerCase("id") === a.district.toLocaleLowerCase("id"));
-        if (match) { setShippingDestination(match); onShippingDestinationChange?.(match); }
-        else setApiError("Tujuan pengiriman untuk alamat utama tidak ditemukan. Perbarui alamat di halaman profil.");
+        // Destination is resolved after the saved province, city, and district are loaded below.
       })
       .catch(() => { if (active) { setProfileIncomplete(true); onProfileIncompleteChange?.(true); } })
       .finally(() => { if (active) setProfileLoading(false); });
@@ -190,38 +204,70 @@ export default function CheckoutForm({ onShippingDestinationChange, onFormChange
     setShippingDestination(null);
     setShippingDestinations([]);
     onShippingDestinationChange?.(null);
-    if (!district || !regency || !province) { setLoadingShippingDestinations(false); return; }
+    if (!district || !regency || !province) {
+      setLoadingShippingDestinations(false);
+      return;
+    }
+
     const controller = new AbortController();
     setLoadingShippingDestinations(true);
-    const keyword = `${district.name} ${regency.name}`;
-    fetch(`/api/shipping/destinations?search=${encodeURIComponent(keyword)}`, { signal: controller.signal })
-      .then(async (response) => {
+    setApiError("");
+
+    const searchTerms = savedAddress
+      ? [savedAddress.postalCode, `${savedAddress.district} ${savedAddress.city}`].filter((value): value is string => Boolean(value?.trim()))
+      : [`${district.name} ${regency.name}`];
+
+    (async () => {
+      const allItems = new Map<string, ShippingDestination>();
+      for (const term of [...new Set(searchTerms)]) {
+        const response = await fetch(`/api/shipping/destinations?search=${encodeURIComponent(term)}`, { signal: controller.signal });
         const result = await response.json() as DestinationResponse;
         if (!response.ok) throw new Error(result.message || "Tujuan pengiriman gagal dimuat.");
-        return result.data ?? [];
-      })
-      .then((items) => {
-        const normalizedCity = regency.name.toLocaleLowerCase("id");
-        const normalizedDistrict = district.name.toLocaleLowerCase("id");
-        const matches = items.filter((item) => {
-          const city = (item.city_name ?? "").toLocaleLowerCase("id");
-          const kecamatan = (item.district_name ?? "").toLocaleLowerCase("id");
-          return (!city || city.includes(normalizedCity) || normalizedCity.includes(city))
-            && (!kecamatan || kecamatan.includes(normalizedDistrict) || normalizedDistrict.includes(kecamatan));
-        });
-        setShippingDestinations(matches);
-        const savedDestination = savedAddress && matches.find(item =>
-          (item.subdistrict_name ?? "").toLocaleLowerCase("id") === savedAddress.district.toLocaleLowerCase("id")
-          && String(item.zip_code ?? item.postal_code ?? "") === String(savedAddress.postalCode ?? "")
-        );
-        if (savedDestination) { setShippingDestination(savedDestination); onShippingDestinationChange?.(savedDestination); }
-        if (!matches.length) setApiError("Kelurahan tujuan tidak ditemukan di RajaOngkir. Periksa kecamatan dan kabupaten/kota yang dipilih.");
-        else setApiError("");
-      })
+        for (const [index, item] of (result.data ?? []).entries()) {
+          const id = item.id ?? item.destination_id;
+          const key = id ? String(id) : `${item.subdistrict_name ?? item.label ?? item.name ?? ""}-${item.zip_code ?? item.postal_code ?? ""}-${index}`;
+          allItems.set(key, item);
+        }
+        if (savedAddress && [...allItems.values()].some(item => matchesSavedDestination(item, savedAddress))) break;
+      }
+
+      if (controller.signal.aborted) return;
+      const items = [...allItems.values()];
+      const normalize = normalizeRegionName;
+      const matches = items.filter(item =>
+        normalize(item.city_name ?? "") === normalize(regency.name)
+        && normalize(item.district_name ?? "") === normalize(district.name)
+        && (savedAddress ? matchesSavedDestination(item, savedAddress) : true)
+      );
+      setShippingDestinations(matches);
+
+      const savedDestination = savedAddress
+        ? matches.find(item => matchesSavedDestination(item, savedAddress)) ?? null
+        : null;
+
+      if (savedAddress) {
+        if (savedDestination) {
+          setShippingDestination(savedDestination);
+          onShippingDestinationChange?.(savedDestination);
+          setApiError("");
+        } else {
+          setApiError("Tujuan pengiriman belum cocok dengan kecamatan dan kode pos alamat tersimpan. Periksa kembali alamat atau kode pos di profil.");
+        }
+      } else if (!matches.length) {
+        setApiError("Tujuan pengiriman tidak ditemukan untuk kecamatan dan kabupaten/kota ini.");
+      } else {
+        setApiError("");
+      }
+    })()
       .catch((error: unknown) => {
-        if (error instanceof Error && error.name !== "AbortError") setApiError("Tujuan pengiriman RajaOngkir gagal dimuat. Coba pilih ulang kecamatan.");
+        if (error instanceof Error && error.name !== "AbortError" && !controller.signal.aborted) {
+          setApiError(error.message || "Tujuan pengiriman RajaOngkir gagal dimuat.");
+        }
       })
-      .finally(() => { if (!controller.signal.aborted) setLoadingShippingDestinations(false); });
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadingShippingDestinations(false);
+      });
+
     return () => controller.abort();
   }, [district, regency, province, savedAddresses, selectedAddressId, onShippingDestinationChange]);
 
