@@ -222,6 +222,7 @@ export default function CheckoutForm({ onShippingDestinationChange, onFormChange
       for (const term of [...new Set(searchTerms)]) {
         const response = await fetch(`/api/shipping/destinations?search=${encodeURIComponent(term)}`, { signal: controller.signal });
         const result = await response.json() as DestinationResponse;
+        if (response.status === 404) continue;
         if (!response.ok) throw new Error(result.message || "Tujuan pengiriman gagal dimuat.");
         for (const [index, item] of (result.data ?? []).entries()) {
           const id = item.id ?? item.destination_id;
