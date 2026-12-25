@@ -218,11 +218,11 @@ function reviveRow(tableName: string, raw: Record<string, unknown>, storeId: str
   return row;
 }
 
-function validateRows(payload: any): asserts payload is { format: string; version: number; store: { slug: string }; tables: BackupTables } {
+function validateRows(payload: any): asserts payload is { format: string; version: number; store: { slug: string; name: string; defaultCurrency: string; timezone: string }; tables: BackupTables } {
   if (!payload || payload.format !== "costa-commerce-store-backup" || payload.version !== 1) {
     throw new Error("Format backup tidak dikenali atau versinya tidak didukung.");
   }
-  if (!payload.store || typeof payload.store.slug !== "string" || !payload.tables || typeof payload.tables !== "object") {
+  if (!payload.store || typeof payload.store.slug !== "string" || typeof payload.store.name !== "string" || typeof payload.store.defaultCurrency !== "string" || typeof payload.store.timezone !== "string" || !payload.tables || typeof payload.tables !== "object") {
     throw new Error("Struktur file backup tidak lengkap.");
   }
 
@@ -274,10 +274,6 @@ export async function restoreStoreBackup(payload: unknown, store: { id: string; 
 
   const totalRows = [...directTableNames, ...childRelations.map((relation) => relation.table)]
     .reduce((sum, name) => sum + payload.tables[name].length, 0);
-
-  if (typeof payload.store.name !== "string" || typeof payload.store.defaultCurrency !== "string" || typeof payload.store.timezone !== "string") {
-    throw new Error("Informasi store pada backup tidak lengkap.");
-  }
 
   await db.transaction(async (tx) => {
     const storeTable = getTable("stores");
