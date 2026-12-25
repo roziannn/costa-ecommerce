@@ -1,10 +1,13 @@
-import { count, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq } from "drizzle-orm";
 import Link from "next/link";
-import { ArrowUpRight, Clock3, CreditCard, ShoppingBag } from "lucide-react";
+import { ArrowUpRight, Clock3, CreditCard, Mail, ShoppingBag } from "lucide-react";
+import { auth } from "@clerk/nextjs/server";
+import { redirect } from "next/navigation";
 
 import { db } from "@/db/client";
-import { orderEmailNotifications, orders, payments } from "@/db/schema";
+import { orderEmailNotifications, orders, payments, stores } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
+import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import AdminDataTable, { type AdminTableColumn } from "@/components/admin/admin-data-table";
 import { retryOrderEmailNotification } from "./actions";
 
@@ -21,6 +24,17 @@ type Activity = {
 type SearchParams = Promise<{ page?: string }>;
 
 const PAGE_SIZE = 10;
+
+async function getStoreId() {
+  const demoSession = await getDemoAdminSession();
+  const { userId } = demoSession ? { userId: null } : await auth();
+  if (userId) return (await requireStorePermission("payments.manage")).store.id;
+  if (!demoSession) redirect("/admin-login");
+  const [store] = await db.select({ id: stores.id }).from(stores)
+    .where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
+  if (!store) throw new Error("Store not found.");
+  return store.id;
+}
 
 const dateTime = (value: Date) =>
   new Intl.DateTimeFormat("id-ID", {
@@ -60,17 +74,14 @@ const needsAttention = (status: string) =>
   ["pending", "payment_failed", "failed", "expired"].includes(status);
 
 export default async function AdminNotificationsPage({ searchParams }: { searchParams: SearchParams }) {
-  const [{ store }, params] = await Promise.all([
-    requireStorePermission("payments.manage"),
-    searchParams,
-  ]);
+  const [storeId, params] = await Promise.all([getStoreId(), searchParams]);
   const page = Math.max(1, Number(params.page) || 1);
   const offset = (page - 1) * PAGE_SIZE;
   const fetchLimit = offset + PAGE_SIZE;
 
   const [orderCountRows, paymentCountRows, recentOrders, recentPayments, emailNotifications] = await Promise.all([
-    db.select({ value: count() }).from(orders).where(eq(orders.storeId, store.id)),
-    db.select({ value: count() }).from(payments).where(eq(payments.storeId, store.id)),
+    db.select({ value: count() }).from(orders).where(eq(orders.storeId, storeId)),
+    db.select({ value: count() }).from(payments).where(eq(payments.storeId, storeId)),
     db.select({
       id: orders.id,
       orderNumber: orders.orderNumber,
@@ -79,7 +90,7 @@ export default async function AdminNotificationsPage({ searchParams }: { searchP
       createdAt: orders.createdAt,
     })
       .from(orders)
-      .where(eq(orders.storeId, store.id))
+      .where(eq(orders.storeId, storeId))
       .orderBy(desc(orders.createdAt))
       .limit(fetchLimit),
     db.select({
@@ -92,7 +103,7 @@ export default async function AdminNotificationsPage({ searchParams }: { searchP
     })
       .from(payments)
       .innerJoin(orders, eq(payments.orderId, orders.id))
-      .where(eq(payments.storeId, store.id))
+      .where(eq(payments.storeId, storeId))
       .orderBy(desc(payments.createdAt))
       .limit(fetchLimit),
     db.select({
@@ -108,7 +119,7 @@ export default async function AdminNotificationsPage({ searchParams }: { searchP
       sentAt: orderEmailNotifications.sentAt,
     }).from(orderEmailNotifications)
       .innerJoin(orders, eq(orders.id, orderEmailNotifications.orderId))
-      .where(eq(orderEmailNotifications.storeId, store.id))
+      .where(eq(orderEmailNotifications.storeId, storeId))
       .orderBy(desc(orderEmailNotifications.createdAt))
       .limit(12),
   ]);
