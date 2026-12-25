@@ -27,7 +27,7 @@ function parse(form: FormData) {
   const startRaw = noExpiry ? "" : String(form.get("startsAt") ?? "").trim();
   const endRaw = noExpiry ? "" : String(form.get("endsAt") ?? "").trim();
   const usageRaw = String(form.get("usageLimit") ?? "").trim();
-  const parseRupiah = (raw: string) => raw ? Number(raw.replace(/\\D/g, "")) : null;
+  const parseRupiah = (raw: string) => raw ? Number(raw.replace(/\D/g, "")) : null;
   const minOrderAmount = parseRupiah(minRaw);
   const maxOrderAmount = parseRupiah(maxRaw);
   const startsAt = startRaw ? new Date(startRaw) : null;
