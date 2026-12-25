@@ -43,9 +43,9 @@ const dateTime = (value: Date) =>
   new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(value);
 
 function statusVariant(status: string): "success" | "warning" | "destructive" | "secondary" {
-  if (["paid", "completed"].includes(status)) return "success";
-  if (["pending", "processing", "shipped"].includes(status)) return "warning";
-  if (["payment_failed", "cancelled"].includes(status)) return "destructive";
+  if (["paid", "completed", "refunded"].includes(status)) return "success";
+  if (["pending", "processing", "shipped", "refund_pending"].includes(status)) return "warning";
+  if (["payment_failed", "cancelled", "refund_failed"].includes(status)) return "destructive";
   return "secondary";
 }
 
@@ -166,7 +166,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
       <div className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-sm font-semibold text-foreground">Order list</h2><p className="mt-1 text-xs text-muted-foreground">Successful payments appear here automatically and can be processed by the owner.</p></div>
         <form className="flex items-center gap-2">{query && <input type="hidden" name="q" value={query}/>}<label htmlFor="order-status" className="text-xs text-muted-foreground">Status</label><select id="order-status" name="status" defaultValue={status} className="h-9 rounded-md border border-input bg-background px-3 text-xs text-foreground"><option value="">All statuses</option>{allowedStatuses.map((value) => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}</select><button className="h-9 rounded-md border border-input bg-background px-3 text-xs font-medium text-foreground hover:bg-muted">Apply</button></form>
       </div>
-      <AdminDataTable rows={rows} columns={columns} page={page} totalPages={totalPages} totalCount={totalCount} pageSize={pageSize} basePath="/admin/orders" query={query} status={status} emptyTitle="No orders yet" emptyDescription="Orders will appear here when customers complete checkout." minWidth="1250px"/>
+      <AdminDataTable rows={rows} columns={columns} page={page} totalPages={totalPages} totalCount={totalCount} pageSize={pageSize} basePath="/admin/orders" query={query} status={status} emptyTitle="No orders yet" emptyDescription="Orders will appear here when customers complete checkout." minWidth="1380px"/>
     </section>
   </div>;
 }
