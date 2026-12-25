@@ -1,4 +1,4 @@
-import { and, eq, inArray, getTableColumns } from "drizzle-orm";
+import { eq, inArray, getTableColumns } from "drizzle-orm";
 import * as schema from "@/db/schema";
 import { db } from "@/db/client";
 
@@ -121,7 +121,7 @@ export async function createStoreBackup(store: { id: string; slug: string; name:
   };
 }
 
-function reviveRow(tableName: string, raw: Record<string, unknown>, storeId: string) {
+function reviveRow(tableName: string, raw: Record<string, unknown>, storeId: string, existingUserIds: Set<string>) {
   const table = getTable(tableName);
   const columns = getTableColumns(table) as Record<string, any>;
   const row: Record<string, unknown> = {};
@@ -139,7 +139,7 @@ function reviveRow(tableName: string, raw: Record<string, unknown>, storeId: str
   }
 
   if (columns.storeId) row.storeId = storeId;
-  if (tableName === "customers" && "userId" in row) row.userId = null;
+  if (tableName === "customers" && typeof row.userId === "string" && !existingUserIds.has(row.userId)) row.userId = null;
   if (typeof row.id !== "string") throw new Error(`Invalid row identifier in ${tableName}.`);
   return row;
 }
@@ -179,6 +179,15 @@ export async function restoreStoreBackup(payload: unknown, store: { id: string; 
     .reduce((sum, name) => sum + payload.tables[name].length, 0);
 
   await db.transaction(async (tx) => {
+    const userIds = payload.tables.customers
+      .map((row) => row.userId)
+      .filter((id): id is string => typeof id === "string");
+    const userTable = getTable("users");
+    const existingUserRows = userIds.length
+      ? await tx.select({ id: userTable.id }).from(userTable).where(inArray(userTable.id, userIds))
+      : [];
+    const existingUserIds = new Set(existingUserRows.map((row: { id: string }) => row.id));
+
     for (const relation of deleteChildRelations) {
       const parent = getTable(relation.parent);
       const parentColumns = getTableColumns(parent);
@@ -201,7 +210,7 @@ export async function restoreStoreBackup(payload: unknown, store: { id: string; 
       const rawRows = payload.tables[tableName as TableName];
       if (!rawRows.length) continue;
       const table = getTable(tableName);
-      const rows = rawRows.map((row) => reviveRow(tableName, row, store.id));
+      const rows = rawRows.map((row) => reviveRow(tableName, row, store.id, existingUserIds));
       for (let offset = 0; offset < rows.length; offset += 250) {
         await tx.insert(table).values(rows.slice(offset, offset + 250) as any);
       }
