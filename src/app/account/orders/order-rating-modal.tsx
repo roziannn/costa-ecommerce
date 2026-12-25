@@ -3,12 +3,14 @@
 import { useState, useTransition } from "react";
 import { Star, X } from "lucide-react";
 import { submitOrderRating } from "./actions";
+import AccountActionToast from "./account-action-toast";
 
 export default function OrderRatingModal({ orderId, initialRating }: { orderId: string; initialRating?: number | null }) {
   const [open, setOpen] = useState(false);
   const [rating, setRating] = useState(initialRating ?? 5);
   const [comment, setComment] = useState("");
   const [error, setError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
   const [submitted, setSubmitted] = useState(Boolean(initialRating));
   const [pending, startTransition] = useTransition();
 
@@ -19,6 +21,7 @@ export default function OrderRatingModal({ orderId, initialRating }: { orderId: 
         await submitOrderRating(orderId, rating, comment);
         setSubmitted(true);
         setOpen(false);
+        setSuccessMessage("Terima kasih! Rating pesanan berhasil dikirim.");
       } catch (err) {
         setError(err instanceof Error ? err.message : "Rating gagal dikirim. Coba lagi.");
       }
@@ -46,6 +49,7 @@ export default function OrderRatingModal({ orderId, initialRating }: { orderId: 
           </section>
         </div>
       )}
+      {successMessage && <AccountActionToast message={successMessage}/>}
     </>
   );
 }
