@@ -5,6 +5,7 @@ import { db } from "@/db/client";
 import { orderStatusHistories, orders, paymentTransactions, payments } from "@/db/schema";
 import { settleOrderInventory, releaseOrderVoucher } from "@/lib/orders/transaction-inventory";
 import { verifyDokuNotification } from "@/lib/payments/doku";
+import { dispatchOrderEmailNotification, queueOrderEmailNotification } from "@/lib/notifications/order-email";
 
 export const runtime = "nodejs";
 
@@ -59,7 +60,9 @@ export async function POST(request: NextRequest) {
   }
 
   const [record] = await db.select({
-    orderId: orders.id, orderStatus: orders.status, orderTotal: orders.grandTotal,
+    orderId: orders.id, storeId: orders.storeId, orderStatus: orders.status,
+    orderNumber: orders.orderNumber, customerEmail: orders.customerEmail,
+    orderTotal: orders.grandTotal,
     paymentId: payments.id, paymentStatus: payments.status, paymentAmount: payments.amount,
   }).from(orders).innerJoin(payments, eq(payments.orderId, orders.id))
     .where(eq(orders.orderNumber, invoiceNumber)).limit(1);
@@ -73,13 +76,13 @@ export async function POST(request: NextRequest) {
   const nextOrderStatus = isPaid ? "paid" : "payment_failed";
   const now = new Date();
 
-  const processed = await db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     // Conditional transition is the idempotency gate for duplicate or concurrent notifications.
     const [updatedPayment] = await tx.update(payments).set({
       status: nextPaymentStatus, paidAt: isPaid ? now : null, updatedAt: now,
     }).where(and(eq(payments.id, record.paymentId), eq(payments.status, "pending")))
       .returning({ id: payments.id });
-    if (!updatedPayment) return false;
+    if (!updatedPayment) return { processed: false, notificationId: null };
 
     const [updatedOrder] = await tx.update(orders).set({
       status: nextOrderStatus, updatedAt: now,
@@ -103,10 +106,21 @@ export async function POST(request: NextRequest) {
       rawResponse: notification as unknown as Record<string, unknown>,
     }).where(eq(paymentTransactions.paymentId, record.paymentId));
 
-    return true;
+    const notificationId = await queueOrderEmailNotification(tx, {
+      storeId: record.storeId,
+      orderId: record.orderId,
+      recipientEmail: record.customerEmail,
+      eventCode: isPaid ? "payment_succeeded" : "payment_failed",
+      idempotencyKey: `${record.orderId}:payment:${nextPaymentStatus}`,
+    });
+    return { processed: true, notificationId };
   });
 
+  if (result.notificationId) {
+    await dispatchOrderEmailNotification(result.notificationId);
+  }
+
   return NextResponse.json({
-    message: processed ? "Notification processed." : "Payment notification already processed.",
+    message: result.processed ? "Notification processed." : "Payment notification already processed.",
   });
 }
