@@ -98,12 +98,12 @@ const isAddressComplete = (address: SavedAddress) => Boolean(address.recipientNa
 
 const normalizeRegionName = (value: string) => value
   .normalize("NFD")
-  .replace(/[\\u0300-\\u036f]/g, "")
+  .replace(/[\u0300-\u036f]/g, "")
   .toLocaleLowerCase("id")
-  .replace(/\\b(kabupaten|kab|kota|kecamatan|kec)\\b/g, "")
+  .replace(/\b(kabupaten|kab|kota|kecamatan|kec)\b/g, "")
   .replace(/[^a-z0-9]/g, "");
 
-const normalizePostalCode = (value: string | null | undefined) => (value ?? "").replace(/\\D/g, "");
+const normalizePostalCode = (value: string | null | undefined) => (value ?? "").replace(/\D/g, "");
 
 function matchesSavedDestination(item: ShippingDestination, address: SavedAddress) {
   const itemCity = normalizeRegionName(item.city_name ?? "");
