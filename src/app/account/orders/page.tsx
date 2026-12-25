@@ -16,8 +16,8 @@ type Transaction = { id: string; orderNumber: string; status: string; grandTotal
 type GroupedOrder = Omit<Transaction, "itemName" | "quantity"> & { items: { name: string; quantity: string }[] };
 
 const money = (amount: string, currency: string) => new Intl.NumberFormat("id-ID", { style: "currency", currency, maximumFractionDigits: 0 }).format(Number(amount) || 0);
-const labels: Record<string, string> = { pending: "Menunggu pembayaran", paid: "Pembayaran berhasil", success: "Pembayaran berhasil", processing: "Sedang diproses", shipped: "Dalam pengiriman", completed: "Selesai", payment_failed: "Pembayaran gagal", failed: "Pembayaran gagal", cancelled: "Dibatalkan", expired: "Kedaluwarsa" };
-const statusStyle = (status: string) => ["paid", "success", "completed"].includes(status) ? "bg-emerald-50 text-emerald-700" : ["processing", "shipped"].includes(status) ? "bg-sky-50 text-sky-700" : ["failed", "payment_failed", "cancelled", "expired"].includes(status) ? "bg-rose-50 text-rose-700" : "bg-amber-50 text-amber-700";
+const labels: Record<string, string> = { pending: "Menunggu pembayaran", paid: "Pembayaran berhasil", success: "Pembayaran berhasil", refund_pending: "Refund sedang diproses", refund_failed: "Refund gagal diproses", refunded: "Dana dikembalikan", processing: "Sedang diproses", shipped: "Dalam pengiriman", completed: "Selesai", payment_failed: "Pembayaran gagal", failed: "Pembayaran gagal", cancelled: "Dibatalkan", expired: "Kedaluwarsa" };
+const statusStyle = (status: string) => ["paid", "success", "completed", "refunded"].includes(status) ? "bg-emerald-50 text-emerald-700" : ["processing", "shipped"].includes(status) ? "bg-sky-50 text-sky-700" : ["failed", "payment_failed", "refund_failed", "cancelled", "expired"].includes(status) ? "bg-rose-50 text-rose-700" : "bg-amber-50 text-amber-700";
 const orderLabels: Record<string, string> = { paid: "Menunggu pengiriman", success: "Menunggu pengiriman" };
 const orderStatusStyle = (status: string) => ["paid", "success", "processing", "shipped"].includes(status) ? "bg-sky-50 text-sky-700" : statusStyle(status);
 
