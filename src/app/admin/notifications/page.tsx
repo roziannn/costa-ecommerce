@@ -73,6 +73,22 @@ const statusLabel: Record<string, string> = {
 const needsAttention = (status: string) =>
   ["pending", "payment_failed", "failed", "expired"].includes(status);
 
+const emailEventLabels: Record<string, string> = {
+  payment_succeeded: "Pembayaran berhasil",
+  payment_failed: "Pembayaran gagal",
+  order_shipped: "Pesanan dikirim",
+  order_cancelled: "Pesanan dibatalkan",
+  refund_processing: "Refund sedang diproses",
+  refund_completed: "Refund selesai",
+  refund_failed: "Refund gagal",
+};
+const emailStatusLabels: Record<string, string> = {
+  queued: "Menunggu dikirim",
+  sending: "Sedang dikirim",
+  sent: "Terkirim",
+  failed: "Gagal",
+};
+
 export default async function AdminNotificationsPage({ searchParams }: { searchParams: SearchParams }) {
   const [storeId, params] = await Promise.all([getStoreId(), searchParams]);
   const page = Math.max(1, Number(params.page) || 1);
@@ -238,15 +254,15 @@ export default async function AdminNotificationsPage({ searchParams }: { searchP
               </thead>
               <tbody className="divide-y divide-border">
                 {emailNotifications.map((item) => <tr key={item.id} className="align-top">
-                  <td className="px-4 py-3"><p className="font-semibold text-foreground">{item.eventCode.replaceAll("_", " ")}</p><p className="mt-1 text-muted-foreground">Order #{item.orderNumber}</p></td>
+                  <td className="px-4 py-3"><p className="font-semibold text-foreground">{emailEventLabels[item.eventCode] ?? item.eventCode.replaceAll("_", " ")}</p><p className="mt-1 text-muted-foreground">Order #{item.orderNumber}</p></td>
                   <td className="px-4 py-3 text-foreground">{item.recipientEmail}</td>
                   <td className="px-4 py-3">
-                    <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold ${item.status === "sent" ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" : item.status === "failed" ? "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300" : "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"}`}>{item.status}</span>
+                    <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold ${item.status === "sent" ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" : item.status === "failed" ? "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300" : "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"}`}>{emailStatusLabels[item.status] ?? item.status}</span>
                     <p className="mt-1 text-[10px] text-muted-foreground">Percobaan: {item.attemptCount}</p>
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-muted-foreground"><p>{dateTime(item.createdAt)}</p>{item.sentAt && <p className="mt-1">Terkirim: {dateTime(item.sentAt)}</p>}</td>
                   <td className="max-w-[260px] px-4 py-3 text-muted-foreground">{item.errorMessage ? <span className="text-destructive">{item.errorMessage}</span> : item.providerMessageId ? <span className="break-all">Brevo: {item.providerMessageId}</span> : "—"}</td>
-                  <td className="px-4 py-3">{item.status === "failed" ? <form action={retryOrderEmailNotification}><input type="hidden" name="notificationId" value={item.id}/><button className="whitespace-nowrap rounded-md border border-input px-2.5 py-1.5 text-[11px] font-medium text-foreground hover:bg-muted">Kirim ulang</button></form> : "—"}</td>
+                  <td className="px-4 py-3">{(item.status === "failed" || item.status === "queued") ? <form action={retryOrderEmailNotification}><input type="hidden" name="notificationId" value={item.id}/><button className="whitespace-nowrap rounded-md border border-input px-2.5 py-1.5 text-[11px] font-medium text-foreground hover:bg-muted">{item.status === "failed" ? "Coba kirim ulang" : "Proses kirim"}</button></form> : "—"}</td>
                 </tr>)}
               </tbody>
             </table>
