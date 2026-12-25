@@ -18,6 +18,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
+  Database,
   ShoppingBag,
   House, Package, Tags, ShoppingCart, Users, CreditCard, ChartNoAxesCombined, Truck, Warehouse, FileText, TicketPercent, Store, Megaphone, Image, Mail, CalendarDays, ClipboardList, ChartPie, BookOpen, CircleHelp,
 } from "lucide-react";
@@ -99,7 +100,7 @@ export default function AdminShell({
         <div className={`py-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto ${collapsed ? "px-2" : "px-4"}`}>
           <nav className="grid gap-1">
             {settings.menuItems.map((item) => {
-              const iconMap: Record<string, React.ComponentType<{ size?: number; strokeWidth?: number }>> = { LayoutDashboard, House, Package, Tags, ShoppingCart, Users, CreditCard, ChartNoAxesCombined, Settings, Truck, Warehouse, FileText, TicketPercent, Store, Megaphone, Image, Mail, CalendarDays, ClipboardList, ChartPie, BookOpen, CircleHelp };
+              const iconMap: Record<string, React.ComponentType<{ size?: number; strokeWidth?: number }>> = { LayoutDashboard, House, Package, Tags, ShoppingCart, Users, CreditCard, ChartNoAxesCombined, Settings, Database, Truck, Warehouse, FileText, TicketPercent, Store, Megaphone, Image, Mail, CalendarDays, ClipboardList, ChartPie, BookOpen, CircleHelp };
               const Icon = iconMap[item.icon || "LayoutDashboard"] ?? LayoutDashboard;
               const active = item.href === "/admin"
                 ? pathname === "/admin"
