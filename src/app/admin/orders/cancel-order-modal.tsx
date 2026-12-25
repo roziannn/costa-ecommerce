@@ -44,7 +44,7 @@ export default function CancelOrderModal({
             </div>
 
             <div className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs leading-5 text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
-              Pesanan hanya dapat dibatalkan sebelum diserahkan ke kurir. Stok akan langsung dikembalikan dan permintaan refund penuh dibuat. Dana tetap harus diproses melalui DOKU Back Office.
+              Pesanan hanya dapat dibatalkan sebelum diserahkan ke kurir. Stok akan langsung dikembalikan dan permintaan refund penuh dibuat. Pengembalian dana tidak otomatis; proses melalui kanal resmi DOKU sesuai metode pembayaran.
             </div>
 
             <form action={cancelOrderAndRequestRefund} className="mt-5 space-y-4">
