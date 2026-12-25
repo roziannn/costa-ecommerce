@@ -58,6 +58,12 @@ export default async function AdminLayout({
   if (!menuItems.some((item) => item.href === "/admin/help")) {
     menuItems.splice(7, 0, { id: "help", icon: "CircleHelp", label: "Bantuan", href: "/admin/help" });
   }
+  if (!menuItems.some((item) => item.href === "/admin/notifications")) {
+    const ordersIndex = menuItems.findIndex((item) => item.href === "/admin/orders");
+    menuItems.splice(ordersIndex >= 0 ? ordersIndex + 1 : menuItems.length, 0, {
+      id: "notifications", icon: "Mail", label: "Notifikasi", href: "/admin/notifications",
+    });
+  }
   if (!menuItems.some((item) => item.href === "/admin/articles")) {
     menuItems.splice(6, 0, { id: "articles", icon: "BookOpen", label: "Articles", href: "/admin/articles" });
   }
