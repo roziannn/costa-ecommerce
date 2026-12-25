@@ -123,38 +123,85 @@ export async function restockCancelledOrder(tx: Transaction, storeId: string, or
     .for("update");
 
   if (reservations.length) {
-    const fulfilled = reservations.filter((item) => item.status === "fulfilled");
-    const alreadyReturned = reservations.every((item) => item.status === "returned");
-    if (alreadyReturned) return;
-    if (!fulfilled.length || reservations.some((item) => item.status === "reserved")) {
-      throw new Error("Status reservasi stok tidak konsisten. Periksa inventory sebelum membatalkan pesanan.");
-    }
-
-    for (const reservation of fulfilled) {
+    // A paid order can have mixed reservation states after legacy/manual recovery.
+    // Restore fulfilled quantities, release still-reserved quantities, and never
+    // add on-hand stock for reservations that were already released or returned.
+    for (const reservation of reservations) {
       const quantity = Number(reservation.quantity);
-      const [updated] = await tx.update(inventories).set({
-        quantityOnHand: sql`${inventories.quantityOnHand} + ${quantity}`,
-        updatedAt: new Date(),
-      }).where(and(
-        eq(inventories.id, reservation.inventoryId),
-        eq(inventories.storeId, storeId),
-      )).returning({ id: inventories.id });
-      if (!updated) throw new Error("Inventory untuk pesanan ini tidak ditemukan. Stok belum dikembalikan.");
+      if (!Number.isFinite(quantity) || quantity <= 0) {
+        throw new Error("Jumlah reservasi stok tidak valid. Pembatalan dihentikan agar stok tidak berubah.");
+      }
 
-      await tx.insert(inventoryMovements).values({
-        storeId,
-        inventoryId: reservation.inventoryId,
-        movementType: "return",
-        quantityDelta: String(quantity),
-        referenceType: "order",
-        referenceId: orderId,
-        note: "Stok dikembalikan karena pesanan dibatalkan sebelum dikirim.",
-      });
-      await tx.update(stockReservations).set({ status: "returned" })
-        .where(and(
-          eq(stockReservations.id, reservation.id),
-          eq(stockReservations.status, "fulfilled"),
-        ));
+      if (reservation.status === "returned" || reservation.status === "released") {
+        continue;
+      }
+
+      if (reservation.status === "reserved") {
+        const [updatedInventory] = await tx.update(inventories).set({
+          quantityReserved: sql`${inventories.quantityReserved} - ${quantity}`,
+          updatedAt: new Date(),
+        }).where(and(
+          eq(inventories.id, reservation.inventoryId),
+          eq(inventories.storeId, storeId),
+          sql`${inventories.quantityReserved} >= ${quantity}`,
+        )).returning({ id: inventories.id });
+
+        if (!updatedInventory) {
+          throw new Error("Stok terpesan tidak sesuai dengan reservasi. Periksa quantity_reserved sebelum membatalkan.");
+        }
+
+        await tx.insert(inventoryMovements).values({
+          storeId,
+          inventoryId: reservation.inventoryId,
+          movementType: "release",
+          quantityDelta: String(-quantity),
+          referenceType: "order",
+          referenceId: orderId,
+          note: "Reservasi stok dilepas karena pesanan dibatalkan sebelum pembayaran stok difinalisasi.",
+        });
+
+        const [released] = await tx.update(stockReservations).set({ status: "released" })
+          .where(and(
+            eq(stockReservations.id, reservation.id),
+            eq(stockReservations.status, "reserved"),
+          )).returning({ id: stockReservations.id });
+        if (!released) throw new Error("Status reservasi berubah saat pembatalan. Silakan muat ulang dan periksa stok.");
+        continue;
+      }
+
+      if (reservation.status === "fulfilled") {
+        const [updatedInventory] = await tx.update(inventories).set({
+          quantityOnHand: sql`${inventories.quantityOnHand} + ${quantity}`,
+          updatedAt: new Date(),
+        }).where(and(
+          eq(inventories.id, reservation.inventoryId),
+          eq(inventories.storeId, storeId),
+        )).returning({ id: inventories.id });
+
+        if (!updatedInventory) {
+          throw new Error("Inventory untuk pesanan ini tidak ditemukan. Stok belum dikembalikan.");
+        }
+
+        await tx.insert(inventoryMovements).values({
+          storeId,
+          inventoryId: reservation.inventoryId,
+          movementType: "return",
+          quantityDelta: String(quantity),
+          referenceType: "order",
+          referenceId: orderId,
+          note: "Stok dikembalikan karena pesanan dibatalkan sebelum dikirim.",
+        });
+
+        const [returned] = await tx.update(stockReservations).set({ status: "returned" })
+          .where(and(
+            eq(stockReservations.id, reservation.id),
+            eq(stockReservations.status, "fulfilled"),
+          )).returning({ id: stockReservations.id });
+        if (!returned) throw new Error("Status reservasi berubah saat pengembalian stok. Silakan periksa inventory.");
+        continue;
+      }
+
+      throw new Error(`Status reservasi stok "${reservation.status}" tidak dikenal. Pembatalan dihentikan agar stok tidak berubah.`);
     }
     return;
   }
