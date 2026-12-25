@@ -2,9 +2,10 @@ import Link from "next/link";
 import { and, eq } from "drizzle-orm";
 import { getCustomerSession } from "@/lib/auth/customer-session";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft, PackageCheck } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import PrintInvoiceButton from "../print-invoice-button";
-import { confirmOrderReceived } from "../actions";
+import ConfirmOrderReceivedButton from "../confirm-order-received-button";
+import AccountActionToast from "../account-action-toast";
 import { db } from "@/db/client";
 import { orderAddresses, orderItems, orders, payments, paymentMethods, shipments, stores } from "@/db/schema";
 
@@ -16,12 +17,12 @@ const date = (value: Date) => new Intl.DateTimeFormat("id-ID", { dateStyle: "lon
 const dateTime = (value: Date) => new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeStyle: "short" }).format(value);
 const statusText: Record<string, string> = { pending: "Menunggu pembayaran", paid: "Lunas", processing: "Sedang diproses", shipped: "Dalam pengiriman", completed: "Selesai", payment_failed: "Pembayaran gagal", failed: "Gagal", cancelled: "Dibatalkan", expired: "Kedaluwarsa" };
 
-export default async function OrderDetailPage({ params }: { params: Promise<{ orderId: string }> }) {
+export default async function OrderDetailPage({ params, searchParams }: { params: Promise<{ orderId: string }>; searchParams: Promise<{ notice?: string }> }) {
   const user = await getCustomerSession();
   if (!user) redirect("/sign-in");
   const email = user.email;
   if (!email) notFound();
-  const { orderId } = await params;
+  const [{ orderId }, queryParams] = await Promise.all([params, searchParams]);
   const [store] = await db.select({ id: stores.id, name: stores.name, defaultCurrency: stores.defaultCurrency }).from(stores).where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
   if (!store) notFound();
   const [order] = await db.select().from(orders).where(and(eq(orders.id, orderId), eq(orders.storeId, store.id), eq(orders.customerEmail, email))).limit(1);
@@ -43,8 +44,9 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ or
   return <main className="min-h-screen bg-slate-100 px-4 py-8 text-slate-900 print:bg-white print:p-0">
     <div className="mx-auto mb-5 flex max-w-[820px] items-center justify-between gap-3 print:hidden">
       <Link href="/account/orders" className="inline-flex items-center gap-2 text-xs text-slate-600 hover:text-slate-950"><ArrowLeft size={15}/> Kembali ke transaksi</Link>
-      {order.status === "shipped" && <form action={confirmOrderReceived}><input type="hidden" name="orderId" value={order.id}/><button type="submit" className="inline-flex items-center gap-2 rounded-full border border-emerald-600 bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-700 hover:bg-emerald-700 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 active:translate-y-0"><PackageCheck size={15} strokeWidth={2.2}/> Pesanan diterima</button></form>}<PrintInvoiceButton/>
+      {order.status === "shipped" && <ConfirmOrderReceivedButton orderId={order.id} returnTo={"/account/orders/" + order.id} />}<PrintInvoiceButton/>
     </div>
+    {queryParams.notice === "received" && <AccountActionToast message="Pesanan berhasil dikonfirmasi diterima. Terima kasih sudah berbelanja di Costa." clearNotice />}
     <article className="relative mx-auto max-w-[820px] overflow-hidden bg-white px-7 py-9 shadow-sm sm:px-12 sm:py-12 print:max-w-none print:px-0 print:py-0 print:shadow-none">
       <header className="flex flex-wrap items-start justify-between gap-6 border-b border-slate-200 pb-7">
         <div><p className="text-2xl font-black tracking-tight">costa</p><p className="mt-1 text-[10px] uppercase tracking-[0.2em] text-slate-500">goods & living</p><p className="mt-4 text-xs font-semibold text-slate-700">{store.name}</p></div>
