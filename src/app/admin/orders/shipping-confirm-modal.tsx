@@ -60,6 +60,9 @@ export default function ShippingConfirmModal({ orderId, courierName, serviceName
                   </>
                 ) : (
                   <div className="mt-2">
+                    <p className="mb-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] leading-5 text-amber-800">
+                      Pilihan kurir tidak tercatat pada pesanan lama ini. Masukkan nama kurir secara manual untuk melanjutkan.
+                    </p>
                     <label htmlFor={`courier-${orderId}`} className="mb-1 block text-xs font-medium">Nama kurir <span className="text-destructive">*</span></label>
                     <input
                       id={`courier-${orderId}`}
