@@ -1,5 +1,7 @@
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import Image from "next/image";
+import dokuLogo from "@/img/doku.png";
 import { auth } from "@clerk/nextjs/server";
 import { ArrowDownLeft, ArrowUpRight, Banknote, CreditCard, ExternalLink, FlaskConical, ShieldAlert, ShieldCheck, Wallet } from "lucide-react";
 
@@ -201,9 +203,9 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
         <Card className="overflow-hidden border-border bg-card shadow-sm">
           <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div className="flex min-w-0 items-start gap-3.5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0754a5] text-sm font-black tracking-tight text-white shadow-sm">
-                DOKU
-              </span>
+              <div className="flex h-11 w-[88px] shrink-0 items-center justify-center">
+                <Image src={dokuLogo} alt="DOKU" width={176} height={88} className="h-auto max-h-11 w-auto max-w-[88px] object-contain" priority/>
+              </div>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="text-sm font-semibold text-foreground">DOKU Payment Gateway</h3>
