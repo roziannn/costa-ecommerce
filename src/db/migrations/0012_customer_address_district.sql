@@ -1,2 +1,2 @@
 ALTER TABLE "CORE_CustomerAddresses"
-ADD COLUMN "district" varchar(120);
+ADD COLUMN IF NOT EXISTS "district" varchar(120);
