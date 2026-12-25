@@ -19,7 +19,6 @@ const directTableNames = [
 const childRelations = [
   { table: "productAttributeValues", parent: "productAttributes", foreignKey: "attributeId" },
   { table: "productCategories", parent: "products", foreignKey: "productId" },
-  { table: "customerAddresses", parent: "customers", foreignKey: "customerId", direct: true },
   { table: "wishlistItems", parent: "wishlists", foreignKey: "wishlistId" },
   { table: "cartItems", parent: "carts", foreignKey: "cartId" },
   { table: "orderItems", parent: "orders", foreignKey: "orderId" },
@@ -35,7 +34,7 @@ const childRelations = [
   { table: "digitalProductDownloads", parent: "digitalProductLicenses", foreignKey: "licenseId" },
 ] as const;
 
-const exportChildRelations = childRelations.filter((relation) => !("direct" in relation && relation.direct));
+const exportChildRelations = childRelations;
 
 const insertOrder = [
   "storeSettings", "storeDomains", "storeThemes",
@@ -65,9 +64,7 @@ const deleteOrder = [
   "brands", "categories",
 ] as const;
 
-const deleteChildRelations = [
-  ...childRelations.filter((relation) => !("direct" in relation && relation.direct)),
-] as const;
+const deleteChildRelations = [...childRelations] as const;
 
 type TableName = typeof directTableNames[number] | typeof childRelations[number]["table"];
 type BackupTables = Record<TableName, Record<string, unknown>[]>;
@@ -142,6 +139,7 @@ function reviveRow(tableName: string, raw: Record<string, unknown>, storeId: str
   }
 
   if (columns.storeId) row.storeId = storeId;
+  if (tableName === "customers" && "userId" in row) row.userId = null;
   if (typeof row.id !== "string") throw new Error(`Invalid row identifier in ${tableName}.`);
   return row;
 }
