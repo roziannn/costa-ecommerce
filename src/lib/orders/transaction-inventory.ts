@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
-import { inventories, inventoryMovements, stockReservations, voucherUsages, vouchers } from "@/db/schema";
+import { inventories, inventoryMovements, orderItems, stockReservations, voucherUsages, vouchers } from "@/db/schema";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
