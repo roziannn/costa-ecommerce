@@ -1,7 +1,7 @@
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
-import { ArrowDownLeft, ArrowUpRight, Banknote, CreditCard, Wallet } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Banknote, CreditCard, ExternalLink, KeyRound, Wallet } from "lucide-react";
 
 import { db } from "@/db/client";
 import { paymentMethods, payments, paymentProviders, stores, orders } from "@/db/schema";
@@ -196,6 +196,40 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
               <Badge variant={method.isActive ? "success" : "secondary"}>{method.isActive ? "Active" : "Inactive"}</Badge>
             </div>
           )) : <div className="px-5 py-10 text-center"><p className="text-sm font-medium text-foreground">No payment methods configured</p><p className="mt-1 text-xs text-muted-foreground">Add a payment method to make it available during checkout.</p></div>}
+        </Card>
+
+        <Card className="overflow-hidden border-border bg-card shadow-sm">
+          <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div className="flex min-w-0 items-start gap-3.5">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0754a5] text-sm font-black tracking-tight text-white shadow-sm">
+                DOKU
+              </span>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-sm font-semibold text-foreground">DOKU Payment Gateway</h3>
+                  <Badge variant="outline">{(process.env.DOKU_ENV ?? "sandbox").toLowerCase() === "production" ? "Production" : "Sandbox"}</Badge>
+                </div>
+                <p className="mt-1.5 max-w-2xl text-xs leading-5 text-muted-foreground">
+                  Kelola akun merchant DOKU, aktifkan metode pembayaran, dan ambil Client ID serta Secret Key untuk konfigurasi integrasi Costa.
+                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-muted-foreground">
+                  <span className="inline-flex items-center gap-1.5">
+                    <KeyRound size={13}/>
+                    Kredensial server: {process.env.DOKU_CLIENT_ID && process.env.DOKU_SECRET_KEY ? "Terdeteksi" : "Belum lengkap"}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <a
+              href={(process.env.DOKU_ENV ?? "sandbox").toLowerCase() === "production" ? "https://dashboard.doku.com/bo/login" : "https://sandbox.doku.com/bo/login"}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-foreground px-4 text-xs font-semibold text-background shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            >
+              Login DOKU
+              <ExternalLink size={14}/>
+            </a>
+          </div>
         </Card>
       </section>
     </div>
