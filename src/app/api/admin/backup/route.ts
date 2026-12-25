@@ -20,7 +20,7 @@ export async function GET() {
     });
   } catch (error) {
     const status = error instanceof AuthorizationError ? error.statusCode : 500;
-    return NextResponse.json({ error: status === 500 ? "Backup gagal dibuat. Silakan coba lagi." : error.message }, { status });
+    return NextResponse.json({ error: error instanceof AuthorizationError ? error.message : "Backup gagal dibuat. Silakan coba lagi." }, { status });
   }
 }
 
