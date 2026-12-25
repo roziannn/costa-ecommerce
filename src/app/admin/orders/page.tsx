@@ -4,7 +4,7 @@ import { auth } from "@clerk/nextjs/server";
 import { CheckCircle2, PackageCheck, Truck, ClipboardList } from "lucide-react";
 
 import { db } from "@/db/client";
-import { orderAddresses, orderItems, orders, payments, shipments, stores } from "@/db/schema";
+import { orderAddresses, orderItems, orders, payments, refunds, shipments, stores } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { Card } from "@/components/ui/card";
@@ -13,6 +13,8 @@ import AdminDataTable, { type AdminTableColumn } from "@/components/admin/admin-
 import { updateOrderStatus } from "./actions";
 import CopyOrderNumber from "./copy-order-number";
 import ShippingConfirmModal from "./shipping-confirm-modal";
+import CancelOrderModal from "./cancel-order-modal";
+import RefundManagementModal from "./refund-management-modal";
 
 type SearchParams = Promise<{ status?: string; page?: string; q?: string }>;
 type OrderRow = {
@@ -28,6 +30,10 @@ type OrderRow = {
   itemSummary: string;
   courierName: string | null;
   serviceName: string | null;
+  refundId: string | null;
+  refundStatus: string | null;
+  refundAmount: string | null;
+  refundProviderId: string | null;
   createdAt: Date;
 };
 
@@ -79,14 +85,17 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
       createdAt: orders.createdAt, paymentStatus: payments.status,
       recipientName: orderAddresses.recipientName, city: orderAddresses.city,
       courierName: shipments.courierNameSnapshot, serviceName: shipments.serviceNameSnapshot,
+      refundId: refunds.id, refundStatus: refunds.status, refundAmount: refunds.amount,
+      refundProviderId: refunds.providerRefundId,
       itemSummary: sql<string>`coalesce(string_agg(${orderItems.productNameSnapshot} || ' × ' || ${orderItems.quantity}, ', '), '—')`,
     }).from(orders)
       .leftJoin(payments, eq(payments.orderId, orders.id))
+      .leftJoin(refunds, eq(refunds.paymentId, payments.id))
       .leftJoin(shipments, eq(shipments.orderId, orders.id))
       .leftJoin(orderAddresses, and(eq(orderAddresses.orderId, orders.id), eq(orderAddresses.addressType, "shipping")))
       .leftJoin(orderItems, eq(orderItems.orderId, orders.id))
       .where(and(...filters))
-      .groupBy(orders.id, payments.status, shipments.courierNameSnapshot, shipments.serviceNameSnapshot, orderAddresses.recipientName, orderAddresses.city)
+      .groupBy(orders.id, payments.status, shipments.courierNameSnapshot, shipments.serviceNameSnapshot, orderAddresses.recipientName, orderAddresses.city, refunds.id, refunds.status, refunds.amount, refunds.providerRefundId)
       .orderBy(desc(orders.createdAt)).limit(pageSize).offset((page - 1) * pageSize),
   ]);
 
@@ -100,6 +109,10 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
     paymentStatus: row.paymentStatus ?? "unpaid",
     courierName: row.courierName ?? null,
     serviceName: row.serviceName ?? null,
+    refundId: row.refundId ?? null,
+    refundStatus: row.refundStatus ?? null,
+    refundAmount: row.refundAmount ?? null,
+    refundProviderId: row.refundProviderId ?? null,
   }));
 
   const columns: AdminTableColumn<OrderRow>[] = [
@@ -107,19 +120,32 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
     { key: "items", header: "Items", render: (row) => <span className="block max-w-[220px] truncate text-xs text-muted-foreground" title={row.itemSummary}>{row.itemSummary}</span> },
     { key: "customer", header: "Ship to", render: (row) => <div><p className="text-sm text-foreground">{row.recipientName || "—"}</p><p className="text-xs text-muted-foreground">{row.city || "—"}</p></div> },
     { key: "total", header: "Total", render: (row) => <span className="font-medium tabular-nums text-foreground">{money(row.grandTotal, row.currencyCode)}</span> },
-    { key: "payment", header: "Payment", render: (row) => <Badge variant={statusVariant(row.paymentStatus)} className="capitalize">{row.paymentStatus.replaceAll("_", " ")}</Badge> },
+    { key: "payment", header: "Payment", render: (row) => <Badge variant={statusVariant(row.paymentStatus)} className="capitalize">{({ refund_pending: "refund pending", refund_failed: "refund failed", refunded: "refunded" } as Record<string, string>)[row.paymentStatus] ?? row.paymentStatus.replaceAll("_", " ")}</Badge> },
     { key: "status", header: "Order status", render: (row) => <Badge variant={row.status === "paid" ? "warning" : statusVariant(row.status)} className={row.status === "paid" ? "" : "capitalize"}>{row.status === "paid" ? "Menunggu pengiriman" : row.status.replaceAll("_", " ")}</Badge> },
+    { key: "refund", header: "Refund", render: (row) => row.refundStatus ? <Badge variant={row.refundStatus === "refunded" ? "success" : row.refundStatus === "failed" ? "destructive" : "warning"} className="capitalize">{({ requested: "requested", processing: "processing", refunded: "refunded", failed: "failed" } as Record<string, string>)[row.refundStatus] ?? row.refundStatus}</Badge> : <span className="text-xs text-muted-foreground">—</span> },
     { key: "created", header: "Order date", render: (row) => <span className="whitespace-nowrap text-xs text-muted-foreground">{dateTime(row.createdAt)}</span> },
     { key: "action", header: "Owner action", render: (row) => {
+      if (row.status === "cancelled" && row.refundId && row.refundStatus) {
+        return <RefundManagementModal refundId={row.refundId} status={row.refundStatus} amount={row.refundAmount ?? row.grandTotal} currencyCode={row.currencyCode} providerRefundId={row.refundProviderId}/>;
+      }
+      if (row.status === "cancelled" && !row.refundId) {
+        return <span className="text-xs text-muted-foreground">Refund perlu ditinjau manual</span>;
+      }
+      if (row.status === "shipped") return <span className="text-xs text-muted-foreground">Awaiting customer confirmation</span>;
+      if (row.paymentStatus !== "paid") return <span className="text-xs text-muted-foreground">No action</span>;
+
       const next: Record<string, { value: string; label: string }> = {
         paid: { value: "processing", label: "Start processing" },
-        processing: { value: "shipped", label: "Mark shipped" },
       };
       const action = next[row.status];
-      if (row.status === "shipped") return <span className="text-xs text-muted-foreground">Awaiting customer confirmation</span>;
-      if (!action || row.paymentStatus !== "paid") return <span className="text-xs text-muted-foreground">No action</span>;
-      if (action.value === "shipped") return <ShippingConfirmModal orderId={row.id} courierName={row.courierName} serviceName={row.serviceName} />;
-      return <form action={updateOrderStatus}><input type="hidden" name="orderId" value={row.id}/><input type="hidden" name="status" value={action.value}/><button className="whitespace-nowrap rounded-md bg-foreground px-3 py-2 text-[11px] font-medium text-background hover:opacity-90">{action.label}</button></form>;
+      return <div className="flex flex-wrap items-center gap-2">
+        {row.status === "processing"
+          ? <ShippingConfirmModal orderId={row.id} courierName={row.courierName} serviceName={row.serviceName}/>
+          : action
+            ? <form action={updateOrderStatus}><input type="hidden" name="orderId" value={row.id}/><input type="hidden" name="status" value={action.value}/><button className="whitespace-nowrap rounded-md bg-foreground px-3 py-2 text-[11px] font-medium text-background hover:opacity-90">{action.label}</button></form>
+            : null}
+        {(row.status === "paid" || row.status === "processing") && <CancelOrderModal orderId={row.id} orderNumber={row.orderNumber}/>}
+      </div>;
     }},
   ];
 
