@@ -3,9 +3,10 @@ import Link from "next/link";
 import { ArrowUpRight, Clock3, CreditCard, ShoppingBag } from "lucide-react";
 
 import { db } from "@/db/client";
-import { orders, payments } from "@/db/schema";
+import { orderEmailNotifications, orders, payments } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 import AdminDataTable, { type AdminTableColumn } from "@/components/admin/admin-data-table";
+import { retryOrderEmailNotification } from "./actions";
 
 type Activity = {
   id: string;
@@ -67,7 +68,7 @@ export default async function AdminNotificationsPage({ searchParams }: { searchP
   const offset = (page - 1) * PAGE_SIZE;
   const fetchLimit = offset + PAGE_SIZE;
 
-  const [orderCountRows, paymentCountRows, recentOrders, recentPayments] = await Promise.all([
+  const [orderCountRows, paymentCountRows, recentOrders, recentPayments, emailNotifications] = await Promise.all([
     db.select({ value: count() }).from(orders).where(eq(orders.storeId, store.id)),
     db.select({ value: count() }).from(payments).where(eq(payments.storeId, store.id)),
     db.select({
@@ -94,6 +95,22 @@ export default async function AdminNotificationsPage({ searchParams }: { searchP
       .where(eq(payments.storeId, store.id))
       .orderBy(desc(payments.createdAt))
       .limit(fetchLimit),
+    db.select({
+      id: orderEmailNotifications.id,
+      orderNumber: orders.orderNumber,
+      recipientEmail: orderEmailNotifications.recipientEmail,
+      eventCode: orderEmailNotifications.eventCode,
+      status: orderEmailNotifications.status,
+      attemptCount: orderEmailNotifications.attemptCount,
+      errorMessage: orderEmailNotifications.errorMessage,
+      providerMessageId: orderEmailNotifications.providerMessageId,
+      createdAt: orderEmailNotifications.createdAt,
+      sentAt: orderEmailNotifications.sentAt,
+    }).from(orderEmailNotifications)
+      .innerJoin(orders, eq(orders.id, orderEmailNotifications.orderId))
+      .where(eq(orderEmailNotifications.storeId, store.id))
+      .orderBy(desc(orderEmailNotifications.createdAt))
+      .limit(12),
   ]);
 
   const totalCount = (orderCountRows[0]?.value ?? 0) + (paymentCountRows[0]?.value ?? 0);
@@ -195,6 +212,35 @@ export default async function AdminNotificationsPage({ searchParams }: { searchP
           emptyDescription="Aktivitas pesanan dan pembayaran akan muncul di sini."
           minWidth="900px"
         />
+      </section>
+
+      <section className="space-y-3">
+        <div>
+          <h2 className="text-sm font-semibold text-foreground">Pengiriman email otomatis</h2>
+          <p className="mt-1 text-xs text-muted-foreground">Status email pembayaran, pengiriman, pembatalan, dan refund yang dikirim melalui Brevo.</p>
+        </div>
+        <div className="overflow-hidden rounded-xl border border-border bg-card">
+          {emailNotifications.length ? <div className="overflow-x-auto">
+            <table className="w-full min-w-[900px] text-left text-xs">
+              <thead className="bg-muted/50 text-[10px] uppercase tracking-wide text-muted-foreground">
+                <tr><th className="px-4 py-3 font-semibold">Notifikasi</th><th className="px-4 py-3 font-semibold">Penerima</th><th className="px-4 py-3 font-semibold">Status</th><th className="px-4 py-3 font-semibold">Waktu</th><th className="px-4 py-3 font-semibold">Keterangan</th><th className="px-4 py-3 font-semibold">Aksi</th></tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {emailNotifications.map((item) => <tr key={item.id} className="align-top">
+                  <td className="px-4 py-3"><p className="font-semibold text-foreground">{item.eventCode.replaceAll("_", " ")}</p><p className="mt-1 text-muted-foreground">Order #{item.orderNumber}</p></td>
+                  <td className="px-4 py-3 text-foreground">{item.recipientEmail}</td>
+                  <td className="px-4 py-3">
+                    <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold ${item.status === "sent" ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" : item.status === "failed" ? "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300" : "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"}`}>{item.status}</span>
+                    <p className="mt-1 text-[10px] text-muted-foreground">Percobaan: {item.attemptCount}</p>
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-muted-foreground"><p>{dateTime(item.createdAt)}</p>{item.sentAt && <p className="mt-1">Terkirim: {dateTime(item.sentAt)}</p>}</td>
+                  <td className="max-w-[260px] px-4 py-3 text-muted-foreground">{item.errorMessage ? <span className="text-destructive">{item.errorMessage}</span> : item.providerMessageId ? <span className="break-all">Brevo: {item.providerMessageId}</span> : "—"}</td>
+                  <td className="px-4 py-3">{item.status === "failed" ? <form action={retryOrderEmailNotification}><input type="hidden" name="notificationId" value={item.id}/><button className="whitespace-nowrap rounded-md border border-input px-2.5 py-1.5 text-[11px] font-medium text-foreground hover:bg-muted">Kirim ulang</button></form> : "—"}</td>
+                </tr>)}
+              </tbody>
+            </table>
+          </div> : <div className="px-5 py-10 text-center"><Mail size={22} className="mx-auto text-muted-foreground"/><p className="mt-3 text-sm font-medium text-foreground">Belum ada email notifikasi</p><p className="mt-1 text-xs text-muted-foreground">Riwayat email otomatis akan muncul setelah ada pembayaran atau perubahan status pesanan.</p></div>}
+        </div>
       </section>
     </div>
   );
