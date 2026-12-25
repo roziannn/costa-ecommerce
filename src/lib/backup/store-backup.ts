@@ -122,6 +122,12 @@ const foreignKeyRelations: { table: string; column: string; references: string; 
 type TableName = typeof directTableNames[number] | typeof childRelations[number]["table"];
 type BackupTables = Record<TableName, Record<string, unknown>[]>;
 
+function chunks<T>(items: T[], size = 1000): T[][] {
+  const result: T[][] = [];
+  for (let index = 0; index < items.length; index += size) result.push(items.slice(index, index + size));
+  return result;
+}
+
 function getTable(name: string): any {
   return (schema as unknown as Record<string, unknown>)[name] as any;
 }
@@ -182,8 +188,12 @@ export async function createStoreBackup(store: { id: string; slug: string; name:
     }
     const childTable = getTable(relation.table);
     const childColumn = getTableColumns(childTable)[relation.foreignKey];
-    const rows = await db.select().from(childTable).where(inArray(childColumn, parentIds));
-    tables[relation.table] = rows as Record<string, unknown>[];
+    const rows: Record<string, unknown>[] = [];
+    for (const parentIdChunk of chunks(parentIds)) {
+      const part = await db.select().from(childTable).where(inArray(childColumn, parentIdChunk));
+      rows.push(...part as Record<string, unknown>[]);
+    }
+    tables[relation.table] = rows;
   }
 
   return {
@@ -285,10 +295,12 @@ export async function restoreStoreBackup(payload: unknown, store: { id: string; 
       .map((row) => row.userId)
       .filter((id): id is string => typeof id === "string");
     const userTable = getTable("users");
-    const existingUserRows = userIds.length
-      ? await tx.select({ id: userTable.id }).from(userTable).where(inArray(userTable.id, userIds))
-      : [];
-    const existingUserIds = new Set(existingUserRows.map((row: { id: string }) => row.id));
+    const existingUserRows: { id: string }[] = [];
+    for (const userIdChunk of chunks(userIds)) {
+      const part = await tx.select({ id: userTable.id }).from(userTable).where(inArray(userTable.id, userIdChunk));
+      existingUserRows.push(...part);
+    }
+    const existingUserIds = new Set(existingUserRows.map((row) => row.id));
 
     for (const relation of deleteChildRelations) {
       const parent = getTable(relation.parent);
@@ -298,7 +310,9 @@ export async function restoreStoreBackup(payload: unknown, store: { id: string; 
       if (ids.length) {
         const child = getTable(relation.table);
         const childColumn = getTableColumns(child)[relation.foreignKey];
-        await tx.delete(child).where(inArray(childColumn, ids));
+        for (const idChunk of chunks(ids)) {
+          await tx.delete(child).where(inArray(childColumn, idChunk));
+        }
       }
     }
 
@@ -313,8 +327,28 @@ export async function restoreStoreBackup(payload: unknown, store: { id: string; 
       if (!rawRows.length) continue;
       const table = getTable(tableName);
       const rows = rawRows.map((row) => reviveRow(tableName, row, store.id, existingUserIds));
-      for (let offset = 0; offset < rows.length; offset += 250) {
-        await tx.insert(table).values(rows.slice(offset, offset + 250) as any);
+      if (tableName === "categories" || tableName === "navigationItems") {
+        const pending = new Map(rows.map((row) => [String(row.id), row]));
+        const inserted = new Set<string>();
+        while (pending.size) {
+          const ready = [...pending.values()].filter((row) => {
+            const parentId = row.parentId;
+            return parentId === null || parentId === undefined || inserted.has(String(parentId));
+          });
+          if (!ready.length) throw new Error(`Relasi parent pada tabel ${tableName} membentuk siklus atau tidak valid.`);
+          for (const batch of chunks(ready, 250)) {
+            await tx.insert(table).values(batch as any);
+          }
+          for (const row of ready) {
+            const id = String(row.id);
+            inserted.add(id);
+            pending.delete(id);
+          }
+        }
+      } else {
+        for (const batch of chunks(rows, 250)) {
+          await tx.insert(table).values(batch as any);
+        }
       }
     }
   });
