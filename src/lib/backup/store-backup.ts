@@ -196,7 +196,7 @@ export async function createStoreBackup(store: { id: string; slug: string; name:
       const part = await db.select().from(childTable).where(inArray(childColumn, parentIdChunk));
       rows.push(...part as Record<string, unknown>[]);
     }
-    tables[relation.table] = rows;
+    tables[relation.table] = sanitizeRows(relation.table, rows);
   }
 
   return {
@@ -331,7 +331,7 @@ export async function restoreStoreBackup(payload: unknown, store: { id: string; 
       const table = getTable(tableName);
       const rows = rawRows.map((row) => reviveRow(tableName, row, store.id, existingUserIds));
       if (tableName === "categories" || tableName === "navigationItems") {
-        const pending = new Map(rows.map((row) => [String(row.id), row]));
+        const pending = new Map<string, Record<string, unknown>>(rows.map((row) => [String(row.id), row] as const));
         const inserted = new Set<string>();
         while (pending.size) {
           const ready = [...pending.values()].filter((row) => {
