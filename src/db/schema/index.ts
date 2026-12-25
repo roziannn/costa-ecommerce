@@ -11,3 +11,4 @@ export * from "./promotions";
 export * from "./digital";
 export * from "./engagement";
 export * from "./help";
+export * from "./order-notifications";
