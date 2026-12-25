@@ -57,28 +57,30 @@ export default async function CustomerReviewsPage() {
         </div>
       </CardHeader>
       {uniqueReviews.length ? (
-        <CardContent className="divide-y p-0">
+        <CardContent className="grid gap-3 p-4 sm:p-5">
           {uniqueReviews.map((review) => (
-            <article key={review.id} className="flex flex-col gap-4 px-5 py-5 transition-colors hover:bg-muted/10 sm:px-6">
+            <article key={review.id} className="rounded-xl border border-border bg-card p-4 transition-colors hover:bg-muted/20 sm:p-5">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 flex-1 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="flex items-center gap-0.5 text-amber-500">
                       {[1,2,3,4,5].map((n) => <Star key={n} size={15} fill={n <= Number(review.rating) ? "currentColor" : "none"} className={n <= Number(review.rating) ? "" : "text-muted-foreground/30"}/>)}
                     </div>
-                    <span className="text-sm font-semibold text-foreground">{review.rating}/5</span>
+                    <span className="text-sm font-semibold tabular-nums text-foreground">{review.rating}/5</span>
                   </div>
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     <p className="break-all text-sm font-semibold text-foreground">{review.customerEmail}</p>
-                    {review.comment ? <p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{review.comment}</p> : <p className="text-sm italic text-muted-foreground">Pelanggan tidak menambahkan komentar.</p>}
+                    <div className="rounded-lg bg-muted/35 px-3.5 py-3">
+                      {review.comment ? <p className="whitespace-pre-wrap text-sm leading-6 text-foreground/85">{review.comment}</p> : <p className="text-sm italic text-muted-foreground">Pelanggan tidak menambahkan komentar.</p>}
+                    </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                    <span>Pesanan {review.orderNumber}</span>
-                    {review.productName && <span>{review.productName}</span>}
-                    <span>{new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(review.createdAt)}</span>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-muted-foreground">
+                    <span className="rounded-md bg-muted/60 px-2.5 py-1">Pesanan {review.orderNumber}</span>
+                    {review.productName && <span className="rounded-md bg-muted/60 px-2.5 py-1">{review.productName}</span>}
+                    <span className="px-1">{new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(review.createdAt)}</span>
                   </div>
                 </div>
-                <a href="/admin/orders" className="inline-flex h-9 w-fit shrink-0 items-center gap-2 rounded-lg border border-border bg-background px-3.5 text-xs font-medium text-foreground shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground">
+                <a href="/admin/orders" className="inline-flex h-9 w-fit shrink-0 items-center justify-center gap-2 rounded-lg border border-border bg-background px-3.5 text-xs font-medium text-foreground shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
                   <MessageSquareText size={14}/> Lihat pesanan
                 </a>
               </div>
