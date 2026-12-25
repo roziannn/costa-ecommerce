@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { getCustomerSession } from "@/lib/auth/customer-session";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -7,7 +7,7 @@ import PrintInvoiceButton from "../print-invoice-button";
 import ConfirmOrderReceivedButton from "../confirm-order-received-button";
 import AccountActionToast from "../account-action-toast";
 import { db } from "@/db/client";
-import { orderAddresses, orderItems, orders, payments, paymentMethods, shipments, stores } from "@/db/schema";
+import { orderAddresses, orderItems, orders, payments, paymentMethods, refunds, shipments, stores } from "@/db/schema";
 
 
 export const dynamic = "force-dynamic";
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 const money = (amount: string | number, currency: string) => new Intl.NumberFormat("id-ID", { style: "currency", currency, maximumFractionDigits: 0 }).format(Number(amount) || 0);
 const date = (value: Date) => new Intl.DateTimeFormat("id-ID", { dateStyle: "long" }).format(value);
 const dateTime = (value: Date) => new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeStyle: "short" }).format(value);
-const statusText: Record<string, string> = { pending: "Menunggu pembayaran", paid: "Lunas", processing: "Sedang diproses", shipped: "Dalam pengiriman", completed: "Selesai", payment_failed: "Pembayaran gagal", failed: "Gagal", cancelled: "Dibatalkan", expired: "Kedaluwarsa" };
+const statusText: Record<string, string> = { pending: "Menunggu pembayaran", paid: "Lunas", refund_pending: "Refund sedang diproses", refund_failed: "Refund gagal diproses", refunded: "Dana dikembalikan", processing: "Sedang diproses", shipped: "Dalam pengiriman", completed: "Selesai", payment_failed: "Pembayaran gagal", failed: "Gagal", cancelled: "Dibatalkan", expired: "Kedaluwarsa" };
 
 export default async function OrderDetailPage({ params, searchParams }: { params: Promise<{ orderId: string }>; searchParams: Promise<{ notice?: string }> }) {
   const user = await getCustomerSession();
@@ -33,11 +33,19 @@ export default async function OrderDetailPage({ params, searchParams }: { params
     db.select().from(orderAddresses).where(eq(orderAddresses.orderId, order.id)),
     db.select({ status: payments.status, amount: payments.amount, paidAt: payments.paidAt, methodName: paymentMethods.name }).from(payments).leftJoin(paymentMethods, eq(payments.paymentMethodId, paymentMethods.id)).where(eq(payments.orderId, order.id)).limit(1),
     db.select().from(shipments).where(eq(shipments.orderId, order.id)).limit(1),
+    db.select({
+      status: refunds.status,
+      amount: refunds.amount,
+      reason: refunds.reason,
+      providerRefundId: refunds.providerRefundId,
+    }).from(refunds).innerJoin(payments, eq(payments.id, refunds.paymentId))
+      .where(eq(payments.orderId, order.id)).orderBy(desc(refunds.createdAt)).limit(1),
   ]);
   const shipping = addresses.find((item) => item.addressType === "shipping");
   const billing = addresses.find((item) => item.addressType === "billing");
   const payment = paymentRows[0];
   const shipment = shipmentRows[0];
+  const refund = refundRows[0];
   const currency = order.currencyCode || store.defaultCurrency;
   const paymentStatus = payment?.status ?? "pending";
 
@@ -77,6 +85,16 @@ export default async function OrderDetailPage({ params, searchParams }: { params
         <div><h2 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Informasi pembayaran</h2><p className="mt-2 text-xs text-slate-700">Metode: {payment?.methodName ?? "Belum dipilih"}</p><p className="mt-1 text-xs text-slate-700">Status: {statusText[paymentStatus] ?? paymentStatus}</p>{payment?.paidAt && <p className="mt-1 text-xs text-slate-500">Dibayar: {dateTime(payment.paidAt)}</p>}</div>
         <div><h2 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Informasi pengiriman</h2>{shipment ? <><p className="mt-2 text-xs text-slate-700">{shipment.courierNameSnapshot}{shipment.serviceNameSnapshot ? " · " + shipment.serviceNameSnapshot : ""}</p><p className="mt-1 text-xs text-slate-700">Resi: {shipment.trackingNumber ?? "Belum tersedia"}</p></> : <p className="mt-2 text-xs text-slate-500">Informasi pengiriman belum tersedia.</p>}</div>
       </section>
+      {refund && <section className="mt-8 rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-slate-800">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">Informasi refund</h2>
+          <span className="rounded-full bg-white px-3 py-1 text-[10px] font-semibold capitalize">{({ requested: "Permintaan diterima", processing: "Sedang diproses", refunded: "Dana dikembalikan", failed: "Proses refund gagal" } as Record<string, string>)[refund.status] ?? refund.status}</span>
+        </div>
+        <p className="mt-3 text-sm font-semibold tabular-nums">{money(refund.amount, currency)}</p>
+        {refund.reason && <p className="mt-2 text-xs leading-5 text-slate-600">{refund.reason}</p>}
+        {refund.providerRefundId && <p className="mt-2 text-[10px] text-slate-500">Referensi refund: {refund.providerRefundId}</p>}
+        <p className="mt-3 text-[10px] leading-5 text-slate-500">Waktu dana diterima kembali mengikuti proses bank atau penyedia pembayaran.</p>
+      </section>}
       <footer className="mt-10 border-t border-slate-200 pt-5 text-center"><p className="text-xs font-semibold text-slate-700">Terima kasih telah berbelanja di Costa.</p><p className="mt-1 text-[10px] text-slate-400">Invoice ini diterbitkan secara elektronik dan sah tanpa tanda tangan.</p></footer>
     </article>
     <style>{'@media print { @page { size: A4; margin: 14mm; } body { background: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }'}</style>
