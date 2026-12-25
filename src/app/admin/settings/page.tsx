@@ -52,6 +52,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       { id: "payments", icon: "CreditCard", label: "Payments", href: "/admin/payments" },
       { id: "analytics", icon: "ChartNoAxesCombined", label: "Analytics", href: "/admin/analytics" },
       { id: "settings", icon: "Settings", label: "Settings", href: "/admin/settings" },
+      { id: "backup", icon: "Database", label: "Backup & Restore", href: "/admin/backup" },
     ],
   };
   const params = await searchParams;
