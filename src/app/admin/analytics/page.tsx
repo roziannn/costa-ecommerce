@@ -106,7 +106,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           </label>
           <div className="flex justify-end gap-2 pt-1">
             <Link href="/admin/analytics" className="inline-flex h-10 items-center rounded-xl border border-slate-200 px-4 text-xs font-medium text-slate-600 transition hover:bg-slate-50">Reset</Link>
-            <button type="submit" className="h-10 rounded-xl bg-slate-900 px-4 text-xs font-semibold text-white transition hover:bg-slate-700">Terapkan</button>
+            <button type="submit" className="h-9 rounded-lg bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition hover:opacity-90">Terapkan</button>
           </div>
         </form>
       </details>
