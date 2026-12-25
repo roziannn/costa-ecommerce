@@ -28,7 +28,7 @@ export default async function OrderDetailPage({ params, searchParams }: { params
   const [order] = await db.select().from(orders).where(and(eq(orders.id, orderId), eq(orders.storeId, store.id), eq(orders.customerEmail, email))).limit(1);
   if (!order) notFound();
 
-  const [items, addresses, paymentRows, shipmentRows] = await Promise.all([
+  const [items, addresses, paymentRows, shipmentRows, refundRows] = await Promise.all([
     db.select().from(orderItems).where(eq(orderItems.orderId, order.id)),
     db.select().from(orderAddresses).where(eq(orderAddresses.orderId, order.id)),
     db.select({ status: payments.status, amount: payments.amount, paidAt: payments.paidAt, methodName: paymentMethods.name }).from(payments).leftJoin(paymentMethods, eq(payments.paymentMethodId, paymentMethods.id)).where(eq(payments.orderId, order.id)).limit(1),
