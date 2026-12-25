@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
-  Search,
   Crown,
   ArrowRight,
   ChevronRight,
@@ -23,6 +22,7 @@ import {
   House, Package, Tags, ShoppingCart, Users, CreditCard, ChartNoAxesCombined, Truck, Warehouse, FileText, TicketPercent, Store, Megaphone, Image, Mail, CalendarDays, ClipboardList, ChartPie, BookOpen, CircleHelp,
 } from "lucide-react";
 import { SignOutButton } from "@clerk/nextjs";
+import AdminGlobalSearch from "@/components/admin/admin-global-search";
 
 export default function AdminShell({
   children,
@@ -197,16 +197,7 @@ export default function AdminShell({
             })}
           </nav>
 
-          <div className="relative w-full">
-            <Search size={16} strokeWidth={1.8} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <input
-              type="search"
-              placeholder="Search anything..."
-              aria-label="Search admin"
-              className="h-10 w-full rounded-full border border-input bg-muted pl-10 pr-14 text-[13px] text-popover-foreground outline-none transition placeholder:text-muted-foreground focus:border-stone-400 focus:bg-background focus:ring-2 focus:ring-stone-200"
-            />
-            <kbd className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md border border-border bg-background px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">⌘K</kbd>
-          </div>
+          <AdminGlobalSearch />
 
           <div className="flex items-center justify-end gap-2.5">
             <button type="button" onClick={toggleTheme} aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"} title={darkMode ? "Light mode" : "Dark mode"} className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-accent-foreground">
