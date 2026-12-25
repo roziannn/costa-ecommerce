@@ -8,7 +8,7 @@ import { db } from "@/db/client";
 import {
   cartItems, carts, customerAddresses, customers, inventories, orderAddresses, orderItems,
   orderStatusHistories, orders, paymentTransactions, payments, productVariants,
-  products, stores, vouchers, voucherUsages,
+  products, shipments, stores, vouchers, voucherUsages,
 } from "@/db/schema";
 import { createDokuCheckout } from "@/lib/payments/doku";
 import { releaseOrderVoucher, reserveOrderInventory, settleOrderInventory } from "@/lib/orders/transaction-inventory";
@@ -58,7 +58,8 @@ export async function POST(request: NextRequest) {
 
   if (!name || name.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255
     || !Number.isInteger(destinationId) || destinationId <= 0
-    || !courierCode || !service || !Number.isSafeInteger(shippingCost) || shippingCost < 0) {
+    || !courierCode || !courierName || courierName.length > 120 || !service || service.length > 120
+    || !Number.isSafeInteger(shippingCost) || shippingCost < 0) {
     return fail("Lengkapi informasi penerima dan pilih layanan pengiriman yang valid.");
   }
 
@@ -224,6 +225,16 @@ export async function POST(request: NextRequest) {
         grandTotal: String(grandTotal), notes: body.notes?.trim().slice(0, 2000) || null, placedAt: now,
       }).returning({ id: orders.id });
 
+      await tx.insert(shipments).values({
+        storeId: store.id,
+        orderId: order.id,
+        courierNameSnapshot: String(matchingRate.name ?? courierName).slice(0, 120),
+        serviceNameSnapshot: service,
+        shippingCost: String(shippingCost),
+        currencyCode: "IDR",
+        status: "pending",
+      });
+
       await reserveOrderInventory(tx, {
         storeId: store.id, orderId: order.id,
         items: rows.map((item) => ({ variantId: item.variantId, quantity: Number(item.quantity) })),
@@ -306,6 +317,7 @@ export async function POST(request: NextRequest) {
         await tx.update(carts).set({ status: "active", updatedAt: new Date() }).where(eq(carts.id, created.cartId));
         await tx.update(orders).set({ status: "payment_failed", updatedAt: new Date() })
           .where(eq(orders.id, created.orderId));
+        await tx.delete(shipments).where(eq(shipments.orderId, created.orderId));
         await tx.insert(orderStatusHistories).values({
           orderId: created.orderId, fromStatus: "pending", toStatus: "payment_failed",
           note: "DOKU checkout initialization failed.",
