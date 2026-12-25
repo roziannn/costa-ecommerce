@@ -1,5 +1,6 @@
-import { and, desc, eq } from "drizzle-orm";
-import { MessageSquareText, Star } from "lucide-react";
+import Link from "next/link";
+import { and, count, desc, eq, sql } from "drizzle-orm";
+import { ChevronLeft, ChevronRight, MessageSquareText, Star } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { db } from "@/db/client";
 import { orderItems, orderRatings, orders, stores } from "@/db/schema";
@@ -7,29 +8,57 @@ import { DEFAULT_STORE_SLUG } from "@/lib/auth/authorization";
 
 export const dynamic = "force-dynamic";
 
-export default async function CustomerReviewsPage() {
+type SearchParams = Promise<{ page?: string }>;
+
+export default async function CustomerReviewsPage({ searchParams }: { searchParams: SearchParams }) {
   const [store] = await db.select({ id: stores.id, name: stores.name }).from(stores)
     .where(and(eq(stores.slug, DEFAULT_STORE_SLUG), eq(stores.status, "active"))).limit(1);
 
   if (!store) return <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">Store belum tersedia.</div>;
 
-  const rows = await db.select({
+  const params = await searchParams;
+  const pageSize = 10;
+  const requestedPage = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
+
+  const summaryRows = await db.select({
+    total: count(),
+    average: sql<number>`coalesce(avg(${orderRatings.rating}), 0)`,
+  }).from(orderRatings)
+    .innerJoin(orders, and(eq(orders.id, orderRatings.orderId), eq(orders.storeId, store.id)))
+    .where(eq(orderRatings.storeId, store.id));
+
+  const totalCount = summaryRows[0]?.total ?? 0;
+  const average = Number(summaryRows[0]?.average ?? 0);
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+  const currentPage = Math.min(requestedPage, totalPages);
+
+  const reviews = await db.select({
     id: orderRatings.id,
     rating: orderRatings.rating,
     comment: orderRatings.comment,
     customerEmail: orderRatings.customerEmail,
     createdAt: orderRatings.createdAt,
     orderNumber: orders.orderNumber,
-    orderId: orders.id,
-    productName: orderItems.productNameSnapshot,
+    productName: sql<string | null>`min(${orderItems.productNameSnapshot})`,
   }).from(orderRatings)
     .innerJoin(orders, and(eq(orders.id, orderRatings.orderId), eq(orders.storeId, store.id)))
     .leftJoin(orderItems, eq(orderItems.orderId, orders.id))
     .where(eq(orderRatings.storeId, store.id))
-    .orderBy(desc(orderRatings.createdAt));
+    .groupBy(
+      orderRatings.id,
+      orderRatings.rating,
+      orderRatings.comment,
+      orderRatings.customerEmail,
+      orderRatings.createdAt,
+      orders.orderNumber,
+    )
+    .orderBy(desc(orderRatings.createdAt), desc(orderRatings.id))
+    .limit(pageSize)
+    .offset((currentPage - 1) * pageSize);
 
-  const uniqueReviews = Array.from(new Map(rows.map((row) => [row.id, row])).values());
-  const average = uniqueReviews.length ? uniqueReviews.reduce((sum, row) => sum + Number(row.rating), 0) / uniqueReviews.length : 0;
+  const pageHref = (targetPage: number) => `/admin/reviews?page=${targetPage}`;
+  const pageLinkClass = "inline-flex h-8 w-8 items-center justify-center rounded-md border border-input bg-background text-foreground shadow-sm transition-colors hover:bg-muted hover:text-foreground";
+  const disabledClass = "pointer-events-none opacity-40";
 
   return <div className="space-y-6">
     <div>
@@ -38,7 +67,7 @@ export default async function CustomerReviewsPage() {
     </div>
     <section className="grid gap-3 sm:grid-cols-2">
       <Card>
-        <CardHeader className="pb-2"><CardDescription>Total ulasan</CardDescription><CardTitle className="text-3xl tabular-nums">{uniqueReviews.length}</CardTitle></CardHeader>
+        <CardHeader className="pb-2"><CardDescription>Total ulasan</CardDescription><CardTitle className="text-3xl tabular-nums">{totalCount}</CardTitle></CardHeader>
         <CardContent><p className="text-xs text-muted-foreground">Rating pesanan yang telah dikirim pelanggan</p></CardContent>
       </Card>
       <Card>
@@ -56,9 +85,9 @@ export default async function CustomerReviewsPage() {
           <span className="inline-flex w-fit items-center rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">{uniqueReviews.length} ulasan</span>
         </div>
       </CardHeader>
-      {uniqueReviews.length ? (
+      {reviews.length ? (
         <CardContent className="grid gap-3 p-4 sm:p-5">
-          {uniqueReviews.map((review) => (
+          {reviews.map((review) => (
             <article key={review.id} className="rounded-xl border border-border bg-card p-4 transition-colors hover:bg-muted/20 sm:p-5">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 flex-1 space-y-3">
@@ -94,6 +123,20 @@ export default async function CustomerReviewsPage() {
           <p className="mt-1 text-xs text-muted-foreground">Rating yang dikirim setelah pesanan selesai akan muncul di sini.</p>
         </CardContent>
       )}
+      <div className="flex flex-col gap-3 border-t border-border/70 bg-card px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <span className="text-xs text-muted-foreground">
+          Showing {totalCount === 0 ? 0 : (currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, totalCount)} of {totalCount} records
+        </span>
+        <div className="flex items-center justify-end gap-2">
+          <Link href={pageHref(Math.max(1, currentPage - 1))} aria-label="Previous page" title="Previous page" aria-disabled={currentPage === 1} tabIndex={currentPage === 1 ? -1 : 0} className={pageLinkClass + (currentPage === 1 ? " " + disabledClass : "")}>
+            <ChevronLeft size={16}/>
+          </Link>
+          <span className="min-w-12 text-center text-xs tabular-nums text-muted-foreground">{currentPage} / {totalPages}</span>
+          <Link href={pageHref(Math.min(totalPages, currentPage + 1))} aria-label="Next page" title="Next page" aria-disabled={currentPage === totalPages} tabIndex={currentPage === totalPages ? -1 : 0} className={pageLinkClass + (currentPage === totalPages ? " " + disabledClass : "")}>
+            <ChevronRight size={16}/>
+          </Link>
+        </div>
+      </div>
     </Card>
   </div>;
 }
