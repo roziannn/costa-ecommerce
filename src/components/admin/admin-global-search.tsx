@@ -19,6 +19,7 @@ export default function AdminGlobalSearch() {
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const term = query.trim();
@@ -48,6 +49,18 @@ export default function AdminGlobalSearch() {
   }, [query]);
 
   useEffect(() => {
+    const onShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        inputRef.current?.focus();
+        setOpen(true);
+      }
+    };
+    document.addEventListener("keydown", onShortcut);
+    return () => document.removeEventListener("keydown", onShortcut);
+  }, []);
+
+  useEffect(() => {
     const onPointerDown = (event: PointerEvent) => {
       if (!wrapperRef.current?.contains(event.target as Node)) setOpen(false);
     };
@@ -63,6 +76,7 @@ export default function AdminGlobalSearch() {
     <div ref={wrapperRef} className="relative w-full">
       <Search size={16} strokeWidth={1.8} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
       <input
+        ref={inputRef}
         type="search"
         value={query}
         onChange={(event) => { setQuery(event.target.value); setOpen(true); }}
