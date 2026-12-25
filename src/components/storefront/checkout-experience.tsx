@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { LoaderCircle, MapPin, Truck } from "lucide-react";
 import type { CartSnapshot } from "@/app/cart/actions";
 import type { CheckoutVoucher } from "@/app/checkout/voucher-actions";
@@ -39,6 +39,7 @@ export default function CheckoutExperience({ cart, vouchers, defaultItemWeightGr
   const [rates, setRates] = useState<ShippingRate[]>([]);
   const [selectedRate, setSelectedRate] = useState<ShippingRate | null>(null);
   const [calculating, setCalculating] = useState(false);
+  const [rateRetry, setRateRetry] = useState(0);
   const [rateError, setRateError] = useState("");
   const [formData, setFormData] = useState<CheckoutFormData>({ name: "", email: "", phone: "", address: "", postalCode: "", notes: "", province: "", city: "", district: "", addressId: "" });
   const [voucherId, setVoucherId] = useState<string | null>(null);
@@ -48,6 +49,57 @@ export default function CheckoutExperience({ cart, vouchers, defaultItemWeightGr
   const handleDestinationChange = useCallback((value: ShippingDestination | null) => { setDestination(value); setRates([]); setSelectedRate(null); setRateError(""); }, []);
   const handleProfileIncompleteChange = useCallback((value: boolean) => setProfileIncomplete(value), []);
   const weight = useMemo(() => Math.max(1, Math.ceil(cart.items.reduce((sum, item) => sum + item.quantity * (item.weightGram || defaultItemWeightGram), 0))), [cart.items, defaultItemWeightGram]);
+
+  useEffect(() => {
+    const destinationId = Number(destination?.id ?? destination?.destination_id);
+    if (!destinationId) {
+      setRates([]);
+      setSelectedRate(null);
+      setRateError("");
+      setCalculating(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setCalculating(true);
+    setRateError("");
+    setRates([]);
+    setSelectedRate(null);
+
+    fetch("/api/shipping/rates", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ destinationId, weight, couriers }),
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        const result = await response.json() as ApiResponse<ShippingRate>;
+        if (!response.ok) throw new Error(result.message || "Ongkos kirim gagal dihitung.");
+        return result.data ?? [];
+      })
+      .then((items) => {
+        if (controller.signal.aborted) return;
+        const cheapestByCourier = new Map<string, ShippingRate>();
+        for (const rate of items) {
+          const code = rate.courierCode.toLowerCase();
+          const current = cheapestByCourier.get(code);
+          if (!current || rate.cost < current.cost) cheapestByCourier.set(code, rate);
+        }
+        const availableRates = [...cheapestByCourier.values()].sort((a, b) => a.cost - b.cost).slice(0, 5);
+        setRates(availableRates);
+        if (!availableRates.length) setRateError("Tidak ada layanan kurir yang tersedia untuk kecamatan dan kode pos ini.");
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          setRateError(error instanceof Error ? error.message : "Terjadi kesalahan saat menghitung ongkir.");
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setCalculating(false);
+      });
+
+    return () => controller.abort();
+  }, [destination, weight, rateRetry]);
 
   async function submitCheckout() {
     if (accountProfile && profileIncomplete !== false) { setCheckoutError("Tunggu sampai data alamat selesai dimuat atau lengkapi alamat di halaman profil."); return; }
@@ -67,29 +119,7 @@ export default function CheckoutExperience({ cart, vouchers, defaultItemWeightGr
     }
   }
 
-  async function calculateRates() {
-    const destinationId = Number(destination?.id ?? destination?.destination_id);
-    if (!destinationId) { setRateError("Pilih alamat tujuan dari hasil pencarian."); return; }
-    setCalculating(true); setRateError(""); setRates([]); setSelectedRate(null);
-    try {
-      const response = await fetch("/api/shipping/rates", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ destinationId, weight, couriers }),
-      });
-      const result = await response.json() as ApiResponse<ShippingRate>;
-      if (!response.ok) throw new Error(result.message || "Ongkos kirim gagal dihitung.");
-      const cheapestByCourier = new Map<string, ShippingRate>();
-      for (const rate of result.data ?? []) {
-        const code = rate.courierCode.toLowerCase();
-        const current = cheapestByCourier.get(code);
-        if (!current || rate.cost < current.cost) cheapestByCourier.set(code, rate);
-      }
-      setRates([...cheapestByCourier.values()].sort((a, b) => a.cost - b.cost).slice(0, 5));
-      if (!result.data?.length) setRateError("Tidak ada layanan kurir yang tersedia untuk alamat ini.");
-    } catch (error) {
-      setRateError(error instanceof Error ? error.message : "Terjadi kesalahan saat menghitung ongkir.");
-    } finally { setCalculating(false); }
-  }
+
 
   return (
     <>
@@ -111,12 +141,10 @@ export default function CheckoutExperience({ cart, vouchers, defaultItemWeightGr
             <p className="text-xs text-slate-600">{destination ? `Tujuan terhubung: ${destination.subdistrict_name ?? destination.label ?? destination.name ?? "Alamat terpilih"}` : "Pilih wilayah penerima hingga kelurahan pada bagian informasi penerima. Tujuan tersebut akan digunakan untuk menghitung ongkir."}</p>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <p className="text-[10px] text-slate-400">Estimasi berat paket: {(weight / 1000).toLocaleString("id-ID", { maximumFractionDigits: 2 })} kg</p>
-              <button type="button" disabled={!destination || calculating} onClick={calculateRates}
-                className="inline-flex h-10 items-center gap-2 bg-slate-950 px-4 text-[11px] font-medium text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40">
-                {calculating && <LoaderCircle size={13} className="animate-spin"/>} Hitung ongkir
-              </button>
+              {destination && !calculating && <button type="button" onClick={() => setRateRetry((current) => current + 1)} className="text-[11px] font-semibold text-slate-600 underline underline-offset-2 hover:text-slate-950">Hitung ulang ongkir</button>}
+              {calculating && <span className="inline-flex items-center gap-2 text-[11px] text-slate-500"><LoaderCircle size={13} className="animate-spin"/> Mencari layanan kurir...</span>}
             </div>
-            <p className="mt-2 text-[10px] leading-5 text-slate-400">Berat paket dihitung dari berat masing-masing produk di katalog dikalikan jumlah item. Tarif akhir dapat berubah mengikuti berat paket aktual.</p>
+            <p className="mt-2 text-[10px] leading-5 text-slate-400">Pilihan kurir dihitung otomatis berdasarkan kecamatan, kode pos, dan berat paket.</p>
             {rateError && <p role="alert" className="mt-3 text-[11px] text-rose-600">{rateError}</p>}
             {rates.length > 0 && <div className="mt-5 space-y-2">
               <p className="text-[11px] font-semibold text-slate-800">5 pilihan ongkir termurah</p>
