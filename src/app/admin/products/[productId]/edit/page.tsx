@@ -8,7 +8,7 @@ import { db } from "@/db/client";
 import { categories, inventories, productCategories, productDiscounts, productImages, productVariants, products, stores } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
-import { updateProduct } from "../../actions";
+import { updateProductForm } from "../../actions";
 import DiscountFields from "@/components/admin/discount-fields";
 import ProductImageManager from "@/components/admin/product-image-manager";
 import ProductVariantsManager from "@/components/admin/product-variants-manager";
@@ -81,7 +81,7 @@ export default async function EditProductPage({
       {query.updated && <AdminFlashMessage variant={query.drafted ? "warning" : "success"} message={query.drafted ? "Perubahan berhasil disimpan. Status produk otomatis diubah menjadi Draft karena ada variasi yang belum memiliki foto." : "Perubahan produk berhasil disimpan."}/>}
       {query.error && <AdminFlashMessage variant="error" message={errors[query.error] ?? "Gagal memperbarui produk."}/>}
 
-      <form action={updateProduct} className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <form action={updateProductForm} className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <input type="hidden" name="productId" value={product.id}/>
         <div className="space-y-5">
           <Card className="rounded-lg border border-border bg-card text-card-foreground p-5 sm:p-6">
