@@ -8,7 +8,7 @@ import { db } from "@/db/client";
 import { orderStatusHistories, orders, payments, refunds, shipmentTrackingHistories, shipments, stores } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
-import { restockCancelledOrder } from "@/lib/orders/transaction-inventory";
+import { releaseOrderVoucher, restockCancelledOrder } from "@/lib/orders/transaction-inventory";
 
 const transitions: Record<string, string[]> = {
   paid: ["processing"],
@@ -185,6 +185,7 @@ export async function cancelOrderAndRequestRefund(formData: FormData) {
     if (!updatedOrder) throw new Error("Status pesanan berubah. Muat ulang halaman.");
 
     await restockCancelledOrder(tx, storeId, order.id);
+    await releaseOrderVoucher(tx, order.id);
 
     await tx.insert(refunds).values({
       paymentId: payment.id,
