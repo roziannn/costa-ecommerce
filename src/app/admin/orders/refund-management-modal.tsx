@@ -16,12 +16,14 @@ export default function RefundManagementModal({
   amount,
   currencyCode,
   providerRefundId,
+  reason,
 }: {
   refundId: string;
   status: string;
   amount: string;
   currencyCode: string;
   providerRefundId: string | null;
+  reason: string | null;
 }) {
   const [open, setOpen] = useState(false);
   const money = new Intl.NumberFormat("id-ID", {
@@ -119,8 +121,14 @@ export default function RefundManagementModal({
             )}
 
             {status === "refunded" && (
-              <div className="mt-5 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs leading-5 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-200">
-                Refund sudah ditandai selesai. Referensi: {providerRefundId || "Tidak dicatat"}.
+              <div className="mt-5 space-y-3">
+                <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs leading-5 text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
+                  <p className="font-semibold">Alasan refund</p>
+                  <p className="mt-1">{reason || "Alasan refund tidak dicatat."}</p>
+                </div>
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs leading-5 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-200">
+                  Refund sudah ditandai selesai. Referensi: <strong className="font-bold">{providerRefundId || "Tidak dicatat"}</strong>.
+                </div>
               </div>
             )}
           </section>
