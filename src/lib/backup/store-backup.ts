@@ -66,6 +66,59 @@ const deleteOrder = [
 
 const deleteChildRelations = [...childRelations] as const;
 
+const foreignKeyRelations: { table: string; column: string; references: string; optional?: boolean }[] = [
+  { table: "categories", column: "parentId", references: "categories", optional: true },
+  { table: "products", column: "brandId", references: "brands", optional: true },
+  { table: "productVariants", column: "productId", references: "products" },
+  { table: "productDiscounts", column: "productId", references: "products" },
+  { table: "productImages", column: "productId", references: "products" },
+  { table: "productImages", column: "variantId", references: "productVariants", optional: true },
+  { table: "productAttributeValues", column: "attributeId", references: "productAttributes" },
+  { table: "productCategories", column: "productId", references: "products" },
+  { table: "productCategories", column: "categoryId", references: "categories" },
+  { table: "customerAddresses", column: "customerId", references: "customers" },
+  { table: "wishlists", column: "customerId", references: "customers" },
+  { table: "wishlistItems", column: "wishlistId", references: "wishlists" },
+  { table: "wishlistItems", column: "productId", references: "products" },
+  { table: "carts", column: "customerId", references: "customers", optional: true },
+  { table: "cartItems", column: "cartId", references: "carts" },
+  { table: "cartItems", column: "variantId", references: "productVariants" },
+  { table: "inventories", column: "variantId", references: "productVariants" },
+  { table: "inventoryMovements", column: "inventoryId", references: "inventories" },
+  { table: "stockReservations", column: "inventoryId", references: "inventories" },
+  { table: "stockReservations", column: "orderId", references: "orders", optional: true },
+  { table: "orders", column: "customerId", references: "customers", optional: true },
+  { table: "orderItems", column: "orderId", references: "orders" },
+  { table: "orderAddresses", column: "orderId", references: "orders" },
+  { table: "orderStatusHistories", column: "orderId", references: "orders" },
+  { table: "paymentMethods", column: "providerId", references: "paymentProviders", optional: true },
+  { table: "payments", column: "orderId", references: "orders" },
+  { table: "payments", column: "paymentMethodId", references: "paymentMethods", optional: true },
+  { table: "paymentTransactions", column: "paymentId", references: "payments" },
+  { table: "paymentProofs", column: "paymentId", references: "payments" },
+  { table: "refunds", column: "paymentId", references: "payments" },
+  { table: "voucherUsages", column: "voucherId", references: "vouchers" },
+  { table: "voucherUsages", column: "customerId", references: "customers", optional: true },
+  { table: "voucherUsages", column: "orderId", references: "orders" },
+  { table: "shippingServices", column: "courierId", references: "shippingCouriers" },
+  { table: "shippingRates", column: "serviceId", references: "shippingServices" },
+  { table: "shipments", column: "orderId", references: "orders" },
+  { table: "shipmentTrackingHistories", column: "shipmentId", references: "shipments" },
+  { table: "pageSections", column: "pageId", references: "pages" },
+  { table: "pageSections", column: "mediaAssetId", references: "mediaAssets", optional: true },
+  { table: "navigationItems", column: "menuId", references: "navigationMenus" },
+  { table: "navigationItems", column: "parentId", references: "navigationItems", optional: true },
+  { table: "digitalProductFiles", column: "productId", references: "products" },
+  { table: "digitalProductLicenses", column: "productId", references: "products" },
+  { table: "digitalProductLicenses", column: "customerId", references: "customers" },
+  { table: "digitalProductLicenses", column: "orderId", references: "orders" },
+  { table: "digitalProductDownloads", column: "licenseId", references: "digitalProductLicenses" },
+  { table: "digitalProductDownloads", column: "fileId", references: "digitalProductFiles" },
+  { table: "reviews", column: "productId", references: "products" },
+  { table: "reviews", column: "customerId", references: "customers" },
+  { table: "orderRatings", column: "orderId", references: "orders" },
+];
+
 type TableName = typeof directTableNames[number] | typeof childRelations[number]["table"];
 type BackupTables = Record<TableName, Record<string, unknown>[]>;
 
@@ -175,6 +228,29 @@ function validateRows(payload: any): asserts payload is { format: string; versio
     }
   }
   if (totalRows > 100_000) throw new Error("Backup berisi terlalu banyak data untuk diproses sekaligus.");
+
+  const idSets = new Map<string, Set<string>>();
+  for (const name of expectedNames) {
+    const ids = payload.tables[name].map((row: Record<string, unknown>) => row.id);
+    if (ids.some((id: unknown) => typeof id !== "string")) {
+      throw new Error(`Ada ID data yang tidak valid pada tabel ${name}.`);
+    }
+    if (new Set(ids).size !== ids.length) {
+      throw new Error(`Ditemukan ID duplikat pada tabel ${name}.`);
+    }
+    idSets.set(name, new Set(ids as string[]));
+  }
+
+  for (const relation of foreignKeyRelations) {
+    const referencedIds = idSets.get(relation.references);
+    for (const row of payload.tables[relation.table as TableName]) {
+      const value = row[relation.column];
+      if ((value === null || value === undefined) && relation.optional) continue;
+      if (typeof value !== "string" || !referencedIds?.has(value)) {
+        throw new Error(`Referensi ${relation.column} pada tabel ${relation.table} tidak cocok dengan data backup.`);
+      }
+    }
+  }
 }
 
 export async function restoreStoreBackup(payload: unknown, store: { id: string; slug: string }) {
