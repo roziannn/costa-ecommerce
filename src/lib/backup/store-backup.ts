@@ -226,7 +226,7 @@ function validateRows(payload: any): asserts payload is { format: string; versio
     throw new Error("Struktur file backup tidak lengkap.");
   }
 
-  const expectedNames = [...directTableNames, ...childRelations.map((relation) => relation.table)];
+  const expectedNames: TableName[] = [...directTableNames, ...childRelations.map((relation) => relation.table)];
   const actualNames = Object.keys(payload.tables);
   if (actualNames.length !== expectedNames.length || expectedNames.some((name) => !Array.isArray(payload.tables[name]))) {
     throw new Error("Backup tidak lengkap atau berisi tabel yang tidak sesuai.");
@@ -272,8 +272,8 @@ export async function restoreStoreBackup(payload: unknown, store: { id: string; 
     throw new Error("Backup ini berasal dari store yang berbeda. Restore hanya diizinkan ke store dengan slug yang sama.");
   }
 
-  const totalRows = [...directTableNames, ...childRelations.map((relation) => relation.table)]
-    .reduce((sum, name) => sum + payload.tables[name].length, 0);
+  const allTableNames: TableName[] = [...directTableNames, ...childRelations.map((relation) => relation.table)];
+  const totalRows = allTableNames.reduce((sum, name) => sum + payload.tables[name].length, 0);
 
   await db.transaction(async (tx) => {
     const storeTable = getTable("stores");
