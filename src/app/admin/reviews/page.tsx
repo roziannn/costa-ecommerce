@@ -22,7 +22,7 @@ export default async function CustomerReviewsPage({ searchParams }: { searchPara
 
   const summaryRows = await db.select({
     total: count(),
-    average: sql<number>`coalesce(avg(${orderRatings.rating}), 0)`,
+    average: sql<number>`coalesce(avg((${orderRatings.rating})::numeric), 0)`,
   }).from(orderRatings)
     .innerJoin(orders, and(eq(orders.id, orderRatings.orderId), eq(orders.storeId, store.id)))
     .where(eq(orderRatings.storeId, store.id));
@@ -82,7 +82,7 @@ export default async function CustomerReviewsPage({ searchParams }: { searchPara
             <CardTitle className="text-base">Semua ulasan</CardTitle>
             <CardDescription>Diurutkan dari yang terbaru</CardDescription>
           </div>
-          <span className="inline-flex w-fit items-center rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">{uniqueReviews.length} ulasan</span>
+          <span className="inline-flex w-fit items-center rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">{totalCount} ulasan</span>
         </div>
       </CardHeader>
       {reviews.length ? (
