@@ -1,4 +1,4 @@
-import { and, count, desc, eq, sql } from "drizzle-orm";
+import { and, count, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 import { CheckCircle2, PackageCheck, Truck, ClipboardList } from "lucide-react";
@@ -13,7 +13,7 @@ import AdminDataTable, { type AdminTableColumn } from "@/components/admin/admin-
 import { updateOrderStatus } from "./actions";
 import CopyOrderNumber from "./copy-order-number";
 
-type SearchParams = Promise<{ status?: string; page?: string }>;
+type SearchParams = Promise<{ status?: string; page?: string; q?: string }>;
 type OrderRow = {
   id: string;
   orderNumber: string;
@@ -54,10 +54,12 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
   const [storeId, params] = await Promise.all([getStoreId(), searchParams]);
   const pageSize = 10;
   const page = Math.max(1, Number(params.page) || 1);
+  const query = params.q?.trim() ?? "";
   const allowedStatuses = ["pending", "paid", "processing", "shipped", "completed", "payment_failed", "cancelled"];
   const status = allowedStatuses.includes(params.status ?? "") ? params.status! : "";
   const filters = [eq(orders.storeId, storeId)];
   if (status) filters.push(eq(orders.status, status));
+  if (query) filters.push(or(ilike(orders.orderNumber, `%${query}%`), ilike(orders.customerEmail, `%${query}%`))!);
 
   const [summaryRows, countRows, rawRows] = await Promise.all([
     db.select({
@@ -128,9 +130,9 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
     </div>
     <section className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-sm font-semibold text-foreground">Order list</h2><p className="mt-1 text-xs text-muted-foreground">Successful payments appear here automatically and can be processed by the owner.</p></div>
-        <form className="flex items-center gap-2"><label htmlFor="order-status" className="text-xs text-muted-foreground">Status</label><select id="order-status" name="status" defaultValue={status} className="h-9 rounded-md border border-input bg-background px-3 text-xs text-foreground"><option value="">All statuses</option>{allowedStatuses.map((value) => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}</select><button className="h-9 rounded-md border border-input bg-background px-3 text-xs font-medium text-foreground hover:bg-muted">Apply</button></form>
+        <form className="flex items-center gap-2">{query && <input type="hidden" name="q" value={query}/>}<label htmlFor="order-status" className="text-xs text-muted-foreground">Status</label><select id="order-status" name="status" defaultValue={status} className="h-9 rounded-md border border-input bg-background px-3 text-xs text-foreground"><option value="">All statuses</option>{allowedStatuses.map((value) => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}</select><button className="h-9 rounded-md border border-input bg-background px-3 text-xs font-medium text-foreground hover:bg-muted">Apply</button></form>
       </div>
-      <AdminDataTable rows={rows} columns={columns} page={page} totalPages={totalPages} totalCount={totalCount} pageSize={pageSize} basePath="/admin/orders" status={status} emptyTitle="No orders yet" emptyDescription="Orders will appear here when customers complete checkout." minWidth="1250px"/>
+      <AdminDataTable rows={rows} columns={columns} page={page} totalPages={totalPages} totalCount={totalCount} pageSize={pageSize} basePath="/admin/orders" query={query} status={status} emptyTitle="No orders yet" emptyDescription="Orders will appear here when customers complete checkout." minWidth="1250px"/>
     </section>
   </div>;
 }
