@@ -234,7 +234,7 @@ export default function ProductVariantsManager({
       {galleryMessage.form && <p role="alert" className="rounded-md bg-destructive/10 p-3 text-xs text-destructive">{galleryMessage.form}</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div><h2 className="text-sm font-semibold text-foreground">Variasi produk</h2><p className="mt-1 text-xs text-muted-foreground">Setiap variasi memiliki nama, SKU, harga, dan stok sendiri. Contoh: Hitam / 42 atau 500 ml.</p></div>
-        <button type="button" onClick={() => setVariants((current) => [...current, blankVariant()])} className="inline-flex h-9 items-center gap-2 rounded-md bg-blue-600 px-3 text-xs font-medium text-white transition-colors hover:bg-blue-700"><Plus size={14}/> Tambah variasi</button>
+        <button type="button" onClick={() => setVariants((current) => [...current, blankVariant()])} className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition hover:opacity-90"><Plus size={14}/> Tambah variasi</button>
       </div>
       {variants.map((variant, index) => (
         <section key={variant.id ?? index} className="rounded-lg border border-border bg-card p-4 shadow-sm">
