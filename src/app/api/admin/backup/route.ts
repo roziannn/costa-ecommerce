@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Permintaan restore tidak valid." }, { status: 403 });
     }
 
-    const { store } = await requireStorePermission("store.read");
+    const { store } = await requireStoreRole(["store_admin"]);
     const form = await request.formData();
     const file = form.get("backupFile");
     const confirmation = form.get("confirmation");
