@@ -101,7 +101,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
     { key: "customer", header: "Ship to", render: (row) => <div><p className="text-sm text-foreground">{row.recipientName || "—"}</p><p className="text-xs text-muted-foreground">{row.city || "—"}</p></div> },
     { key: "total", header: "Total", render: (row) => <span className="font-medium tabular-nums text-foreground">{money(row.grandTotal, row.currencyCode)}</span> },
     { key: "payment", header: "Payment", render: (row) => <Badge variant={statusVariant(row.paymentStatus)} className="capitalize">{row.paymentStatus.replaceAll("_", " ")}</Badge> },
-    { key: "status", header: "Order status", render: (row) => <Badge variant={statusVariant(row.status)} className="capitalize">{row.status.replaceAll("_", " ")}</Badge> },
+    { key: "status", header: "Order status", render: (row) => <Badge variant={row.status === "paid" ? "warning" : statusVariant(row.status)} className={row.status === "paid" ? "" : "capitalize"}>{row.status === "paid" ? "Menunggu pengiriman" : row.status.replaceAll("_", " ")}</Badge> },
     { key: "created", header: "Order date", render: (row) => <span className="whitespace-nowrap text-xs text-muted-foreground">{dateTime(row.createdAt)}</span> },
     { key: "action", header: "Owner action", render: (row) => {
       const next: Record<string, { value: string; label: string }> = {
