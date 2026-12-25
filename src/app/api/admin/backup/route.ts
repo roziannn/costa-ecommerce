@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { AuthorizationError, requireStorePermission } from "@/lib/auth/authorization";
+import { AuthorizationError, requireStoreRole } from "@/lib/auth/authorization";
 import { createStoreBackup, restoreStoreBackup } from "@/lib/backup/store-backup";
 
 export const runtime = "nodejs";
@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const { store } = await requireStorePermission("store.read");
+    const { store } = await requireStoreRole(["store_admin"]);
     const backup = await createStoreBackup(store);
     const date = new Date().toISOString().slice(0, 10);
     return new NextResponse(JSON.stringify(backup, null, 2), {
