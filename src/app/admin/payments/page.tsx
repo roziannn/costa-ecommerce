@@ -1,7 +1,7 @@
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
-import { ArrowDownLeft, ArrowUpRight, Banknote, CreditCard, ExternalLink, KeyRound, Wallet } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Banknote, CreditCard, ExternalLink, Wallet } from "lucide-react";
 
 import { db } from "@/db/client";
 import { paymentMethods, payments, paymentProviders, stores, orders } from "@/db/schema";
@@ -212,11 +212,10 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                 <p className="mt-1.5 max-w-2xl text-xs leading-5 text-muted-foreground">
                   Kelola akun merchant DOKU, aktifkan metode pembayaran, dan ambil Client ID serta Secret Key untuk konfigurasi integrasi Costa.
                 </p>
-                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-muted-foreground">
-                  <span className="inline-flex items-center gap-1.5">
-                    <KeyRound size={13}/>
-                    Kredensial server: {process.env.DOKU_CLIENT_ID && process.env.DOKU_SECRET_KEY ? "Terdeteksi" : "Belum lengkap"}
-                  </span>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <Badge variant={process.env.DOKU_CLIENT_ID && process.env.DOKU_SECRET_KEY ? "success" : "warning"}>
+                    {process.env.DOKU_CLIENT_ID && process.env.DOKU_SECRET_KEY ? "Kredensial terdeteksi" : "Kredensial belum lengkap"}
+                  </Badge>
                 </div>
               </div>
             </div>
