@@ -1,7 +1,7 @@
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
-import { ArrowDownLeft, ArrowUpRight, Banknote, CreditCard, ExternalLink, Wallet } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Banknote, CreditCard, ExternalLink, FlaskConical, ShieldAlert, ShieldCheck, Wallet } from "lucide-react";
 
 import { db } from "@/db/client";
 import { paymentMethods, payments, paymentProviders, stores, orders } from "@/db/schema";
@@ -207,16 +207,18 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="text-sm font-semibold text-foreground">DOKU Payment Gateway</h3>
-                  <Badge variant="outline">{(process.env.DOKU_ENV ?? "sandbox").toLowerCase() === "production" ? "Production" : "Sandbox"}</Badge>
+                  <Badge variant="outline" className="inline-flex items-center gap-1.5">
+                    <FlaskConical size={12}/>
+                    {(process.env.DOKU_ENV ?? "sandbox").toLowerCase() === "production" ? "Production" : "Sandbox"}
+                  </Badge>
+                  <Badge variant={process.env.DOKU_CLIENT_ID && process.env.DOKU_SECRET_KEY ? "success" : "warning"} className="inline-flex items-center gap-1.5">
+                    {process.env.DOKU_CLIENT_ID && process.env.DOKU_SECRET_KEY ? <ShieldCheck size={12}/> : <ShieldAlert size={12}/>}
+                    {process.env.DOKU_CLIENT_ID && process.env.DOKU_SECRET_KEY ? "Kredensial terdeteksi" : "Kredensial belum lengkap"}
+                  </Badge>
                 </div>
                 <p className="mt-1.5 max-w-2xl text-xs leading-5 text-muted-foreground">
                   Kelola akun merchant DOKU, aktifkan metode pembayaran, dan ambil Client ID serta Secret Key untuk konfigurasi integrasi Costa.
                 </p>
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <Badge variant={process.env.DOKU_CLIENT_ID && process.env.DOKU_SECRET_KEY ? "success" : "warning"}>
-                    {process.env.DOKU_CLIENT_ID && process.env.DOKU_SECRET_KEY ? "Kredensial terdeteksi" : "Kredensial belum lengkap"}
-                  </Badge>
-                </div>
               </div>
             </div>
             <a
