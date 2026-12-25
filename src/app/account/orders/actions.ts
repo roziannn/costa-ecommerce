@@ -6,12 +6,11 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/db/client";
 import { orderRatings, orderStatusHistories, orders, stores } from "@/db/schema";
 
-export async function confirmOrderReceived(formData: FormData) {
+export async function confirmOrderReceived(orderId: string) {
   const user = await getCustomerSession();
   if (!user) throw new Error("Silakan masuk untuk mengonfirmasi pesanan.");
   const email = user.email;
 
-  const orderId = String(formData.get("orderId") ?? "");
   if (!orderId) throw new Error("Pesanan tidak valid.");
 
   const [store] = await db.select({ id: stores.id }).from(stores)
