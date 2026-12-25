@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AlertTriangle } from "lucide-react";
 import { cancelOrderAndRequestRefund } from "./actions";
 
 export default function CancelOrderModal({
@@ -64,7 +65,7 @@ export default function CancelOrderModal({
               />
               <div className="flex justify-end gap-2">
                 <button type="button" onClick={() => setOpen(false)} className="h-9 rounded-md border border-input px-3 text-xs font-medium text-foreground hover:bg-muted">Kembali</button>
-                <button type="submit" className="h-9 rounded-md bg-destructive px-3.5 text-xs font-semibold text-destructive-foreground hover:opacity-90">Batalkan & ajukan refund</button>
+                <button type="submit" className="inline-flex h-9 items-center gap-2 rounded-md bg-red-600 px-3.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"><AlertTriangle size={14} strokeWidth={2.2}/>Batalkan &amp; ajukan refund</button>
               </div>
             </form>
           </section>
