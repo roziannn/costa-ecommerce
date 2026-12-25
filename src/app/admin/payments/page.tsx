@@ -37,11 +37,12 @@ function statusVariant(status: string): "success" | "warning" | "destructive" | 
   switch (status.toLowerCase()) {
     case "paid": case "succeeded": case "success": case "completed":
       return "success";
-    case "pending": case "processing": case "requires_action":
+    case "pending": case "processing": case "requires_action": case "refund_pending":
       return "warning";
-    case "failed": case "expired": case "cancelled":
+    case "failed": case "expired": case "cancelled": case "refund_failed":
       return "destructive";
     case "refunded": case "partially_refunded":
+      return "success";
     default:
       return "secondary";
   }
@@ -89,7 +90,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
   const pageSize = 10;
   const page = Math.max(1, Number(params.page) || 1);
   const query = params.q?.trim() ?? "";
-  const allowedStatuses = ["pending", "paid", "failed", "refunded", "expired", "cancelled"];
+  const allowedStatuses = ["pending", "paid", "refund_pending", "refund_failed", "failed", "refunded", "expired", "cancelled"];
   const status = allowedStatuses.includes(params.status ?? "") ? params.status! : "";
   const filters = [eq(payments.storeId, storeId)];
   if (status) filters.push(eq(payments.status, status));
