@@ -233,3 +233,36 @@ button, input, textarea, select {
   background-color: var(--card) !important;
 }
 
+
+
+/* Stable admin shell layout: keep the sidebar and workspace in explicit grid columns. */
+.admin-shell-layout {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.admin-shell-layout > aside {
+  min-width: 0;
+  width: 100%;
+}
+.admin-shell-main {
+  min-width: 0;
+  width: 100%;
+}
+@media (min-width: 1024px) {
+  .admin-shell-layout {
+    display: grid;
+    grid-template-columns: var(--admin-sidebar-width, 248px) minmax(0, 1fr);
+    grid-template-rows: minmax(100vh, auto);
+    align-items: stretch;
+  }
+  .admin-shell-layout > aside {
+    grid-column: 1;
+    grid-row: 1;
+    width: auto;
+  }
+  .admin-shell-main {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
