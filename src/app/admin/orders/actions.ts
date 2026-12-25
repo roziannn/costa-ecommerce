@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { auth } from "@clerk/nextjs/server";
 
 import { db } from "@/db/client";
-import { orderStatusHistories, orders, payments, refunds, shipmentTrackingHistories, shipments, stores } from "@/db/schema";
+import { orderStatusHistories, orders, paymentTransactions, payments, refunds, shipmentTrackingHistories, shipments, stores } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { releaseOrderVoucher, restockCancelledOrder } from "@/lib/orders/transaction-inventory";
@@ -199,6 +199,8 @@ export async function cancelOrderAndRequestRefund(formData: FormData) {
       status: "refund_pending",
       updatedAt: now,
     }).where(and(eq(payments.id, payment.id), eq(payments.status, "paid")));
+    await tx.update(paymentTransactions).set({ status: "refund_pending" })
+      .where(eq(paymentTransactions.paymentId, payment.id));
 
     if (shipment) {
       await tx.update(shipments).set({
@@ -283,6 +285,8 @@ export async function updateRefundStatus(formData: FormData) {
       status: paymentStatus,
       updatedAt: now,
     }).where(eq(payments.id, refund.paymentId));
+    await tx.update(paymentTransactions).set({ status: paymentStatus })
+      .where(eq(paymentTransactions.paymentId, refund.paymentId));
 
     await tx.insert(orderStatusHistories).values({
       orderId: refund.orderId,
