@@ -202,7 +202,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
 
         <Card className="overflow-hidden border-border bg-card shadow-sm">
           <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-            <div className="flex min-w-0 items-start gap-3.5">
+            <div className="flex min-w-0 items-start gap-0">
               <div className="flex h-11 w-[88px] shrink-0 items-center justify-center">
                 <Image src={dokuLogo} alt="DOKU" width={176} height={88} className="h-auto max-h-11 w-auto max-w-[88px] object-contain" priority/>
               </div>
