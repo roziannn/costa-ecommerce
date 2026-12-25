@@ -1,7 +1,38 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { ReactNode } from "react";
+import { cloneElement, Fragment, isValidElement, type ReactElement, type ReactNode } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
+export function normalizeAdminTableCell(value: ReactNode): ReactNode {
+  if (value === null || value === undefined) {
+    return <span className="text-muted-foreground">NA</span>;
+  }
+
+  if (typeof value === "string") {
+    const normalized = value.trim();
+    if (!normalized || normalized === "-" || normalized === "—" || normalized === "–") {
+      return <span className="text-muted-foreground">NA</span>;
+    }
+    return value;
+  }
+
+  if (Array.isArray(value)) {
+    if (value.length === 0) return <span className="text-muted-foreground">NA</span>;
+    return value.map((child, index) => (
+      <Fragment key={index}>{normalizeAdminTableCell(child)}</Fragment>
+    ));
+  }
+
+  if (isValidElement(value)) {
+    const props = value.props as { children?: ReactNode };
+    if (props.children === undefined) return value;
+    return cloneElement(value as ReactElement<{ children?: ReactNode }>, {
+      children: normalizeAdminTableCell(props.children),
+    });
+  }
+
+  return value;
+}
 
 export type AdminTableColumn<T> = {
   key: string;
@@ -64,7 +95,7 @@ export default function AdminDataTable<T extends { id: string }>({
                 <TableRow key={`${row.id}-${index}`} className="border-b border-border/60 text-sm text-foreground transition-colors hover:bg-muted/40 data-[state=selected]:bg-muted">
                   {columns.map((column) => (
                     <TableCell key={column.key} className={column.cellClassName ?? "px-4 py-3.5 align-middle"}>
-                      {column.render(row, (page - 1) * pageSize + index)}
+                      {normalizeAdminTableCell(column.render(row, (page - 1) * pageSize + index))}
                     </TableCell>
                   ))}
                 </TableRow>
