@@ -67,7 +67,7 @@ export default function RefundManagementModal({
             </div>
 
             <div className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs leading-5 text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
-              Proses pengembalian dana di DOKU Back Office terlebih dahulu. Setelah DOKU mengonfirmasi refund, masukkan referensi refund di bawah dan tandai selesai. Perubahan di Costa tidak mengirim dana ke pelanggan.
+              Proses pengembalian dana melalui DOKU Back Office atau prosedur dukungan DOKU sesuai metode pembayaran dan ketentuan merchant. Setelah DOKU mengonfirmasi refund, masukkan referensi di bawah dan tandai selesai. Perubahan di Costa tidak mengirim dana ke pelanggan.
             </div>
 
             {status === "requested" && (
