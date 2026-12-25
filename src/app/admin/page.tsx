@@ -278,7 +278,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
               </label>
               <div className="flex justify-end gap-2 pt-1">
                 <a href="/admin" className="inline-flex h-9 items-center rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-600">Reset</a>
-                <button type="submit" className="h-9 rounded-lg bg-slate-900 px-4 text-xs font-semibold text-white hover:bg-slate-700">Terapkan</button>
+                <button type="submit" className="h-9 rounded-lg bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition hover:opacity-90">Terapkan</button>
               </div>
             </form>
           </details>
