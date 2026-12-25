@@ -160,6 +160,11 @@ function sanitizeRows(tableName: string, rows: Record<string, unknown>[]) {
 
 export async function createStoreBackup(store: { id: string; slug: string; name: string }) {
   const tables = {} as BackupTables;
+  const storeTable = getTable("stores");
+  const storeColumns = getTableColumns(storeTable);
+  const [storeDetails] = await db.select({ defaultCurrency: storeColumns.defaultCurrency, timezone: storeColumns.timezone })
+    .from(storeTable).where(eq(storeColumns.id, store.id)).limit(1);
+  if (!storeDetails) throw new Error("Store metadata is unavailable.");
 
   for (const tableName of directTableNames) {
     const table = getTable(tableName);
@@ -185,7 +190,7 @@ export async function createStoreBackup(store: { id: string; slug: string; name:
     format: "costa-commerce-store-backup",
     version: 1,
     createdAt: new Date().toISOString(),
-    store: { slug: store.slug, name: store.name },
+    store: { slug: store.slug, name: store.name, defaultCurrency: storeDetails.defaultCurrency, timezone: storeDetails.timezone },
     tables,
   };
 }
@@ -270,7 +275,16 @@ export async function restoreStoreBackup(payload: unknown, store: { id: string; 
   const totalRows = [...directTableNames, ...childRelations.map((relation) => relation.table)]
     .reduce((sum, name) => sum + payload.tables[name].length, 0);
 
+  if (typeof payload.store.name !== "string" || typeof payload.store.defaultCurrency !== "string" || typeof payload.store.timezone !== "string") {
+    throw new Error("Informasi store pada backup tidak lengkap.");
+  }
+
   await db.transaction(async (tx) => {
+    const storeTable = getTable("stores");
+    const storeColumns = getTableColumns(storeTable);
+    await tx.update(storeTable).set({ name: payload.store.name, defaultCurrency: payload.store.defaultCurrency, timezone: payload.store.timezone, updatedAt: new Date() })
+      .where(eq(storeColumns.id, store.id));
+
     const userIds = payload.tables.customers
       .map((row) => row.userId)
       .filter((id): id is string => typeof id === "string");
