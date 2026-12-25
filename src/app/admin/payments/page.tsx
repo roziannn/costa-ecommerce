@@ -100,9 +100,9 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
   const [summaryRows, paymentRows, methodRows, countRows] = await Promise.all([
     db.select({
       total: sql<string>`count(*)`,
-      paid: sql<string>`count(*) filter (where ${payments.status} = 'paid')`,
+      paid: sql<string>`count(*) filter (where ${payments.status} in ('paid', 'refund_pending', 'refund_failed'))`,
       pending: sql<string>`count(*) filter (where ${payments.status} = 'pending')`,
-      revenue: sql<string>`coalesce(sum(${payments.amount}) filter (where ${payments.status} = 'paid'), 0)`,
+      revenue: sql<string>`coalesce(sum(${payments.amount}) filter (where ${payments.status} in ('paid', 'refund_pending', 'refund_failed')), 0)`,
     }).from(payments).where(eq(payments.storeId, storeId)),
     db.select({
       id: payments.id, orderNumber: orders.orderNumber, customerEmail: orders.customerEmail,
@@ -134,9 +134,9 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
   }));
   const statCards = [
     { label: "Total payments", value: Number(summary?.total ?? 0).toLocaleString("id-ID"), detail: "All payment records", icon: CreditCard },
-    { label: "Paid payments", value: Number(summary?.paid ?? 0).toLocaleString("id-ID"), detail: "Successfully paid", icon: ArrowDownLeft },
+    { label: "Paid payments", value: Number(summary?.paid ?? 0).toLocaleString("id-ID"), detail: "Paid, including pending or failed refunds", icon: ArrowDownLeft },
     { label: "Pending payments", value: Number(summary?.pending ?? 0).toLocaleString("id-ID"), detail: "Awaiting payment", icon: Wallet },
-    { label: "Paid amount", value: money(summary?.revenue ?? 0), detail: "Paid transactions only", icon: Banknote },
+    { label: "Paid amount", value: money(summary?.revenue ?? 0), detail: "Excludes completed refunds", icon: Banknote },
   ];
 
   return (
