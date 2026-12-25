@@ -12,7 +12,7 @@ import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { uploadTigrisObject } from "@/lib/storage/tigris";
 
-const menuIconValues = ["LayoutDashboard", "House", "Package", "Tags", "ShoppingCart", "Users", "CreditCard", "ChartNoAxesCombined", "Settings", "Truck", "Warehouse", "FileText", "TicketPercent", "Store", "Megaphone", "Image", "Mail", "CalendarDays", "ClipboardList", "ChartPie"] as const;
+const menuIconValues = ["LayoutDashboard", "House", "Package", "Tags", "ShoppingCart", "Users", "CreditCard", "ChartNoAxesCombined", "Settings", "Database", "Truck", "Warehouse", "FileText", "TicketPercent", "Store", "Megaphone", "Image", "Mail", "CalendarDays", "ClipboardList", "ChartPie"] as const;
 
 const schema = z.object({
   siteName: z.string().trim().min(2).max(100),
