@@ -9,6 +9,7 @@ import { orderStatusHistories, orders, paymentTransactions, payments, refunds, s
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { releaseOrderVoucher, restockCancelledOrder } from "@/lib/orders/transaction-inventory";
+import { dispatchOrderEmailNotification, queueOrderEmailNotification } from "@/lib/notifications/order-email";
 
 const transitions: Record<string, string[]> = {
   paid: ["processing"],
@@ -54,8 +55,11 @@ export async function updateOrderStatus(formData: FormData) {
 
   const { storeId, actorUserId } = await getOrderAdminContext();
 
-  await db.transaction(async (tx) => {
-    const [order] = await tx.select({ id: orders.id, status: orders.status, shippingTotal: orders.shippingTotal, currencyCode: orders.currencyCode })
+  const notificationId = await db.transaction(async (tx) => {
+    const [order] = await tx.select({
+      id: orders.id, status: orders.status, orderNumber: orders.orderNumber,
+      customerEmail: orders.customerEmail, shippingTotal: orders.shippingTotal, currencyCode: orders.currencyCode,
+    })
       .from(orders).innerJoin(payments, eq(payments.orderId, orders.id))
       .where(and(eq(orders.id, orderId), eq(orders.storeId, storeId), eq(payments.status, "paid")))
       .limit(1);
@@ -114,8 +118,21 @@ export async function updateOrderStatus(formData: FormData) {
       note: statusNote,
       actorUserId,
     });
+
+    if (nextStatus === "shipped") {
+      return queueOrderEmailNotification(tx, {
+        storeId,
+        orderId: order.id,
+        recipientEmail: order.customerEmail,
+        eventCode: "order_shipped",
+        idempotencyKey: `${order.id}:order_shipped`,
+        payload: { courierName, serviceName, trackingNumber },
+      });
+    }
+    return null;
   });
 
+  if (notificationId) await dispatchOrderEmailNotification(notificationId);
   revalidateOrderPages(orderId);
 }
 
@@ -131,11 +148,12 @@ export async function cancelOrderAndRequestRefund(formData: FormData) {
   }
 
   const { storeId, actorUserId } = await getOrderAdminContext();
-  await db.transaction(async (tx) => {
+  const notificationId = await db.transaction(async (tx) => {
     const [order] = await tx.select({
       id: orders.id,
       status: orders.status,
       orderNumber: orders.orderNumber,
+      customerEmail: orders.customerEmail,
     }).from(orders).where(and(
       eq(orders.id, orderId),
       eq(orders.storeId, storeId),
@@ -221,8 +239,18 @@ export async function cancelOrderAndRequestRefund(formData: FormData) {
       note: `Pesanan dibatalkan oleh admin. Stok dikembalikan dan refund penuh diajukan. Alasan: ${reason}`,
       actorUserId,
     });
+
+    return queueOrderEmailNotification(tx, {
+      storeId,
+      orderId: order.id,
+      recipientEmail: order.customerEmail,
+      eventCode: "order_cancelled",
+      idempotencyKey: `${order.id}:order_cancelled`,
+      payload: { reason },
+    });
   });
 
+  if (notificationId) await dispatchOrderEmailNotification(notificationId);
   revalidateOrderPages(orderId);
 }
 
@@ -244,7 +272,7 @@ export async function updateRefundStatus(formData: FormData) {
   }
 
   const { storeId, actorUserId } = await getOrderAdminContext();
-  const orderId = await db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     const [refund] = await tx.select({
       id: refunds.id,
       status: refunds.status,
@@ -252,6 +280,10 @@ export async function updateRefundStatus(formData: FormData) {
       providerRefundId: refunds.providerRefundId,
       orderId: orders.id,
       orderStatus: orders.status,
+      customerEmail: orders.customerEmail,
+      refundAmount: refunds.amount,
+      currencyCode: refunds.currencyCode,
+      reason: refunds.reason,
     }).from(refunds)
       .innerJoin(payments, eq(payments.id, refunds.paymentId))
       .innerJoin(orders, eq(orders.id, payments.orderId))
@@ -296,8 +328,28 @@ export async function updateRefundStatus(formData: FormData) {
       actorUserId,
     });
 
-    return refund.orderId;
+    const eventCode = nextStatus === "processing"
+      ? "refund_processing"
+      : nextStatus === "refunded"
+        ? "refund_completed"
+        : "refund_failed";
+    const notificationId = await queueOrderEmailNotification(tx, {
+      storeId,
+      orderId: refund.orderId,
+      recipientEmail: refund.customerEmail,
+      eventCode,
+      idempotencyKey: `${refund.orderId}:refund:${refund.id}:${nextStatus}:${now.getTime()}`,
+      payload: {
+        refundAmount: refund.refundAmount,
+        refundCurrencyCode: refund.currencyCode,
+        reason: refund.reason ?? "",
+        providerRefundId: providerRefundId || refund.providerRefundId || "",
+      },
+    });
+
+    return { orderId: refund.orderId, notificationId };
   });
 
-  revalidateOrderPages(orderId);
+  if (result.notificationId) await dispatchOrderEmailNotification(result.notificationId);
+  revalidateOrderPages(result.orderId);
 }
