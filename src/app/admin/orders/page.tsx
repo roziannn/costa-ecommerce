@@ -34,6 +34,7 @@ type OrderRow = {
   refundStatus: string | null;
   refundAmount: string | null;
   refundProviderId: string | null;
+  refundReason: string | null;
   createdAt: Date;
 };
 
@@ -87,6 +88,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
       courierName: shipments.courierNameSnapshot, serviceName: shipments.serviceNameSnapshot,
       refundId: refunds.id, refundStatus: refunds.status, refundAmount: refunds.amount,
       refundProviderId: refunds.providerRefundId,
+      refundReason: refunds.reason,
       itemSummary: sql<string>`coalesce(string_agg(${orderItems.productNameSnapshot} || ' × ' || ${orderItems.quantity}, ', '), '—')`,
     }).from(orders)
       .leftJoin(payments, eq(payments.orderId, orders.id))
@@ -95,7 +97,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
       .leftJoin(orderAddresses, and(eq(orderAddresses.orderId, orders.id), eq(orderAddresses.addressType, "shipping")))
       .leftJoin(orderItems, eq(orderItems.orderId, orders.id))
       .where(and(...filters))
-      .groupBy(orders.id, payments.status, shipments.courierNameSnapshot, shipments.serviceNameSnapshot, orderAddresses.recipientName, orderAddresses.city, refunds.id, refunds.status, refunds.amount, refunds.providerRefundId)
+      .groupBy(orders.id, payments.status, shipments.courierNameSnapshot, shipments.serviceNameSnapshot, orderAddresses.recipientName, orderAddresses.city, refunds.id, refunds.status, refunds.amount, refunds.providerRefundId, refunds.reason)
       .orderBy(desc(orders.createdAt)).limit(pageSize).offset((page - 1) * pageSize),
   ]);
 
@@ -113,6 +115,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
     refundStatus: row.refundStatus ?? null,
     refundAmount: row.refundAmount ?? null,
     refundProviderId: row.refundProviderId ?? null,
+    refundReason: row.refundReason ?? null,
   }));
 
   const columns: AdminTableColumn<OrderRow>[] = [
@@ -126,7 +129,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
     { key: "created", header: "Order date", render: (row) => <span className="whitespace-nowrap text-xs text-muted-foreground">{dateTime(row.createdAt)}</span> },
     { key: "action", header: "Owner action", render: (row) => {
       if (row.status === "cancelled" && row.refundId && row.refundStatus) {
-        return <RefundManagementModal refundId={row.refundId} status={row.refundStatus} amount={row.refundAmount ?? row.grandTotal} currencyCode={row.currencyCode} providerRefundId={row.refundProviderId}/>;
+        return <RefundManagementModal refundId={row.refundId} status={row.refundStatus} amount={row.refundAmount ?? row.grandTotal} currencyCode={row.currencyCode} providerRefundId={row.refundProviderId} reason={row.refundReason}/>;
       }
       if (row.status === "cancelled" && !row.refundId) {
         return <span className="text-xs text-muted-foreground">Refund perlu ditinjau manual</span>;
