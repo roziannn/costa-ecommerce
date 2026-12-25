@@ -46,25 +46,15 @@ export default function CheckoutExperience({ cart, vouchers, defaultItemWeightGr
   const [submitting, setSubmitting] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
   const [profileIncomplete, setProfileIncomplete] = useState<boolean | null>(accountProfile ? null : false);
-  const handleDestinationChange = useCallback((value: ShippingDestination | null) => { setDestination(value); setRates([]); setSelectedRate(null); setRateError(""); }, []);
+  const handleDestinationChange = useCallback((value: ShippingDestination | null) => { setDestination(value); setRates([]); setSelectedRate(null); setRateError(""); setCalculating(Boolean(value)); }, []);
   const handleProfileIncompleteChange = useCallback((value: boolean) => setProfileIncomplete(value), []);
   const weight = useMemo(() => Math.max(1, Math.ceil(cart.items.reduce((sum, item) => sum + item.quantity * (item.weightGram || defaultItemWeightGram), 0))), [cart.items, defaultItemWeightGram]);
 
   useEffect(() => {
     const destinationId = Number(destination?.id ?? destination?.destination_id);
-    if (!destinationId) {
-      setRates([]);
-      setSelectedRate(null);
-      setRateError("");
-      setCalculating(false);
-      return;
-    }
+    if (!destinationId) return;
 
     const controller = new AbortController();
-    setCalculating(true);
-    setRateError("");
-    setRates([]);
-    setSelectedRate(null);
 
     fetch("/api/shipping/rates", {
       method: "POST",
