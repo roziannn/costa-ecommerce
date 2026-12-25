@@ -65,8 +65,8 @@ export default function AdminShell({
 
   return (
     <div
-      className="admin-theme min-h-screen bg-muted font-sans text-[13px] text-foreground lg:grid"
-      style={{ gridTemplateColumns: collapsed ? "76px minmax(0, 1fr)" : "248px minmax(0, 1fr)", "--primary": darkMode ? "#e5e5e5" : settings.primaryColor, "--ring": darkMode ? "#94a3b8" : settings.primaryColor, "--accent": darkMode ? "#303030" : settings.accentColor, "--sidebar-background": darkMode ? "#151515" : settings.sidebarColor } as React.CSSProperties}
+      className="admin-theme admin-shell-layout min-h-screen bg-muted font-sans text-[13px] text-foreground"
+      style={{ "--admin-sidebar-width": collapsed ? "76px" : "248px", "--primary": darkMode ? "#e5e5e5" : settings.primaryColor, "--ring": darkMode ? "#94a3b8" : settings.primaryColor, "--accent": darkMode ? "#303030" : settings.accentColor, "--sidebar-background": darkMode ? "#151515" : settings.sidebarColor } as React.CSSProperties}
     >
       <aside className="relative border-b border-border bg-[var(--sidebar-background)] lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:overflow-hidden lg:border-b-0 lg:border-r">
         <div className={`flex h-[72px] items-center border-b border-border ${collapsed ? "justify-center px-2" : "justify-between px-5"}`}>
@@ -179,7 +179,7 @@ export default function AdminShell({
           </div>
         )}
 
-      <div className="min-w-0">
+      <div className="admin-shell-main min-w-0">
         <header className="sticky top-0 z-30 grid h-[72px] grid-cols-[minmax(0,1fr)_minmax(220px,400px)_minmax(0,1fr)] items-center gap-4 border-b border-border bg-card/95 px-5 backdrop-blur sm:px-8">
           <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1 overflow-hidden text-[12px]">
             {breadcrumbItems.map((item, index) => {
