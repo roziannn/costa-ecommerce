@@ -104,3 +104,93 @@ export async function releaseOrderVoucher(tx: Transaction, orderId: string) {
     }).where(eq(vouchers.id, usage.voucherId));
   }
 }
+
+
+/**
+ * Restores stock for a paid order that is cancelled before dispatch.
+ * Fulfilled reservations are the source of truth; marking them returned makes
+ * the stock movement idempotent. Legacy orders without reservations fall back
+ * to their immutable order-item snapshots.
+ */
+export async function restockCancelledOrder(tx: Transaction, storeId: string, orderId: string) {
+  const reservations = await tx.select({
+    id: stockReservations.id,
+    inventoryId: stockReservations.inventoryId,
+    quantity: stockReservations.quantity,
+    status: stockReservations.status,
+  }).from(stockReservations)
+    .where(eq(stockReservations.orderId, orderId))
+    .for("update");
+
+  if (reservations.length) {
+    const fulfilled = reservations.filter((item) => item.status === "fulfilled");
+    const alreadyReturned = reservations.every((item) => item.status === "returned");
+    if (alreadyReturned) return;
+    if (!fulfilled.length || reservations.some((item) => item.status === "reserved")) {
+      throw new Error("Status reservasi stok tidak konsisten. Periksa inventory sebelum membatalkan pesanan.");
+    }
+
+    for (const reservation of fulfilled) {
+      const quantity = Number(reservation.quantity);
+      const [updated] = await tx.update(inventories).set({
+        quantityOnHand: sql`${inventories.quantityOnHand} + ${quantity}`,
+        updatedAt: new Date(),
+      }).where(and(
+        eq(inventories.id, reservation.inventoryId),
+        eq(inventories.storeId, storeId),
+      )).returning({ id: inventories.id });
+      if (!updated) throw new Error("Inventory untuk pesanan ini tidak ditemukan. Stok belum dikembalikan.");
+
+      await tx.insert(inventoryMovements).values({
+        storeId,
+        inventoryId: reservation.inventoryId,
+        movementType: "return",
+        quantityDelta: String(quantity),
+        referenceType: "order",
+        referenceId: orderId,
+        note: "Stok dikembalikan karena pesanan dibatalkan sebelum dikirim.",
+      });
+      await tx.update(stockReservations).set({ status: "returned" })
+        .where(and(
+          eq(stockReservations.id, reservation.id),
+          eq(stockReservations.status, "fulfilled"),
+        ));
+    }
+    return;
+  }
+
+  // Compatibility for paid orders created before stock reservations were introduced.
+  const items = await tx.select({
+    variantId: orderItems.variantId,
+    quantity: orderItems.quantity,
+  }).from(orderItems).where(eq(orderItems.orderId, orderId));
+
+  if (!items.length || items.some((item) => !item.variantId)) {
+    throw new Error("Data item pesanan tidak cukup untuk mengembalikan stok secara aman.");
+  }
+
+  for (const item of items) {
+    const [inventory] = await tx.select({ id: inventories.id })
+      .from(inventories).where(and(
+        eq(inventories.storeId, storeId),
+        eq(inventories.variantId, item.variantId!),
+        eq(inventories.locationCode, "default"),
+      )).for("update").limit(1);
+    if (!inventory) throw new Error("Inventory untuk salah satu variasi tidak ditemukan. Stok belum dikembalikan.");
+
+    const quantity = Number(item.quantity);
+    await tx.update(inventories).set({
+      quantityOnHand: sql`${inventories.quantityOnHand} + ${quantity}`,
+      updatedAt: new Date(),
+    }).where(eq(inventories.id, inventory.id));
+    await tx.insert(inventoryMovements).values({
+      storeId,
+      inventoryId: inventory.id,
+      movementType: "return",
+      quantityDelta: String(quantity),
+      referenceType: "order",
+      referenceId: orderId,
+      note: "Stok dikembalikan karena pesanan lama dibatalkan sebelum dikirim.",
+    });
+  }
+}
