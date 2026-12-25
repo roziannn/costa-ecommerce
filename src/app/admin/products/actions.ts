@@ -177,7 +177,6 @@ export async function updateProduct(formData: FormData) {
     if (downgradedToDraft) savedStatus = "draft";
   }
 
-  const savedVariantIds: string[] = [];
   try {
     await db.transaction(async (tx) => {
       await tx.update(products).set({
@@ -210,7 +209,6 @@ export async function updateProduct(formData: FormData) {
           }).returning({ id: productVariants.id });
           variantId = created.id;
         }
-        savedVariantIds.push(variantId);
         const [currentInventory] = await tx.select({
           id: inventories.id, quantityOnHand: inventories.quantityOnHand, quantityReserved: inventories.quantityReserved,
         }).from(inventories).where(and(
@@ -248,7 +246,7 @@ export async function updateProduct(formData: FormData) {
       await tx.delete(productCategories).where(eq(productCategories.productId, productId));
       if (data.categoryId) await tx.insert(productCategories).values({ productId, categoryId: data.categoryId });
     });
-    return { productId, variantIds: savedVariantIds, requestedStatus: data.status, drafted: downgradedToDraft };
+    redirect(`${editUrl}?updated=1${downgradedToDraft ? "&drafted=1" : ""}`);
   } catch (error) {
     if (error && typeof error === "object" && "digest" in error) throw error;
     if (error && typeof error === "object" && "code" in error && error.code === "23505") redirect(`${editUrl}?error=duplicate`);
