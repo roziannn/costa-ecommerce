@@ -1,4 +1,4 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 import { ArrowDownLeft, ArrowUpRight, Banknote, CreditCard, Wallet } from "lucide-react";
@@ -82,13 +82,17 @@ const columns: AdminTableColumn<PaymentRow>[] = [
   },
 ];
 
-export default async function PaymentsPage({ searchParams }: { searchParams: Promise<{ status?: string; page?: string }> }) {
+export default async function PaymentsPage({ searchParams }: { searchParams: Promise<{ status?: string; page?: string; q?: string }> }) {
   const [storeId, params] = await Promise.all([getStoreId(), searchParams]);
   const pageSize = 10;
   const page = Math.max(1, Number(params.page) || 1);
+  const query = params.q?.trim() ?? "";
   const allowedStatuses = ["pending", "paid", "failed", "refunded", "expired", "cancelled"];
   const status = allowedStatuses.includes(params.status ?? "") ? params.status! : "";
-  const filter = status ? and(eq(payments.storeId, storeId), eq(payments.status, status)) : eq(payments.storeId, storeId);
+  const filters = [eq(payments.storeId, storeId)];
+  if (status) filters.push(eq(payments.status, status));
+  if (query) filters.push(or(ilike(orders.orderNumber, `%${query}%`), ilike(orders.customerEmail, `%${query}%`), ilike(payments.status, `%${query}%`), ilike(paymentMethods.name, `%${query}%`))!);
+  const filter = and(...filters);
 
   const [summaryRows, paymentRows, methodRows, countRows] = await Promise.all([
     db.select({
