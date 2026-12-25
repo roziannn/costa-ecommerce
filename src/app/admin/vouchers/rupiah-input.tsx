@@ -16,7 +16,11 @@ export default function RupiahInput({
   defaultValue?: string | number | null;
   placeholder?: string;
 }) {
-  const [value, setValue] = useState(() => formatThousands(defaultValue == null ? "" : String(defaultValue)));
+  const [value, setValue] = useState(() => {
+    if (defaultValue == null || defaultValue === "") return "";
+    const amount = Number(defaultValue);
+    return Number.isFinite(amount) ? formatThousands(String(Math.trunc(amount))) : "";
+  });
   return (
     <input
       name={name}
