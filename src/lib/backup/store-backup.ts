@@ -70,7 +70,7 @@ type TableName = typeof directTableNames[number] | typeof childRelations[number]
 type BackupTables = Record<TableName, Record<string, unknown>[]>;
 
 function getTable(name: string): any {
-  return (schema as Record<string, unknown>)[name] as any;
+  return (schema as unknown as Record<string, unknown>)[name] as any;
 }
 
 function omitSecrets(value: unknown): unknown {
@@ -85,8 +85,16 @@ function omitSecrets(value: unknown): unknown {
 }
 
 function sanitizeRows(tableName: string, rows: Record<string, unknown>[]) {
-  if (tableName !== "paymentProviders" && tableName !== "shippingCouriers") return rows;
-  return rows.map((row) => ({ ...row, config: omitSecrets(row.config ?? {}) }));
+  if (tableName === "paymentProviders" || tableName === "shippingCouriers") {
+    return rows.map((row) => ({ ...row, config: omitSecrets(row.config ?? {}) }));
+  }
+  if (tableName === "storeSettings") {
+    return rows.map((row) => ({ ...row, settingValue: omitSecrets(row.settingValue ?? {}) }));
+  }
+  if (tableName === "storeThemes") {
+    return rows.map((row) => ({ ...row, tokens: omitSecrets(row.tokens ?? {}) }));
+  }
+  return rows;
 }
 
 export async function createStoreBackup(store: { id: string; slug: string; name: string }) {
