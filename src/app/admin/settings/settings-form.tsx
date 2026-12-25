@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2, GripVertical, LayoutDashboard, House, Package, Tags, ShoppingCart, Users, CreditCard, ChartNoAxesCombined, Settings as SettingsIcon, Truck, Warehouse, FileText, TicketPercent, Store, Megaphone, Image, Mail, CalendarDays, ClipboardList, ChartPie } from "lucide-react";
+import { Plus, Trash2, GripVertical, LayoutDashboard, House, Package, Tags, ShoppingCart, Users, CreditCard, ChartNoAxesCombined, Settings as SettingsIcon, Database, Truck, Warehouse, FileText, TicketPercent, Store, Megaphone, Image, Mail, CalendarDays, ClipboardList, ChartPie } from "lucide-react";
 import { saveAdminSettings } from "./actions";
 
-export type MenuIcon = "LayoutDashboard" | "House" | "Package" | "Tags" | "ShoppingCart" | "Users" | "CreditCard" | "ChartNoAxesCombined" | "Settings" | "Truck" | "Warehouse" | "FileText" | "TicketPercent" | "Store" | "Megaphone" | "Image" | "Mail" | "CalendarDays" | "ClipboardList" | "ChartPie";
+export type MenuIcon = "LayoutDashboard" | "House" | "Package" | "Tags" | "ShoppingCart" | "Users" | "CreditCard" | "ChartNoAxesCombined" | "Settings" | "Database" | "Truck" | "Warehouse" | "FileText" | "TicketPercent" | "Store" | "Megaphone" | "Image" | "Mail" | "CalendarDays" | "ClipboardList" | "ChartPie";
 export type MenuItem = { id: string; label: string; href: string; icon?: MenuIcon };
 type Settings = {
   siteName: string;
@@ -18,7 +18,7 @@ type Settings = {
 };
 
 const menuIconChoices: { value: MenuIcon; label: string; Icon: React.ComponentType<{ size?: number; className?: string }> }[] = [
-  { value: "LayoutDashboard", label: "Dashboard", Icon: LayoutDashboard }, { value: "House", label: "Home", Icon: House }, { value: "Package", label: "Products", Icon: Package }, { value: "Tags", label: "Categories", Icon: Tags }, { value: "ShoppingCart", label: "Orders", Icon: ShoppingCart }, { value: "Users", label: "Customers", Icon: Users }, { value: "CreditCard", label: "Payments", Icon: CreditCard }, { value: "ChartNoAxesCombined", label: "Analytics", Icon: ChartNoAxesCombined }, { value: "Settings", label: "Settings", Icon: SettingsIcon }, { value: "Truck", label: "Shipping", Icon: Truck }, { value: "Warehouse", label: "Inventory", Icon: Warehouse }, { value: "FileText", label: "Pages", Icon: FileText }, { value: "TicketPercent", label: "Discounts", Icon: TicketPercent }, { value: "Store", label: "Store", Icon: Store }, { value: "Megaphone", label: "Marketing", Icon: Megaphone }, { value: "Image", label: "Media", Icon: Image }, { value: "Mail", label: "Messages", Icon: Mail }, { value: "CalendarDays", label: "Calendar", Icon: CalendarDays }, { value: "ClipboardList", label: "Tasks", Icon: ClipboardList }, { value: "ChartPie", label: "Reports", Icon: ChartPie },
+  { value: "LayoutDashboard", label: "Dashboard", Icon: LayoutDashboard }, { value: "House", label: "Home", Icon: House }, { value: "Package", label: "Products", Icon: Package }, { value: "Tags", label: "Categories", Icon: Tags }, { value: "ShoppingCart", label: "Orders", Icon: ShoppingCart }, { value: "Users", label: "Customers", Icon: Users }, { value: "CreditCard", label: "Payments", Icon: CreditCard }, { value: "ChartNoAxesCombined", label: "Analytics", Icon: ChartNoAxesCombined }, { value: "Settings", label: "Settings", Icon: SettingsIcon }, { value: "Database", label: "Backup & Restore", Icon: Database }, { value: "Truck", label: "Shipping", Icon: Truck }, { value: "Warehouse", label: "Inventory", Icon: Warehouse }, { value: "FileText", label: "Pages", Icon: FileText }, { value: "TicketPercent", label: "Discounts", Icon: TicketPercent }, { value: "Store", label: "Store", Icon: Store }, { value: "Megaphone", label: "Marketing", Icon: Megaphone }, { value: "Image", label: "Media", Icon: Image }, { value: "Mail", label: "Messages", Icon: Mail }, { value: "CalendarDays", label: "Calendar", Icon: CalendarDays }, { value: "ClipboardList", label: "Tasks", Icon: ClipboardList }, { value: "ChartPie", label: "Reports", Icon: ChartPie },
 ];
 
 function Field({ label, name, defaultValue, type = "text", required = true }: { label: string; name: string; defaultValue: string; type?: string; required?: boolean }) {
