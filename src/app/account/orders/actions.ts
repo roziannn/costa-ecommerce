@@ -44,6 +44,7 @@ export async function confirmOrderReceived(orderId: string) {
   revalidatePath("/account/orders/" + orderId);
   revalidatePath("/admin/orders");
   revalidatePath("/admin");
+  return { success: true };
 }
 
 
