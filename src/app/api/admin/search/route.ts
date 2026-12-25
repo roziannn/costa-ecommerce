@@ -2,7 +2,7 @@ import { and, desc, eq, ilike, or } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 
 import { db } from "@/db/client";
-import { orders, paymentMethods, payments, products, stores } from "@/db/schema";
+import { orders, paymentMethods, payments, products } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 
 export async function GET(request: NextRequest) {
