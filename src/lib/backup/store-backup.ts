@@ -161,6 +161,9 @@ function sanitizeRows(tableName: string, rows: Record<string, unknown>[]) {
   if (tableName === "storeThemes") {
     return rows.map((row) => ({ ...row, tokens: omitSecrets(row.tokens ?? {}) }));
   }
+  if (tableName === "paymentTransactions") {
+    return rows.map((row) => ({ ...row, rawResponse: omitSecrets(row.rawResponse ?? {}) }));
+  }
   return rows;
 }
 
