@@ -123,7 +123,7 @@ export default function BackupRestorePanel() {
         <h2 className="text-sm font-semibold text-foreground">Backup coverage & notes</h2>
         <div className="mt-3 space-y-2 text-xs leading-5 text-muted-foreground">
           <p>Backup mencakup data store seperti katalog, stok, pelanggan, keranjang, pesanan, pembayaran, voucher, pengiriman, halaman, artikel, ulasan, analytics, dan pengaturan toko.</p>
-          <p>Data akun admin, password, session login, dan token autentikasi tidak disertakan. Secret/API key pada konfigurasi payment dan shipping juga dihapus dari file backup dan perlu diatur ulang setelah restore.</p>
+          <p>Data akun admin, password, session login, dan token autentikasi tidak disertakan. Secret/API key pada konfigurasi payment dan shipping dihapus dari file backup. Integrasi yang memiliki secret akan dinonaktifkan dan perlu diatur ulang sebelum diaktifkan kembali.</p>
           <p>File gambar dan dokumen fisik di object storage tidak disalin ke JSON; backup menyimpan referensi dan URL aset yang sudah ada.</p>
           <p>Restore hanya menerima backup dengan slug store yang sama. Seluruh pemulihan dijalankan dalam satu transaksi database agar perubahan dibatalkan saat proses gagal.</p>
         </div>
