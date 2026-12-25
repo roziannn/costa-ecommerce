@@ -126,12 +126,20 @@ function getTable(name: string): any {
   return (schema as unknown as Record<string, unknown>)[name] as any;
 }
 
+const secretFieldPattern = /(secret|token|password|private.?key|api.?key|access.?key|server.?key|client.?key|credential|webhook.?key|authorization)/i;
+
+function containsSecretField(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(containsSecretField);
+  if (!value || typeof value !== "object") return false;
+  return Object.entries(value as Record<string, unknown>).some(([key, nested]) => secretFieldPattern.test(key) || containsSecretField(nested));
+}
+
 function omitSecrets(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(omitSecrets);
   if (!value || typeof value !== "object") return value;
   const result: Record<string, unknown> = {};
   for (const [key, nested] of Object.entries(value as Record<string, unknown>)) {
-    if (/(secret|token|password|private.?key|api.?key|access.?key|credential|webhook.?key)/i.test(key)) continue;
+    if (secretFieldPattern.test(key)) continue;
     result[key] = omitSecrets(nested);
   }
   return result;
