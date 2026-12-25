@@ -14,6 +14,7 @@ import {
 
 import { db } from "@/db/client";
 import { Card } from "@/components/ui/card";
+import { normalizeAdminTableCell } from "@/components/admin/admin-data-table";
 import {
   customers,
   orderItems,
@@ -436,10 +437,10 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
                 <tbody className="divide-y divide-slate-50">
                   {topItems.map((item) => (
                     <tr key={item.sku}>
-                      <td className="py-3 pr-3 text-xs font-semibold text-foreground">{item.name}</td>
-                      <td className="py-3 text-[11px] text-muted-foreground">{item.sku}</td>
+                      <td className="py-3 pr-3 text-xs font-semibold text-foreground">{normalizeAdminTableCell(item.name)}</td>
+                      <td className="py-3 text-[11px] text-muted-foreground">{normalizeAdminTableCell(item.sku)}</td>
                       <td className="py-3 text-right text-xs text-muted-foreground">{Number(item.quantity ?? 0).toLocaleString("id-ID")}</td>
-                      <td className="py-3 text-right text-xs font-semibold text-foreground">{currency(item.revenue, store.defaultCurrency)}</td>
+                      <td className="py-3 text-right text-xs font-semibold text-foreground">{item.revenue == null ? normalizeAdminTableCell(null) : currency(item.revenue, store.defaultCurrency)}</td>
                     </tr>
                   ))}
                 </tbody>
