@@ -159,6 +159,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div><h2 className="text-sm font-semibold text-foreground">Payment transactions</h2><p className="mt-1 text-xs text-muted-foreground">Review incoming payments and their latest recorded status.</p></div>
           <form className="flex items-center gap-2">
+            {query && <input type="hidden" name="q" value={query}/>}
             <label htmlFor="payment-status" className="text-xs text-muted-foreground">Status</label>
             <select id="payment-status" name="status" defaultValue={status} className="h-9 rounded-md border border-input bg-background px-3 text-xs text-foreground" >
               <option value="">All statuses</option>
@@ -175,6 +176,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
           totalCount={totalCount}
           pageSize={pageSize}
           basePath="/admin/payments"
+          query={query}
           status={status}
           emptyTitle="No payment transactions yet"
           emptyDescription="Payment records will appear here after customers place orders and start checkout."
