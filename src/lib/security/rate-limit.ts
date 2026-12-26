@@ -89,3 +89,11 @@ export function rateLimitResponse(retryAfter: number, unavailable = false) {
     },
   );
 }
+
+export async function enforceRateLimits(checks: Array<{ policy: RateLimitPolicy; key: string }>) {
+  for (const check of checks) {
+    const result = await enforceRateLimit(check);
+    if (!result.success) return result;
+  }
+  return { success: true as const };
+}
