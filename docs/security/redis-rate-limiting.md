@@ -23,6 +23,34 @@ Tujuan penerapannya:
 
 Redis **bukan** pengganti autentikasi, otorisasi, validasi bisnis, atau database utama.
 
+## Analogi sederhana
+
+Bayangkan Costa Ecommerce seperti sebuah rumah:
+
+- **Vercel** adalah rumah tempat aplikasi Costa tinggal dan bekerja.
+- **Redis (Upstash)** adalah buku catatan yang disimpan di rumah sebelah.
+- **Environment variables** adalah alamat dan kunci agar Vercel bisa menghubungi Redis.
+
+Saat customer mencoba login, Vercel bertanya kepada Redis:
+
+> "IP dan akun ini sudah berapa kali mencoba login?"
+
+Redis menjawab, misalnya:
+
+> "Sudah 5 kali dalam periode ini."
+
+Setelah menerima jawaban, Vercel yang mengambil keputusan:
+
+- Jika masih dalam batas, request boleh lanjut ke proses login.
+- Jika sudah melewati batas, Vercel menghentikan request dan mengirim HTTP `429 Too Many Requests`.
+
+**Intinya:**
+- Vercel adalah pihak yang menjalankan aplikasi dan mengambil keputusan.
+- Redis adalah pencatat jumlah percobaan dan pemberi informasi counter.
+- Redis tidak memeriksa password atau menentukan apakah akun valid. Itu tetap tugas aplikasi Costa.
+
+Redis membantu Vercel membatasi percobaan tanpa menjadikan database utama PostgreSQL tempat menyimpan counter sementara.
+
 ## 2. Peran Redis dalam arsitektur Costa
 
 Redis adalah penyimpanan data in-memory yang cepat. Pada implementasi ini, Redis berfungsi sebagai tempat menyimpan counter request dan masa kedaluwarsanya (*time to live* / TTL).
