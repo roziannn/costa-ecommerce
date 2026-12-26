@@ -2,7 +2,7 @@
 
 Dokumen ini menjelaskan peran Redis, arsitektur integrasi, konfigurasi, dan rencana penerapan distributed rate limiting pada Costa Ecommerce.
 
-> **Status:** Rencana implementasi  
+> **Status:** Fondasi dan rate limiting endpoint autentikasi customer serta native admin sudah diimplementasikan pada branch `dev-update`; checkout, shipping, analytics, CAPTCHA, dan pengujian production masih belum diterapkan.  
 > **Layanan yang direncanakan:** Upstash Redis  
 > **Hosting aplikasi:** Vercel  
 > **Database utama:** Neon PostgreSQL
@@ -125,15 +125,15 @@ Keuntungannya:
 Tambahkan konfigurasi berikut pada environment server:
 
 ```env
-UPSTASH_REDIS_REST_URL=https://<your-database>.upstash.io
-UPSTASH_REDIS_REST_TOKEN=<secret-token>
+COSTA_REDIS_KV_REST_API_URL=https://<your-database>.upstash.io
+COSTA_REDIS_KV_REST_API_TOKEN=<secret-token>
 ```
 
 Lokasi konfigurasi:
 
-- Development: `.env.local`
-- Preview: Vercel Environment Variables untuk Preview
-- Production: Vercel Environment Variables untuk Production
+- Development: `.env.local` menggunakan nama `COSTA_REDIS_KV_REST_API_URL` dan `COSTA_REDIS_KV_REST_API_TOKEN`.
+- Preview dan Production: Vercel Environment Variables yang dibuat oleh integrasi Upstash dengan prefix `COSTA_REDIS`.
+- `COSTA_REDIS_KV_REST_API_READ_ONLY_TOKEN` tidak digunakan oleh rate limiter karena limiter perlu menulis counter.
 
 Aturan keamanan:
 
@@ -272,18 +272,35 @@ Tanggung jawab:
 
 Jangan menginisialisasi client Redis atau membaca secret di komponen client/browser.
 
-## 14. Tahapan implementasi
+## 14. Status implementasi dan tahapan berikutnya
 
-1. Buat database Upstash Redis untuk environment development.
-2. Tambahkan environment variables secara aman.
-3. Pasang package Redis dan rate limiter.
-4. Buat helper Redis dan rate limiter terpusat.
-5. Audit route login admin dan customer, lalu integrasikan rate limit.
-6. Uji limit berdasarkan IP dan akun, termasuk request bersamaan.
-7. Integrasikan register dan forgot password, lalu tambahkan CAPTCHA.
-8. Integrasikan checkout, shipping, dan analytics sesuai karakteristik endpoint.
-9. Uji perilaku HTTP 429, `Retry-After`, dan kegagalan koneksi Redis.
-10. Terapkan konfigurasi production setelah hasil pengujian disetujui.
+Sudah diterapkan pada branch `dev-update`:
+
+- `src/lib/security/redis.ts`: Redis client server-only dengan environment variable prefix `COSTA_REDIS`.
+- `src/lib/security/rate-limit.ts`: sliding-window limiter, hash untuk key, IP/account limiter, `Retry-After`, dan fail-closed (`503`) ketika Redis tidak tersedia.
+- Customer login: 20 request/IP dan 8 request/account per 15 menit.
+- Customer register: 5 request/IP per jam.
+- Forgot password: 5 request/IP dan 3 request/account per jam.
+- Reset password: 10 request/IP per 15 menit.
+- Native admin demo login: 10 request/IP dan 5 request/account per 15 menit.
+
+Batas tersebut merupakan baseline awal dan perlu disesuaikan setelah pengujian trafik normal. Key identitas di-hash sebelum dikirim ke Redis. Endpoint autentikasi yang dilindungi fail-closed jika Redis gagal: request ditolak dengan HTTP `503` (atau redirect error untuk native admin form login), bukan melewati limiter.
+
+Belum diterapkan:
+
+- Clerk-hosted admin sign-in (perlu evaluasi kontrol yang sesuai dengan alur Clerk yang digunakan).
+- Checkout, shipping, analytics.
+- CAPTCHA dan verifikasi token CAPTCHA di backend.
+- Integration test untuk request paralel, proxy/IP, limit reset, dan gangguan Redis.
+
+Tahapan berikutnya:
+
+1. Jalankan `pnpm typecheck`, `pnpm lint`, dan `pnpm build`.
+2. Uji login/register/forgot/reset dengan Redis lokal dan pastikan respons `429` serta `Retry-After`.
+3. Uji fail-closed dengan environment variable Redis tidak tersedia.
+4. Integrasikan checkout dan shipping dengan limit yang tidak mengganggu transaksi normal.
+5. Evaluasi CAPTCHA untuk register dan forgot password.
+6. Terapkan dan pantau di Preview sebelum Production.
 
 ## 15. Kriteria penerimaan / checklist
 
