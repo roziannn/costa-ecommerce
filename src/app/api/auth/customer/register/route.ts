@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { registerCustomer } from "@/lib/auth/customer-session";
+import { enforceRateLimits, getClientIp, RATE_LIMITS, rateLimitResponse } from "@/lib/security/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -12,6 +13,10 @@ export async function POST(request: NextRequest) {
     if (email.length > 255 || password.length > 128 || fullName.length > 160) {
       return NextResponse.json({ message: "Data registrasi terlalu panjang." }, { status: 422 });
     }
+    const limited = await enforceRateLimits([
+      { policy: RATE_LIMITS.customerRegisterIp, key: getClientIp(request) },
+    ]);
+    if (!limited.success) return rateLimitResponse(limited.retryAfter, limited.reason === "unavailable");
     const result = await registerCustomer({ email, password, fullName });
     if (!result.ok) return NextResponse.json({ message: result.message }, { status: 422 });
     return NextResponse.json({ message: "Akun berhasil dibuat. Silakan cek email untuk verifikasi sebelum masuk." }, { status: 201 });
