@@ -1,5 +1,3 @@
-
-import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import "./globals.css";
 import ThemeInitializer from "@/components/theme-initializer";
@@ -20,7 +18,7 @@ export default function RootLayout({
         <NavigationProgress />
         <StorefrontAnalyticsTracker />
         <ThemeInitializer />
-        <ClerkProvider>{children}</ClerkProvider>
+        {children}
       </body>
     </html>
   );
