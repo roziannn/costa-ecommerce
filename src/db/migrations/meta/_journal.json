@@ -106,6 +106,13 @@
       "when": 1798192800000,
       "tag": "0014_order_email_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1798450000000,
+      "tag": "0015_rbac_permission_catalog",
+      "breakpoints": true
     }
   ]
 }
