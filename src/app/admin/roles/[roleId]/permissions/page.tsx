@@ -28,6 +28,14 @@ export default async function RolePermissionsPage({ params, searchParams }: Page
 
   if (!role) notFound();
 
+  const [preference] = await db
+    .select({ settingValue: storeSettings.settingValue })
+    .from(storeSettings)
+    .where(and(eq(storeSettings.storeId, store.id), eq(storeSettings.settingKey, "admin_preferences")))
+    .limit(1);
+  const savedSettings = (preference?.settingValue ?? {}) as { menuItems?: SavedAdminMenuItem[] };
+  const menuItems = savedSettings.menuItems ?? [];
+
   const catalogue = await db
     .select()
     .from(permissions)
