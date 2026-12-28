@@ -25,7 +25,7 @@ const pageSchema = z.object({
 
 export async function savePage(formData: FormData) {
   const pageId = String(formData.get("pageId") ?? "");
-  const store = (await requireStorePermission(pageId ? "articles.update" : "articles.create")).store;
+  const store = (await requireStorePermission("cms.manage")).store;
   const parsedSections = (() => {
     try { return JSON.parse(String(formData.get("sections") ?? "[]")); }
     catch { return null; }
@@ -79,7 +79,7 @@ export async function savePage(formData: FormData) {
 }
 
 export async function deletePage(formData: FormData) {
-  const store = (await requireStorePermission("articles.delete")).store;
+  const store = (await requireStorePermission("cms.manage")).store;
   const pageId = String(formData.get("pageId") ?? "");
   if (!z.string().uuid().safeParse(pageId).success) redirect("/admin/pages?error=validation");
   await db.delete(pages).where(and(eq(pages.id, pageId), eq(pages.storeId, store.id)));
