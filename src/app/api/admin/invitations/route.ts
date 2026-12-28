@@ -103,3 +103,34 @@ export async function POST(request: NextRequest) {
     }, { status });
   }
 }
+
+export async function PATCH(request: NextRequest) {
+  try {
+    const { store, user: actor } = await requireStoreRole(["store_admin"]);
+    const body = await request.json() as { userId?: unknown; status?: unknown };
+    const userId = String(body.userId ?? "");
+    const status = String(body.status ?? "");
+    const roleId = request.nextUrl.searchParams.get("roleId") || "";
+    if (!userId || !roleId || !["active", "inactive"].includes(status)) {
+      return NextResponse.json({ message: "Data perubahan status tidak valid." }, { status: 422 });
+    }
+    if (userId === actor.id) {
+      return NextResponse.json({ message: "Kamu tidak dapat menonaktifkan akun sendiri." }, { status: 400 });
+    }
+    const [role] = await db.select({ id: roles.id }).from(roles)
+      .where(and(eq(roles.id, roleId), eq(roles.storeId, store.id))).limit(1);
+    if (!role) return NextResponse.json({ message: "Role tidak ditemukan." }, { status: 404 });
+    const [membership] = await db.select({ id: userRoles.id }).from(userRoles)
+      .where(and(eq(userRoles.userId, userId), eq(userRoles.roleId, roleId), eq(userRoles.storeId, store.id))).limit(1);
+    if (!membership) return NextResponse.json({ message: "User tidak ditemukan pada role ini." }, { status: 404 });
+    await db.update(users).set({ status, updatedAt: new Date() }).where(eq(users.id, userId));
+    return NextResponse.json({ message: status === "active" ? "Akun user berhasil diaktifkan." : "Akun user berhasil dinonaktifkan." });
+  } catch (error) {
+    console.error("[admin-role-member-status]", error);
+    const status = error instanceof AuthorizationError ? error.statusCode : 503;
+    const detail = error instanceof Error ? error.message : "Unknown error";
+    return NextResponse.json({
+      message: process.env.NODE_ENV === "development" ? "Status user gagal diubah: " + detail : "Status user gagal diubah.",
+    }, { status });
+  }
+}
