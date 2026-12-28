@@ -197,7 +197,7 @@ export default function AdminShell({
                     </SignOutButton>
                   )}
                 </div>
-              )} )}
+              )}
             </div>
           </div>
         </header>
