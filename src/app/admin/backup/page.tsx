@@ -1,10 +1,10 @@
-import { requireStoreRole } from "@/lib/auth/authorization";
+import { requireAnyStorePermission } from "@/lib/auth/authorization";
 import BackupRestorePanel from "@/components/admin/backup-restore-panel";
 
 export const dynamic = "force-dynamic";
 
 export default async function BackupPage() {
-  await requireStoreRole(["store_admin"]);
+  await requireAnyStorePermission(["backup.read", "backup.view"]);
   return (
     <div className="space-y-5">
       <div>
