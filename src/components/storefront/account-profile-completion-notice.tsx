@@ -32,7 +32,7 @@ export default function AccountProfileCompletionNotice() {
   if (!loaded) return null;
 
   return (
-    <div role="status" className={`mt-6 flex items-start gap-3 border p-4 ${incomplete ? "border-amber-300 bg-amber-50 text-amber-900" : "border-emerald-200 bg-emerald-50 text-emerald-900"}`}>
+    <div role="status" className={`mt-6 max-w-2xl flex items-start gap-3 border p-4 ${incomplete ? "border-amber-300 bg-amber-50 text-amber-900" : "border-emerald-200 bg-emerald-50 text-emerald-900"}`}>
       {incomplete ? <AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber-600"/> : <span className="mt-0.5 text-base">✓</span>}
       <div>
         <p className="text-xs font-semibold">{incomplete ? "Profil belum lengkap" : "Profil sudah lengkap"}</p>
