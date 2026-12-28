@@ -42,6 +42,15 @@ export function buildAdminAccessSnapshot(
     permissions.map((permission) => normalizePermissionKey(permission.module)),
   );
   const normalizedCodes = new Set(permissions.map((permission) => permission.code.toLowerCase()));
+  const moduleAliases: Record<string, string[]> = {
+    dashboard: ["dashboard", "overview", "store"], product: ["product", "products", "catalog"],
+    category: ["category", "categories", "catalog"], voucher: ["voucher", "vouchers", "promotion", "promotions"],
+    order: ["order", "orders"], review: ["review", "reviews"], customer: ["customer", "customers"],
+    payment: ["payment", "payments"], analytics: ["analytics", "report", "reports"],
+    article: ["article", "articles", "content", "cms"], notification: ["notification", "notifications", "order"],
+    help: ["help", "support"], setting: ["setting", "settings", "store"], role: ["role", "roles", "permission", "permissions"],
+    backup: ["backup", "restore", "setting", "settings"],
+  };
 
   const sidebar = ADMIN_MENU.filter((item) => {
     if (item.href === "/admin") {
