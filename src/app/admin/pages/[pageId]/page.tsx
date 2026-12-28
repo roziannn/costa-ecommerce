@@ -3,11 +3,11 @@ import { notFound } from "next/navigation";
 
 import { db } from "@/db/client";
 import { pages, pageSections } from "@/db/schema";
-import { requireStorePermission } from "@/lib/auth/authorization";
+import { requireModulePermission } from "@/lib/auth/authorization";
 import PageEditor from "@/components/admin/page-editor";
 
 async function getStoreId() {
-  return (await requireStorePermission("cms.manage")).store.id;
+  return (await requireModulePermission("pages", "update")).store.id;
 }
 
 export default async function EditPage({ params, searchParams }: { params: Promise<{ pageId: string }>; searchParams: Promise<{ error?: string; saved?: string }> }) {
