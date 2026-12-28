@@ -50,5 +50,5 @@ export async function POST(request:NextRequest){
    await sendBrevoEmail({to:{email},subject:"Undangan akses admin Costa",textContent:`Kamu diundang oleh ${inviter.fullName||inviter.email} sebagai ${role.name}. Selesaikan registrasi: ${url.toString()} (berlaku 48 jam).`,htmlContent:`<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#171717"><h2>Undangan Admin Costa</h2><p>Kamu diundang sebagai <strong>${esc(role.name)}</strong>.</p><p>Tautan berlaku 48 jam.</p><p><a href="${url.toString()}" style="background:#111;color:#fff;padding:13px 22px;border-radius:999px;text-decoration:none">Terima undangan</a></p></div>`});
   }catch(e){await db.delete(users).where(eq(users.id,pending.id));throw e;}
   return NextResponse.json({message:`Undangan untuk ${email} sebagai ${role.name} berhasil dikirim.`},{status:201});
- }catch(e){console.error("[admin-invitation]",e);return NextResponse.json({message:"Undangan gagal dikirim. Periksa konfigurasi email dan coba lagi."},{status:503});}
+ }catch(e){console.error("[admin-invitation]",e);const status=e instanceof AuthorizationError?e.statusCode:503;const detail=e instanceof Error?e.message:"Unknown error";return NextResponse.json({message:process.env.NODE_ENV==="development"?`Undangan gagal dikirim: ${detail}`:"Undangan gagal dikirim. Periksa konfigurasi email dan coba lagi."},{status});}
 }
