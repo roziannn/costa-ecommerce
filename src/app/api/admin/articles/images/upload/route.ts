@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireStorePermission } from "@/lib/auth/authorization";
+import { requireAnyStorePermission } from "@/lib/auth/authorization";
 
 import { db } from "@/db/client";
 import { createTigrisUploadUrl } from "@/lib/storage/tigris";
@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 
 async function authorizedStoreId() {
   try {
-    return (await requireStorePermission("products.manage")).store.id;
+    return (await requireAnyStorePermission(["articles.create", "articles.update"])).store.id;
   } catch {
     return null;
   }
