@@ -1,10 +1,8 @@
 import { and, eq } from "drizzle-orm";
-import { notFound, redirect } from "next/navigation";
-import { auth } from "@clerk/nextjs/server";
+import { notFound } from "next/navigation";
 import { db } from "@/db/client";
-import { articles, articleCategories, stores } from "@/db/schema";
+import { articles, articleCategories } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
-import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import ArticleEditor from "@/components/admin/article-editor";
 
 async function getStoreId() {
