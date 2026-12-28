@@ -45,7 +45,6 @@ async function hasAdminAccess(userId: string, storeId: string) {
       eq(userRoles.userId, userId),
       eq(userRoles.storeId, storeId),
       eq(roles.storeId, storeId),
-      eq(permissions.code, "store.read"),
     ))
     .limit(1);
 
@@ -107,13 +106,14 @@ export async function getDemoAdminSession() {
     .innerJoin(users, eq(sessions.userId, users.id))
     .innerJoin(userRoles, eq(userRoles.userId, users.id))
     .innerJoin(roles, eq(userRoles.roleId, roles.id))
+    .innerJoin(rolePermissions, eq(rolePermissions.roleId, roles.id))
+    .innerJoin(permissions, eq(rolePermissions.permissionId, permissions.id))
     .innerJoin(stores, eq(userRoles.storeId, stores.id))
     .where(and(
       eq(sessions.tokenHash, sha256(rawToken)),
       isNull(sessions.revokedAt),
       gt(sessions.expiresAt, new Date()),
       eq(users.status, "active"),
-      eq(roles.code, "store_admin"),
       eq(roles.storeId, stores.id),
       eq(stores.slug, STORE_SLUG),
       eq(stores.status, "active"),
