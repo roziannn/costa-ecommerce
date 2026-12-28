@@ -85,6 +85,7 @@ export const users = pgTable("CORE_Users", {
 export const authTokens = pgTable("CORE_AuthTokens", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  roleId: uuid("role_id").references(() => roles.id, { onDelete: "cascade" }),
   tokenHash: text("token_hash").notNull(),
   purpose: varchar("purpose", { length: 32 }).notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
