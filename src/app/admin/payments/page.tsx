@@ -1,14 +1,11 @@
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
-import { redirect } from "next/navigation";
 import Image from "next/image";
 import dokuLogo from "@/img/doku.png";
-import { auth } from "@clerk/nextjs/server";
 import { ArrowDownLeft, ArrowUpRight, Banknote, CreditCard, ExternalLink, FlaskConical, ShieldAlert, ShieldCheck, Wallet } from "lucide-react";
 
 import { db } from "@/db/client";
-import { paymentMethods, payments, paymentProviders, stores, orders } from "@/db/schema";
+import { paymentMethods, payments, paymentProviders, orders } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
-import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import AdminDataTable, { type AdminTableColumn } from "@/components/admin/admin-data-table";
@@ -49,13 +46,7 @@ function statusVariant(status: string): "success" | "warning" | "destructive" | 
 }
 
 async function getStoreId() {
-  const { userId } = await auth();
-  if (userId) return (await requireStorePermission("payments.manage")).store.id;
-  if (!(await getDemoAdminSession())) redirect("/admin-login");
-  const [store] = await db.select({ id: stores.id }).from(stores)
-    .where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
-  if (!store) throw new Error("Store not found.");
-  return store.id;
+  return (await requireStorePermission("payments.manage")).store.id;
 }
 
 const columns: AdminTableColumn<PaymentRow>[] = [
