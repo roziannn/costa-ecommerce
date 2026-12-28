@@ -17,15 +17,7 @@ import AdminFlashMessage from "@/components/admin/admin-flash-message";
 type SearchParams = Promise<{ q?: string; page?: string; created?: string; updated?: string; error?: string }>;
 type CategoryRow = { id: string; name: string; slug: string; description: string | null; parentId: string | null; isActive: boolean; createdAt: Date; updatedAt: Date };
 
-async function getStore() {
-  const { userId } = await auth();
-  if (userId) return (await requireStorePermission("products.read")).store;
-  if (!(await getDemoAdminSession())) redirect("/admin-login");
-  const [store] = await db.select({ id: stores.id }).from(stores)
-    .where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
-  if (!store) throw new Error("Store not found.");
-  return store;
-}
+async function getStore() {\n  return (await requireStorePermission("categories.read")).store;\n}
 
 export default async function CategoriesPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
