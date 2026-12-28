@@ -167,3 +167,18 @@ export async function requireStoreRole(roleCodes: string[]) {
     role: { id: assignment.roleId, code: assignment.roleCode },
   };
 }
+
+
+/** Checks equivalent permission codes against the signed-in user's DB grants. */
+export async function requireAnyStorePermission(permissionCodes: string[]) {
+  if (!permissionCodes.length) throw new AuthorizationError("At least one permission is required.", 403);
+  let denied: AuthorizationError | undefined;
+  for (const code of permissionCodes) {
+    try { return await requireStorePermission(code); }
+    catch (error) {
+      if (!(error instanceof AuthorizationError) || error.statusCode !== 403) throw error;
+      denied = error;
+    }
+  }
+  throw denied ?? new AuthorizationError("You do not have permission to perform this action.", 403);
+}
