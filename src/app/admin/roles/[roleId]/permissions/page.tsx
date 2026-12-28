@@ -14,7 +14,8 @@ export default async function RolePermissionsPage({ params, searchParams }: { pa
 
   const catalogue = await db.select().from(permissions).orderBy(asc(permissions.module), asc(permissions.name));
   const assigned = await db.select({ permissionId: rolePermissions.permissionId }).from(rolePermissions).where(eq(rolePermissions.roleId, role.id));
-  const selected = new Set(assigned.map((item) => item.permissionId));\n  const locked = role.isSystem;
+  const selected = new Set(assigned.map((item) => item.permissionId));
+  const locked = role.isSystem;
   const grouped = catalogue.reduce<Record<string, typeof catalogue>>((acc, item) => {
     (acc[item.module] ??= []).push(item);
     return acc;
