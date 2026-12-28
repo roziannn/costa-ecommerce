@@ -25,6 +25,19 @@ export class AuthorizationError extends Error {
   ) {
     super(message);
     this.name = "AuthorizationError";
+    if (statusCode === 403) {
+      Object.defineProperty(this, "digest", {
+        value: "AUTH-403",
+        enumerable: true,
+        configurable: false,
+      });
+    } else if (statusCode === 401) {
+      Object.defineProperty(this, "digest", {
+        value: "AUTH-401",
+        enumerable: true,
+        configurable: false,
+      });
+    }
   }
 }
 
