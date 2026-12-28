@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 
 import { db } from "@/db/client";
 import { buildAdminAccessSnapshot } from "@/lib/auth/admin-menu";
-import { permissions, rolePermissions, roles, stores, storeSettings, userRoles } from "@/db/schema";
+import { permissions, rolePermissions, roles, stores, storeSettings, userRoles, users } from "@/db/schema";
 import {
   AuthorizationError,
   requireStorePermission,
@@ -48,6 +48,15 @@ export default async function AdminLayout({
   const currentUser = demoSession
     ? { id: demoSession.userId, email: demoSession.email, fullName: demoSession.fullName }
     : userId ? await ensureCurrentUser() : null;
+  const [accountRecord] = currentUser
+    ? await db.select({ email: users.email, fullName: users.fullName, createdAt: users.createdAt })
+        .from(users).where(eq(users.id, currentUser.id)).limit(1)
+    : [];
+  const accountProfile = currentUser ? {
+    fullName: accountRecord?.fullName || currentUser.fullName || "Admin",
+    email: accountRecord?.email || currentUser.email || "",
+    joinedAt: accountRecord?.createdAt ?? null,
+  } : null;
   const grantedRows = demoSession?.access?.permissions
     ? demoSession.access.permissions
     : currentUser && storeId
@@ -72,5 +81,5 @@ export default async function AdminLayout({
     accentColor: saved.accentColor || "#f5f5f4",
     menuItems: visibleMenuItems,
   };
-  return <AdminShell isDemoSession={isDemoSession} settings={settings} access={access}>{children}</AdminShell>;
+  return <AdminShell isDemoSession={isDemoSession} settings={settings} access={access} accountProfile={accountProfile}>{children}</AdminShell>;
 }
