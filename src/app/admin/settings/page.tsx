@@ -1,11 +1,8 @@
 import { and, eq } from "drizzle-orm";
-import { auth } from "@clerk/nextjs/server";
-import { redirect } from "next/navigation";
 
 import { db } from "@/db/client";
-import { stores, storeSettings } from "@/db/schema";
+import { storeSettings } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
-import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import SettingsForm, { type MenuIcon } from "./settings-form";
 import AdminToast from "@/components/admin/admin-toast";
 
