@@ -134,6 +134,13 @@
       "when": 1798453000000,
       "tag": "0018_admin_invitation_role",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798454000000,
+      "tag": "0019_normalize_read_permissions",
+      "breakpoints": true
     }
   ]
 }
