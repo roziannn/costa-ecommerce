@@ -2,12 +2,10 @@
 
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { auth } from "@clerk/nextjs/server";
 
 import { db } from "@/db/client";
 import { orderStatusHistories, orders, paymentTransactions, payments, refunds, shipmentTrackingHistories, shipments, stores } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
-import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { releaseOrderVoucher, restockCancelledOrder } from "@/lib/orders/transaction-inventory";
 import { dispatchOrderEmailNotification, queueOrderEmailNotification } from "@/lib/notifications/order-email";
 
@@ -17,16 +15,8 @@ const transitions: Record<string, string[]> = {
 };
 
 async function getOrderAdminContext() {
-  const { userId } = await auth();
-  if (userId) {
-    const access = await requireStorePermission("payments.manage");
-    return { storeId: access.store.id, actorUserId: access.user.id };
-  }
-  if (!(await getDemoAdminSession())) throw new Error("Unauthorized.");
-  const [store] = await db.select({ id: stores.id }).from(stores)
-    .where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
-  if (!store) throw new Error("Store not found.");
-  return { storeId: store.id, actorUserId: null };
+  const access = await requireStorePermission("payments.manage");
+  return { storeId: access.store.id, actorUserId: access.user.id };
 }
 
 function revalidateOrderPages(orderId?: string) {
