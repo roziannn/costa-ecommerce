@@ -95,24 +95,24 @@ export function InviteAdminModal({ role, adminEmail }: { role: RoleOption; admin
     <button type="button" onClick={() => { setOpen(true); setMessage(""); setError(""); setTemporaryPassword(""); }} aria-label={"Tambah user ke role " + role.name} title="Tambah user" className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border text-base text-muted-foreground transition hover:bg-accent hover:text-foreground"><span aria-hidden>＋</span></button>
 
     {confirmMember && <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-4">
-      <section role="dialog" aria-modal="true" aria-labelledby="confirm-status-title" className="w-full max-w-md rounded-xl border border-border bg-card p-5 shadow-xl">
+      <section role="dialog" aria-modal="true" aria-labelledby="confirm-status-title" className="w-full max-w-md rounded-xl border border-border bg-card p-5 text-left shadow-xl">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h3 id="confirm-status-title" className="text-base font-semibold">Konfirmasi perubahan status</h3>
+            <h3 id="confirm-status-title" className="text-left text-base font-semibold">Konfirmasi perubahan status</h3>
             <p className="mt-1 text-left text-sm text-muted-foreground">{confirmMember.status === "Aktif" ? <>Akun user <strong className="font-semibold text-foreground">{confirmMember.email}</strong> akan dinonaktifkan dan tidak bisa login melalui role mana pun.</> : <>Akun user <strong className="font-semibold text-foreground">{confirmMember.email}</strong> akan diaktifkan kembali.</>}</p>
           </div>
           <button type="button" onClick={() => { setConfirmMember(null); setAdminPassword(""); setStatusError(""); }} className="rounded-md px-2 py-1 text-muted-foreground hover:bg-accent" aria-label="Tutup">✕</button>
         </div>
-        {statusError && <p role="alert" className="mt-4 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{statusError}</p>}
+        {statusError && <p role="alert" className="mt-4 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-left text-sm text-destructive">{statusError}</p>}
         <div className="mt-4 space-y-3">
-          <label className="block space-y-1.5 text-sm font-medium">Email admin yang sedang login
+          <label className="block space-y-1.5 text-left text-sm font-medium">Email admin yang sedang login
             <input value={adminEmail} readOnly className="h-10 w-full rounded-lg border border-input bg-muted px-3 text-sm font-normal text-muted-foreground" />
           </label>
-          <label className="block space-y-1.5 text-sm font-medium">Konfirmasi password admin
+          <label className="block space-y-1.5 text-left text-sm font-medium">Konfirmasi password admin
             <input type="password" autoComplete="current-password" value={adminPassword} onChange={event => setAdminPassword(event.target.value)} onKeyDown={event => { if (event.key === "Enter") void confirmToggleStatus(); }} placeholder="Masukkan password admin" className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring" />
           </label>
         </div>
-        <div className="mt-5 flex justify-end gap-2">
+        <div className="mt-5 flex justify-start gap-2">
           <button type="button" onClick={() => { setConfirmMember(null); setAdminPassword(""); setStatusError(""); }} className="h-9 rounded-lg border border-border px-4 text-sm hover:bg-accent">Batal</button>
           <button type="button" disabled={!adminPassword || statusBusyId === confirmMember.id} onClick={() => void confirmToggleStatus()} className="h-9 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50">{statusBusyId === confirmMember.id ? "Memproses..." : "Konfirmasi"}</button>
         </div>
