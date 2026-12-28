@@ -9,9 +9,6 @@ import { articles, articleCategories, stores } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { deleteTigrisObject } from "@/lib/storage/tigris";
 
-async function getStore() {
-  return (await requireStorePermission("products.manage")).store;
-}
 const schema = z.object({
   title:z.string().trim().min(3).max(220),
   slug:z.string().trim().min(2).max(240).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
@@ -68,8 +65,8 @@ async function cleanupRemovedArticleImages(oldContent: string, newContent: strin
 }
 
 export async function saveArticle(formData:FormData) {
-  const store=await getStore();
   const id=String(formData.get("articleId")??"");
+  const store=(await requireStorePermission(id ? "articles.update" : "articles.create")).store;
   const parsed=schema.safeParse(Object.fromEntries(["title","slug","category","excerpt","content","coverImage","readTime","status"].map(key=>[key,formData.get(key)??""])));
   if(!parsed.success) redirect(id?"/admin/articles/"+id+"?error=validation":"/admin/articles/new?error=validation");
   const data=parsed.data;
@@ -89,7 +86,7 @@ export async function saveArticle(formData:FormData) {
   redirect("/admin/articles?saved=1");
 }
 export async function deleteArticle(formData:FormData) {
-  const store=await getStore();const id=String(formData.get("articleId")??"");
+  const store=(await requireStorePermission("articles.delete")).store;const id=String(formData.get("articleId")??"");
   if(!z.string().uuid().safeParse(id).success) redirect("/admin/articles?error=validation");
   await db.delete(articles).where(and(eq(articles.id,id),eq(articles.storeId,store.id)));
   redirect("/admin/articles?deleted=1");
@@ -105,7 +102,7 @@ function categorySlug(value: string) {
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 export async function saveArticleCategory(input: { id?: string; name: string; description?: string }) {
-  const store = await getStore();
+  const store = (await requireStorePermission(input.id ? "articles.update" : "articles.create")).store;
   const parsed = categorySchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: "Nama kategori minimal 2 karakter dan maksimal 100 karakter." };
   const slug = categorySlug(parsed.data.name);
@@ -131,7 +128,7 @@ export async function saveArticleCategory(input: { id?: string; name: string; de
   }
 }
 export async function deleteArticleCategory(id: string) {
-  const store = await getStore();
+  const store = (await requireStorePermission("articles.delete")).store;
   if (!z.string().uuid().safeParse(id).success) return { ok: false, message: "Kategori tidak valid." };
   const used = await db.select({ id: articles.id }).from(articles)
     .where(and(eq(articles.storeId, store.id), eq(articles.category, (await db.select({ name: articleCategories.name }).from(articleCategories).where(and(eq(articleCategories.id,id),eq(articleCategories.storeId,store.id))).limit(1))[0]?.name ?? ""))).limit(1);
