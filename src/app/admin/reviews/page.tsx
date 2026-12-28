@@ -10,7 +10,8 @@ export const dynamic = "force-dynamic";
 
 type SearchParams = Promise<{ page?: string }>;
 
-export default async function CustomerReviewsPage({ searchParams }: { searchParams: SearchParams }) {\n  await requireAnyStorePermission(["reviews.read", "reviews.view"]);
+export default async function CustomerReviewsPage({ searchParams }: { searchParams: SearchParams }) {
+  await requireAnyStorePermission(["reviews.read", "reviews.view"]);
   const [store] = await db.select({ id: stores.id, name: stores.name }).from(stores)
     .where(and(eq(stores.slug, DEFAULT_STORE_SLUG), eq(stores.status, "active"))).limit(1);
 
