@@ -14,7 +14,7 @@ export default async function RolePermissionsPage({ params, searchParams }: { pa
 
   const catalogue = await db.select().from(permissions).orderBy(asc(permissions.module), asc(permissions.name));
   const assigned = await db.select({ permissionId: rolePermissions.permissionId }).from(rolePermissions).where(eq(rolePermissions.roleId, role.id));
-  const selected = new Set(assigned.map((item) => item.permissionId));
+  const selected = new Set(assigned.map((item) => item.permissionId));\n  const locked = role.isSystem;
   const grouped = catalogue.reduce<Record<string, typeof catalogue>>((acc, item) => {
     (acc[item.module] ??= []).push(item);
     return acc;
@@ -24,7 +24,7 @@ export default async function RolePermissionsPage({ params, searchParams }: { pa
   return <div className="space-y-5">
     <div className="flex items-center gap-3"><Link href="/admin/roles" className="flex h-9 w-9 items-center justify-center rounded-lg border border-border hover:bg-accent" aria-label="Kembali ke daftar role">←</Link><div><h1 className="text-xl font-semibold">Permission: {role.name}</h1><p className="mt-1 text-xs text-muted-foreground">Pilih menu dan tindakan yang boleh dilakukan role ini.</p></div></div>
     {params.saved && <p role="status" className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm">Permission berhasil diperbarui.</p>}
-    <form action={saveRolePermissions} className="space-y-4">
+    {locked ? <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm">Role sistem dikunci agar akses administrator utama tidak terhapus.</p> : <form action={saveRolePermissions} className="space-y-4">
       <input type="hidden" name="roleId" value={role.id} />
       {Object.entries(grouped).map(([module, items]) => <section key={module} className="overflow-hidden rounded-xl border border-border bg-card">
         <div className="border-b border-border px-4 py-3"><h2 className="text-sm font-semibold">{module}</h2></div>
