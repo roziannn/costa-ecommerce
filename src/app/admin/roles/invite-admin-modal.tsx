@@ -98,7 +98,7 @@ export function InviteAdminModal({ role, adminEmail }: { role: RoleOption; admin
         <div className="flex items-start justify-between gap-3">
           <div>
             <h3 id="confirm-status-title" className="text-base font-semibold">Konfirmasi perubahan status</h3>
-            <p className="mt-1 text-sm text-muted-foreground">{confirmMember.status === "Aktif" ? "Akun user akan dinonaktifkan dan tidak bisa login melalui role mana pun." : "Akun user akan diaktifkan kembali."}</p>
+            <p className="mt-1 text-left text-sm text-muted-foreground">{confirmMember.status === "Aktif" ? <>Akun user <strong className="font-semibold text-foreground">{confirmMember.email}</strong> akan dinonaktifkan dan tidak bisa login melalui role mana pun.</> : <>Akun user <strong className="font-semibold text-foreground">{confirmMember.email}</strong> akan diaktifkan kembali.</>}</p>
           </div>
           <button type="button" onClick={() => setConfirmMember(null)} className="rounded-md px-2 py-1 text-muted-foreground hover:bg-accent" aria-label="Tutup">✕</button>
         </div>
