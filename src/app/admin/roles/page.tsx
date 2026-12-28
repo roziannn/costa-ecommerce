@@ -24,29 +24,45 @@ export default async function RolesPage({ searchParams }: { searchParams: Promis
       {params.error && <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm">Tidak dapat memproses role. Periksa data dan coba lagi.</p>}
 
       <section className="overflow-hidden rounded-xl border border-border bg-card">
-        <div className="border-b border-border px-4 py-3">
+        <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <h2 className="text-sm font-semibold">Daftar role <span className="ml-1 text-muted-foreground">({rows.length})</span></h2>
         </div>
-        {rows.length ? (
-          <div className="divide-y divide-border">
-            {rows.map((role) => (
-              <div key={role.id} className="flex items-center justify-between gap-4 px-4 py-4">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-sm font-medium">{role.name}</p>
-                    {role.isSystem && <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">System</span>}
-                  </div>
-                  <p className="mt-1 text-xs text-muted-foreground">{role.code}{role.description ? ` · ${role.description}` : ""}</p>
-                </div>
-                <Link href={`/admin/roles/${role.id}/permissions`} aria-label={`Atur permission ${role.name}`} title="Atur permission" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground transition hover:bg-accent hover:text-foreground">
-                  <span aria-hidden>⚙</span>
-                </Link>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="px-4 py-8 text-center text-sm text-muted-foreground">Belum ada role pada store ini.</p>
-        )}
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[720px] text-left text-sm">
+            <thead className="bg-muted/50 text-xs text-muted-foreground">
+              <tr>
+                <th scope="col" className="px-4 py-3 font-medium">Nama role</th>
+                <th scope="col" className="px-4 py-3 font-medium">Kode</th>
+                <th scope="col" className="px-4 py-3 font-medium">Deskripsi</th>
+                <th scope="col" className="px-4 py-3 font-medium">Tipe</th>
+                <th scope="col" className="px-4 py-3 text-right font-medium">Aksi</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {rows.length ? rows.map((role) => (
+                <tr key={role.id} className="transition-colors hover:bg-muted/30">
+                  <td className="px-4 py-3.5 font-medium">{role.name}</td>
+                  <td className="px-4 py-3.5"><code className="rounded bg-muted px-1.5 py-1 text-xs">{role.code}</code></td>
+                  <td className="max-w-[360px] px-4 py-3.5 text-muted-foreground">{role.description || "—"}</td>
+                  <td className="px-4 py-3.5">
+                    {role.isSystem
+                      ? <span className="inline-flex rounded-full bg-muted px-2 py-1 text-[10px] font-medium text-muted-foreground">System</span>
+                      : <span className="text-xs text-muted-foreground">Custom</span>}
+                  </td>
+                  <td className="px-4 py-3.5 text-right">
+                    <Link href={`/admin/roles/${role.id}/permissions`} aria-label={`Atur permission ${role.name}`} title="Atur permission" className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition hover:bg-accent hover:text-foreground">
+                      <span aria-hidden>⚙</span>
+                    </Link>
+                  </td>
+                </tr>
+              )) : (
+                <tr>
+                  <td colSpan={5} className="px-4 py-10 text-center text-sm text-muted-foreground">Belum ada role pada store ini.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </section>
     </div>
   );
