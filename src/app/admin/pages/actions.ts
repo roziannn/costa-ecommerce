@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { db } from "@/db/client";
 import { pages, pageSections } from "@/db/schema";
-import { requireStorePermission } from "@/lib/auth/authorization";
+import { requireModulePermission } from "@/lib/auth/authorization";
 
 
 const blockSchema = z.object({
@@ -25,7 +25,7 @@ const pageSchema = z.object({
 
 export async function savePage(formData: FormData) {
   const pageId = String(formData.get("pageId") ?? "");
-  const store = (await requireStorePermission("cms.manage")).store;
+  const store = (await requireModulePermission("pages", pageId ? "update" : "create")).store;
   const parsedSections = (() => {
     try { return JSON.parse(String(formData.get("sections") ?? "[]")); }
     catch { return null; }
