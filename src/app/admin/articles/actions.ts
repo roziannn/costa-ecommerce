@@ -1,6 +1,5 @@
 "use server";
 
-import { auth } from "@clerk/nextjs/server";
 import { and, eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -8,16 +7,10 @@ import { z } from "zod";
 import { db } from "@/db/client";
 import { articles, articleCategories, stores } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
-import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { deleteTigrisObject } from "@/lib/storage/tigris";
 
 async function getStore() {
-  const { userId } = await auth();
-  if (userId) return (await requireStorePermission("products.manage")).store;
-  if (!(await getDemoAdminSession())) redirect("/admin-login");
-  const [store] = await db.select().from(stores).where(and(eq(stores.slug,"costa-demo"),eq(stores.status,"active"))).limit(1);
-  if (!store) throw new Error("Store not found.");
-  return store;
+  return (await requireStorePermission("products.manage")).store;
 }
 const schema = z.object({
   title:z.string().trim().min(3).max(220),
