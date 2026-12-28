@@ -76,5 +76,5 @@ if (failed > 0) {
   console.error("Turnstile smoke test FAILED.");
   process.exitCode = 1;
 } else {
-  console.log("Turnstile smoke test PASSED.");
+  console.log("Turnstile smoke test PASSED.");  
 }
