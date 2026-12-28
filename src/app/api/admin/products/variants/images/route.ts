@@ -1,20 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { and, asc, desc, eq } from "drizzle-orm";
-import { auth } from "@clerk/nextjs/server";
 import { db } from "@/db/client";
-import { productImages, productVariants, products, stores } from "@/db/schema";
+import { productImages, productVariants, products } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
-import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { deleteTigrisObject, getTigrisPublicUrl } from "@/lib/storage/tigris";
 
 export const runtime = "nodejs";
 async function authorizedStoreId() {
-  const { userId } = await auth();
-  if (userId) return (await requireStorePermission("products.manage")).store.id;
-  const session = await getDemoAdminSession();
-  if (!session) return null;
-  const [store] = await db.select({ id: stores.id }).from(stores).where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
-  return store?.id ?? null;
+  try {
+    return (await requireStorePermission("products.manage")).store.id;
+  } catch {
+    return null;
+  }
 }
 async function ownsVariant(storeId: string, productId: string, variantId: string) {
   const [row] = await db.select({ id: productVariants.id }).from(productVariants)
