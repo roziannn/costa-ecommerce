@@ -194,7 +194,7 @@ export function InviteAdminModal({ role, adminEmail }: { role: RoleOption; admin
             <div className="min-w-0"><p className="truncate text-sm font-medium">{member.name || member.email}</p>{member.name && <p className="truncate text-xs text-muted-foreground">{member.email}</p>}</div>
             <div className="flex shrink-0 items-center gap-2">
               <span className={"rounded-full px-2 py-1 text-[10px] font-medium " + (member.status === "Aktif" ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600")}>{member.status}</span>
-              <button type="button" title="Reset password" aria-label={"Reset password " + (member.name || member.email)} onClick={() => { setResetMember(member); setResetAdminPassword(""); setResetError(""); setResetTemporaryPassword(""); }} className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition hover:bg-accent hover:text-foreground"><span aria-hidden>↻</span></button>
+              <button type="button" title="Reset password" aria-label={"Reset password " + (member.name || member.email)} onClick={() => { setResetMember(member); setResetAdminPassword(""); setResetError(""); setResetTemporaryPassword(""); }} className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition hover:bg-accent hover:text-foreground"><svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="8" cy="15" r="4" /><path d="m10.8 12.2 8.7-8.7 2.2 2.2-2 2 1.6 1.6-2.1 2.1-1.6-1.6-4 4" /></svg></button>
               <button
                 type="button"
                 role="switch"
