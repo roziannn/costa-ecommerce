@@ -126,7 +126,7 @@ export default function CustomerAuthForm({ mode }: { mode: Mode }) {
       const result = await response.json() as { message?: string };
       if (!response.ok) throw new Error(result.message || "Permintaan gagal diproses.");
       if (mode === "login") {
-        router.replace("/account/profile");
+        router.replace("/");
         router.refresh();
         return;
       }
