@@ -4,13 +4,13 @@ import { ChevronLeft, ChevronRight, MessageSquareText, Star } from "lucide-react
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { db } from "@/db/client";
 import { orderItems, orderRatings, orders, stores } from "@/db/schema";
-import { DEFAULT_STORE_SLUG } from "@/lib/auth/authorization";
+import { DEFAULT_STORE_SLUG, requireAnyStorePermission } from "@/lib/auth/authorization";
 
 export const dynamic = "force-dynamic";
 
 type SearchParams = Promise<{ page?: string }>;
 
-export default async function CustomerReviewsPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function CustomerReviewsPage({ searchParams }: { searchParams: SearchParams }) {\n  await requireAnyStorePermission(["reviews.read", "reviews.view"]);
   const [store] = await db.select({ id: stores.id, name: stores.name }).from(stores)
     .where(and(eq(stores.slug, DEFAULT_STORE_SLUG), eq(stores.status, "active"))).limit(1);
 
