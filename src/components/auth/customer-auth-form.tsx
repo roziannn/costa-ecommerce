@@ -2,14 +2,28 @@
 
 import Link from "next/link";
 import Script from "next/script";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Eye, EyeOff } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+
+type TurnstileApi = {
+  render: (container: HTMLElement, options: {
+    sitekey: string;
+    action: string;
+    theme?: "light" | "dark" | "auto";
+    size?: "normal" | "flexible" | "compact";
+    callback: (token: string) => void;
+    "expired-callback"?: () => void;
+    "error-callback"?: () => void;
+  }) => string;
+  reset: (widgetId?: string) => void;
+  remove: (widgetId: string) => void;
+};
 
 declare global {
   interface Window {
-    turnstile?: { reset: () => void };
+    turnstile?: TurnstileApi;
   }
 }
 
@@ -18,6 +32,11 @@ type Mode = "login" | "register" | "forgot" | "reset";
 export default function CustomerAuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
   const params = useSearchParams();
+  const pathname = usePathname();
+  const captchaContainer = useRef<HTMLDivElement>(null);
+  const widgetId = useRef<string | null>(null);
+  const [turnstileReady, setTurnstileReady] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -51,6 +70,31 @@ export default function CustomerAuthForm({ mode }: { mode: Mode }) {
     reset: "/api/auth/customer/reset-password",
   };
 
+  useEffect(() => {
+    if (!protectedMode || !siteKey || !turnstileReady || !captchaContainer.current || !window.turnstile) return;
+
+    const container = captchaContainer.current;
+    container.replaceChildren();
+    setCaptchaToken("");
+    const id = window.turnstile.render(container, {
+      sitekey: siteKey,
+      action: captchaAction,
+      theme: "light",
+      size: "flexible",
+      callback: (newToken) => setCaptchaToken(newToken),
+      "expired-callback": () => setCaptchaToken(""),
+      "error-callback": () => setCaptchaToken(""),
+    });
+    widgetId.current = id;
+
+    return () => {
+      if (widgetId.current && window.turnstile) {
+        window.turnstile.remove(widgetId.current);
+        widgetId.current = null;
+      }
+    };
+  }, [protectedMode, siteKey, turnstileReady, captchaAction, pathname]);
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
@@ -67,8 +111,6 @@ export default function CustomerAuthForm({ mode }: { mode: Mode }) {
       return;
     }
     try {
-      const formData = new FormData(event.currentTarget);
-      const captchaToken = protectedMode ? String(formData.get("cf-turnstile-response") ?? "") : "";
       if (protectedMode && !captchaToken) {
         throw new Error("Selesaikan verifikasi keamanan terlebih dahulu.");
       }
@@ -94,14 +136,17 @@ export default function CustomerAuthForm({ mode }: { mode: Mode }) {
       setError(cause instanceof Error ? cause.message : "Terjadi kesalahan. Coba lagi.");
     } finally {
       setLoading(false);
-      if (protectedMode && window.turnstile) window.turnstile.reset();
+      if (protectedMode && widgetId.current && window.turnstile) {
+        window.turnstile.reset(widgetId.current);
+        setCaptchaToken("");
+      }
     }
   }
 
   const verified = params.get("verified");
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#fafaf8] px-5 py-12 text-slate-900">
-      {protectedMode && <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" />}
+      {protectedMode && <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onReady={() => setTurnstileReady(true)} />}
       <div className="w-full max-w-[440px]">
         <Link href="/" className="inline-flex flex-col leading-none">
           <span className="text-4xl font-black tracking-[-0.06em] text-black">costa</span>
@@ -133,10 +178,11 @@ export default function CustomerAuthForm({ mode }: { mode: Mode }) {
               </div>
               {confirmPassword && password !== confirmPassword && <p className="mt-2 text-[11px] font-normal text-rose-600">Konfirmasi password belum sama.</p>}
             </div>}
-            {protectedMode && siteKey && <div className="flex justify-center"><div className="cf-turnstile" data-sitekey={siteKey} data-action={captchaAction} data-theme="light" data-size="flexible" /></div>}
+            {protectedMode && siteKey && <div className="flex justify-center"><div ref={captchaContainer} /></div>}
             {protectedMode && !siteKey && <p className="text-xs text-rose-600">Verifikasi keamanan belum dikonfigurasi. Silakan hubungi administrator.</p>}
+            {protectedMode && siteKey && !captchaToken && <p className="text-center text-[11px] text-slate-400">Selesaikan verifikasi keamanan sebelum melanjutkan.</p>}
             {mode === "reset" && !token && <p className="text-xs text-rose-600">Token reset tidak ditemukan. Silakan minta tautan reset yang baru.</p>}
-            <button type="submit" disabled={loading || (mode === "reset" && !token) || (protectedMode && !siteKey)} className="flex h-12 w-full items-center justify-center rounded-full bg-slate-950 px-5 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50">{loading ? "Memproses..." : mode === "login" ? "Masuk" : mode === "register" ? "Buat akun" : mode === "forgot" ? "Kirim tautan reset" : "Simpan password baru"}</button>
+            <button type="submit" disabled={loading || (mode === "reset" && !token) || (protectedMode && (!siteKey || !captchaToken))} className="flex h-12 w-full items-center justify-center rounded-full bg-slate-950 px-5 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50">{loading ? "Memproses..." : mode === "login" ? "Masuk" : mode === "register" ? "Buat akun" : mode === "forgot" ? "Kirim tautan reset" : "Simpan password baru"}</button>
           </form>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
             {mode === "login" && <><Link href="/forgot-password" className="font-semibold text-slate-800 hover:underline">Lupa password?</Link><span>Belum punya akun? <Link href="/sign-up" className="font-semibold text-slate-900 hover:underline">Daftar</Link></span></>}
