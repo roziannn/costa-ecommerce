@@ -118,8 +118,6 @@ export default function AdminShell({
           </nav>
         </div>
 
-}
-
 
       </aside>
 
