@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db/client";
-import { articles, articleCategories, stores } from "@/db/schema";
+import { articles, articleCategories } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { deleteTigrisObject } from "@/lib/storage/tigris";
 
