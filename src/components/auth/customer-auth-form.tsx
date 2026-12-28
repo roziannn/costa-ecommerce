@@ -7,6 +7,12 @@ import type { FormEvent } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 
+declare global {
+  interface Window {
+    turnstile?: { reset: () => void };
+  }
+}
+
 type Mode = "login" | "register" | "forgot" | "reset";
 
 export default function CustomerAuthForm({ mode }: { mode: Mode }) {
@@ -95,7 +101,7 @@ export default function CustomerAuthForm({ mode }: { mode: Mode }) {
   const verified = params.get("verified");
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#fafaf8] px-5 py-12 text-slate-900">
-      {protectedMode && <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" />}
+      {protectedMode && <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" />}
       <div className="w-full max-w-[440px]">
         <Link href="/" className="inline-flex flex-col leading-none">
           <span className="text-4xl font-black tracking-[-0.06em] text-black">costa</span>
