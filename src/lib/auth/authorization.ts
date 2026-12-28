@@ -72,6 +72,13 @@ export async function requireStorePermission(permissionCode: string) {
   };
 }
 
+/** Enforces one CRUD permission for a module, e.g. pages.read or pages.update. */
+export async function requireModulePermission(moduleCode: string, action: "read" | "create" | "update" | "delete") {
+  const normalized = moduleCode.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+  if (!normalized) throw new AuthorizationError("A valid module code is required.", 403);
+  return requireStorePermission(`${normalized}.${action}`);
+}
+
 /** Checks one or more role codes using the current database assignment. */
 export async function requireStoreRole(roleCodes: string[]) {
   if (!roleCodes.length) throw new AuthorizationError("At least one role is required.", 403);
