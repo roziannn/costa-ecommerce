@@ -37,7 +37,8 @@ export function InviteAdminModal({ role }: { role: RoleOption }) {
     setError("");
     setMessage("");
     setTemporaryPassword("");
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     form.set("roleId", role.id);
     try {
       const response = await fetch("/api/admin/invitations", { method: "POST", body: form });
@@ -45,7 +46,7 @@ export function InviteAdminModal({ role }: { role: RoleOption }) {
       if (!response.ok) throw new Error(result.message || "User gagal ditambahkan.");
       setMessage(result.message || "User berhasil ditambahkan.");
       setTemporaryPassword(result.temporaryPassword || "");
-      event.currentTarget.reset();
+      formElement.reset();
       await loadMembers();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Terjadi kesalahan.");
