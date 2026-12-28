@@ -23,7 +23,7 @@ import {
   payments,
   stores,
 } from "@/db/schema";
-import { DEFAULT_STORE_SLUG } from "@/lib/auth/authorization";
+import { DEFAULT_STORE_SLUG, requireAnyStorePermission } from "@/lib/auth/authorization";
 
 const currency = (value: number | string | null, code = "IDR") =>
   new Intl.NumberFormat("id-ID", {
@@ -101,7 +101,8 @@ function Panel({
 
 type DashboardSearchParams = Promise<{ startDate?: string; endDate?: string }>;
 
-export default async function AdminDashboardPage({ searchParams }: { searchParams: DashboardSearchParams }) {
+export default async function AdminDashboardPage({
+  await requireAnyStorePermission(["dashboard.read", "overview.view"]); searchParams }: { searchParams: DashboardSearchParams }) {
   const params = await searchParams;
   const dateValue = (value?: string) => {
     if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
