@@ -36,7 +36,9 @@ export async function createRole(formData: FormData) {
 export async function saveRolePermissions(formData: FormData) {
   const { store } = await getAccessStore();
   const roleId = String(formData.get("roleId") ?? "");
-  const selected = formData.getAll("permissionIds").map(String).filter(Boolean);
+  // A permission can appear in more than one menu group when aliases overlap.
+  // Deduplicate submitted IDs before comparing them with the catalogue query result.
+  const selected = [...new Set(formData.getAll("permissionIds").map(String).filter(Boolean))];
 
   const [role] = await db.select({ id: roles.id, isSystem: roles.isSystem, code: roles.code })
     .from(roles)
