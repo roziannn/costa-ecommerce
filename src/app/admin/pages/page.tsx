@@ -1,13 +1,10 @@
 import Link from "next/link";
 import { and, desc, eq } from "drizzle-orm";
 import { Plus, FileText, ExternalLink } from "lucide-react";
-import { redirect } from "next/navigation";
-import { auth } from "@clerk/nextjs/server";
 
 import { db } from "@/db/client";
-import { pages, stores } from "@/db/schema";
+import { pages } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
-import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -15,13 +12,7 @@ import { deletePage } from "./actions";
 import AdminFlashMessage from "@/components/admin/admin-flash-message";
 
 async function getStoreId() {
-  const { userId } = await auth();
-  if (userId) return (await requireStorePermission("products.read")).store.id;
-  if (!(await getDemoAdminSession())) redirect("/admin-login");
-  const [store] = await db.select({ id: stores.id }).from(stores)
-    .where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
-  if (!store) throw new Error("Store not found.");
-  return store.id;
+  return (await requireStorePermission("pages.read")).store.id;
 }
 
 export default async function PagesPage({ searchParams }: { searchParams: Promise<{ error?: string; deleted?: string }> }) {
