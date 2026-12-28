@@ -32,7 +32,7 @@ export default function AdminError({
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
           <ShieldAlert size={27} strokeWidth={1.7} />
         </div>
-        <p className="mt-5 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+        <p className="mt-5 text-xs font-semibold uppercase tracking-normal text-muted-foreground">
           {isForbidden ? "Access denied" : isUnauthenticated ? "Authentication required" : "Page error"}
         </p>
         <h1 className="mt-2 text-xl font-semibold tracking-tight text-foreground">
