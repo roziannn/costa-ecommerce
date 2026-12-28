@@ -39,10 +39,11 @@ export default async function RolePermissionsPage({ params, searchParams }: Page
 
   await ensureMenuCrudPermissions(menuItems);
 
-  const catalogue = await db
+  const catalogue = (await db
     .select()
     .from(permissions)
-    .orderBy(asc(permissions.module), asc(permissions.name));
+    .orderBy(asc(permissions.module), asc(permissions.name)))
+    .filter((permission) => permission.code !== "cms.manage");
 
   const assigned = await db
     .select({ permissionId: rolePermissions.permissionId })
