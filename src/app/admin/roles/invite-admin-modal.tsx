@@ -1,42 +1,64 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type RoleOption = { id: string; name: string; code: string };
+type Member = { id: string; email: string; name: string | null; status: string; createdAt: string };
 
-export function InviteAdminModal({ roles }: { roles: RoleOption[] }) {
+export function InviteAdminModal({ role }: { role: RoleOption }) {
   const [open,setOpen]=useState(false);
   const [busy,setBusy]=useState(false);
+  const [loading,setLoading]=useState(false);
   const [message,setMessage]=useState("");
   const [error,setError]=useState("");
+  const [members,setMembers]=useState<Member[]>([]);
+
+  async function loadMembers() {
+    setLoading(true);
+    try {
+      const response=await fetch(`/api/admin/invitations?roleId=${encodeURIComponent(role.id)}`,{cache:"no-store"});
+      const result=await response.json() as {users?:Member[];message?:string};
+      if(!response.ok) throw new Error(result.message || "Daftar user gagal dimuat.");
+      setMembers(result.users || []);
+    } catch(cause) {
+      setError(cause instanceof Error ? cause.message : "Daftar user gagal dimuat.");
+    } finally { setLoading(false); }
+  }
+
+  useEffect(()=>{ if(open) void loadMembers(); },[open]);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true); setError(""); setMessage("");
     const form=new FormData(event.currentTarget);
+    form.set("roleId",role.id);
     try {
       const response=await fetch("/api/admin/invitations",{method:"POST",body:form});
       const result=await response.json() as {message?:string};
       if(!response.ok) throw new Error(result.message || "Undangan gagal dikirim.");
       setMessage(result.message || "Undangan berhasil dikirim.");
-      event.currentTarget.reset();
+      (event.currentTarget as HTMLFormElement).reset();
+      await loadMembers();
     } catch(cause) {
       setError(cause instanceof Error ? cause.message : "Terjadi kesalahan.");
     } finally { setBusy(false); }
   }
 
   return <>
-    <button type="button" onClick={()=>{setOpen(true);setMessage("");setError("");}} className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90"><span aria-hidden>＋</span> Tambah User</button>
+    <button type="button" onClick={()=>{setOpen(true);setMessage("");setError("");}} aria-label={`Tambah user ke role ${role.name}`} title="Tambah user" className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border text-base text-muted-foreground transition hover:bg-accent hover:text-foreground"><span aria-hidden>＋</span></button>
     {open && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4" onMouseDown={e=>{if(e.target===e.currentTarget)setOpen(false);}}>
-      <section role="dialog" aria-modal="true" aria-labelledby="invite-admin-title" className="w-full max-w-md rounded-xl border border-border bg-card p-5 shadow-xl">
-        <div className="flex items-start justify-between gap-4"><div><h2 id="invite-admin-title" className="text-base font-semibold">Undang admin</h2><p className="mt-1 text-xs text-muted-foreground">Undangan registrasi akan dikirim ke email dan ditautkan ke role yang dipilih.</p></div><button type="button" onClick={()=>setOpen(false)} aria-label="Tutup" className="h-8 w-8 rounded-lg text-muted-foreground hover:bg-accent">✕</button></div>
+      <section role="dialog" aria-modal="true" aria-labelledby="invite-admin-title" className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-border bg-card p-5 shadow-xl">
+        <div className="flex items-start justify-between gap-4"><div><h2 id="invite-admin-title" className="text-base font-semibold">Tambah user · {role.name}</h2><p className="mt-1 text-xs text-muted-foreground">Undangan registrasi dikirim melalui email dan otomatis menggunakan role ini.</p></div><button type="button" onClick={()=>setOpen(false)} aria-label="Tutup" className="h-8 w-8 rounded-lg text-muted-foreground hover:bg-accent">✕</button></div>
         {message && <p role="status" className="mt-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm">{message}</p>}
         {error && <p role="alert" className="mt-4 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm">{error}</p>}
         <form onSubmit={submit} className="mt-5 space-y-4">
           <label className="block space-y-1.5 text-sm font-medium">Email<input name="email" type="email" required maxLength={255} placeholder="nama@email.com" className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"/></label>
-          <label className="block space-y-1.5 text-sm font-medium">Role<select name="roleId" required defaultValue="" className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"><option value="" disabled>Pilih role</option>{roles.filter(r=>r.code!=="store_admin").map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
-          <div className="flex justify-end gap-2 border-t border-border pt-4"><button type="button" onClick={()=>setOpen(false)} className="h-9 rounded-lg border border-border px-4 text-sm hover:bg-accent">Tutup</button><button disabled={busy || roles.every(r=>r.code==="store_admin")} type="submit" className="h-9 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50">{busy?"Mengirim...":"Kirim undangan"}</button></div>
+          <div className="flex justify-end"><button disabled={busy} type="submit" className="h-9 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50">{busy?"Mengirim...":"Kirim undangan"}</button></div>
         </form>
+        <div className="mt-5 border-t border-border pt-4">
+          <div className="mb-3 flex items-center justify-between"><h3 className="text-sm font-semibold">Daftar user</h3><span className="text-xs text-muted-foreground">{members.length} user</span></div>
+          {loading ? <p className="py-5 text-center text-sm text-muted-foreground">Memuat daftar user...</p> : members.length ? <ul className="divide-y divide-border rounded-lg border border-border">{members.map(member=><li key={member.id} className="flex items-center justify-between gap-3 px-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-medium">{member.name || member.email}</p>{member.name && <p className="truncate text-xs text-muted-foreground">{member.email}</p>}</div><span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-medium ${member.status==="Aktif"?"bg-emerald-500/10 text-emerald-600":"bg-amber-500/10 text-amber-600"}`}>{member.status}</span></li>)}</ul> : <p className="rounded-lg border border-dashed border-border px-3 py-6 text-center text-sm text-muted-foreground">Belum ada user untuk role ini.</p>}
+        </div>
       </section>
     </div>}
   </>;
