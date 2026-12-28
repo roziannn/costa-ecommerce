@@ -12,7 +12,9 @@ import { Badge } from "@/components/ui/badge";
 import { VoucherValidityFields } from "./voucher-validity-fields";
 import AdminFlashMessage from "@/components/admin/admin-flash-message";
 
-async function getStore() {\n  return (await requireStorePermission("vouchers.read")).store;\n}
+async function getStore() {
+  return (await requireStorePermission("vouchers.read")).store;
+}
 const money = (v: string | null) => v === null ? "Tanpa batas" : new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(v));
 function VoucherFields({ voucher }: { voucher?: typeof vouchers.$inferSelect }) {
   return <div className="grid gap-3 sm:grid-cols-2">
