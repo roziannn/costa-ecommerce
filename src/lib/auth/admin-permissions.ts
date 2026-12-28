@@ -1,7 +1,8 @@
 import "server-only";
 
+import { inArray } from "drizzle-orm";
 import { db } from "@/db/client";
-import { permissions } from "@/db/schema";
+import { permissions, rolePermissions, roles } from "@/db/schema";
 
 type MenuItem = {
   label: string;
@@ -39,9 +40,21 @@ export async function ensureMenuCrudPermissions(menuItems: MenuItem[]) {
     }
   }
 
-  if (definitions.size) {
-    await db.insert(permissions)
-      .values([...definitions.values()])
-      .onConflictDoNothing({ target: permissions.code });
+  if (!definitions.size) return;
+
+  const codes = [...definitions.keys()];
+  await db.insert(permissions)
+    .values([...definitions.values()])
+    .onConflictDoNothing({ target: permissions.code });
+
+  // Newly generated permissions remain available to the locked primary admin role.
+  const [permissionRows, adminRoles] = await Promise.all([
+    db.select({ id: permissions.id }).from(permissions).where(inArray(permissions.code, codes)),
+    db.select({ id: roles.id }).from(roles).where(inArray(roles.code, ["store_admin"])),
+  ]);
+  if (permissionRows.length && adminRoles.length) {
+    await db.insert(rolePermissions)
+      .values(adminRoles.flatMap((role) => permissionRows.map((permission) => ({ roleId: role.id, permissionId: permission.id }))))
+      .onConflictDoNothing();
   }
 }
