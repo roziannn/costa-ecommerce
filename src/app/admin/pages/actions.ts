@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { db } from "@/db/client";
-import { pages, pageSections, stores } from "@/db/schema";
+import { pages, pageSections } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 
 
