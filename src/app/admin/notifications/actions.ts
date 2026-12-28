@@ -2,22 +2,14 @@
 
 import { and, eq, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { auth } from "@clerk/nextjs/server";
 
 import { db } from "@/db/client";
 import { orderEmailNotifications, stores } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
-import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { dispatchOrderEmailNotification } from "@/lib/notifications/order-email";
 
 async function getNotificationStoreId() {
-  const { userId } = await auth();
-  if (userId) return (await requireStorePermission("payments.manage")).store.id;
-  if (!(await getDemoAdminSession())) throw new Error("Unauthorized.");
-  const [store] = await db.select({ id: stores.id }).from(stores)
-    .where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
-  if (!store) throw new Error("Store not found.");
-  return store.id;
+  return (await requireStorePermission("payments.manage")).store.id;
 }
 
 export async function retryOrderEmailNotification(formData: FormData) {
