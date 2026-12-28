@@ -139,30 +139,27 @@ export default function ArticleEditor({ article, categories = [], error = "" }: 
     setImageUploading(true);
     setImageProgress(0);
     try {
-      const signedResponse = await fetch("/api/admin/articles/images/upload", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contentType: file.type, size: file.size }),
-      });
-      const signed = await signedResponse.json();
-      if (!signedResponse.ok) throw new Error(signed.message || "Gagal menyiapkan upload gambar.");
-      await new Promise<void>((resolve, reject) => {
+      const formData = new FormData();
+      formData.append("file", file);
+      const publicUrl = await new Promise<string>((resolve, reject) => {
         const xhr = new XMLHttpRequest();
-        xhr.open("PUT", signed.uploadUrl);
-        xhr.setRequestHeader("Content-Type", file.type);
+        xhr.open("POST", "/api/admin/articles/images/upload");
         xhr.upload.addEventListener("progress", event => {
           if (event.lengthComputable) setImageProgress(Math.round((event.loaded / event.total) * 100));
         });
-        xhr.addEventListener("load", () => xhr.status >= 200 && xhr.status < 300
-          ? resolve()
-          : reject(new Error(`Upload gambar gagal (HTTP ${xhr.status}). Periksa CORS dan izin bucket Tigris.`)));
-        xhr.addEventListener("error", () => reject(new Error("Upload gagal. Periksa koneksi dan konfigurasi CORS Tigris.")));
-        xhr.send(file);
+        xhr.addEventListener("load", () => {
+          let result: { publicUrl?: string; message?: string } = {};
+          try { result = JSON.parse(xhr.responseText); } catch { /* handled below */ }
+          if (xhr.status >= 200 && xhr.status < 300 && result.publicUrl) resolve(result.publicUrl);
+          else reject(new Error(result.message || "Upload gambar gagal (HTTP " + xhr.status + ")."));
+        });
+        xhr.addEventListener("error", () => reject(new Error("Upload gagal. Periksa koneksi internet.")));
+        xhr.send(formData);
       });
       const position = imageSelection.current;
       const chain = editor.chain().focus();
       if (position !== null) chain.setTextSelection(Math.min(position, editor.state.doc.content.size));
-      chain.setImage({ src: signed.publicUrl, alt: imageAlt.trim() || file.name.replace(/\\.[^.]+$/, "") || "Gambar artikel" }).run();
+      chain.setImage({ src: publicUrl, alt: imageAlt.trim() || file.name.replace(/\\.[^.]+$/, "") || "Gambar artikel" }).run();
       setShowImageInput(false);
       setImageFile(null);
       setImageAlt("");
@@ -299,18 +296,12 @@ export default function ArticleEditor({ article, categories = [], error = "" }: 
               }
               setCoverUploading(true);
               try {
-                const response = await fetch("/api/admin/articles/images/upload", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contentType: file.type, size: file.size }) });
-                const signed = await response.json();
-                if (!response.ok) throw new Error(signed.message || "Gagal menyiapkan upload cover.");
-                await new Promise<void>((resolve, reject) => {
-                  const xhr = new XMLHttpRequest();
-                  xhr.open("PUT", signed.uploadUrl);
-                  xhr.setRequestHeader("Content-Type", file.type);
-                  xhr.addEventListener("load", () => xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error("Upload cover gagal. Periksa CORS Tigris.")));
-                  xhr.addEventListener("error", () => reject(new Error("Upload gagal. Periksa koneksi dan CORS Tigris.")));
-                  xhr.send(file);
-                });
-                setCoverImage(signed.publicUrl);
+                const formData = new FormData();
+                formData.append("file", file);
+                const response = await fetch("/api/admin/articles/images/upload", { method: "POST", body: formData });
+                const result = await response.json();
+                if (!response.ok || !result.publicUrl) throw new Error(result.message || "Gagal mengunggah cover.");
+                setCoverImage(result.publicUrl);
               } catch (error) {
                 window.alert(error instanceof Error ? error.message : "Gagal mengunggah cover.");
                 event.target.value = "";
