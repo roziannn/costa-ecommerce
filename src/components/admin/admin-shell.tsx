@@ -27,11 +27,13 @@ export default function AdminShell({
   isDemoSession,
   settings,
   access,
+  accountProfile,
 }: {
   children: React.ReactNode;
   isDemoSession: boolean;
   settings: { siteName: string; logoUrl: string; darkLogoUrl: string; primaryColor: string; sidebarColor: string; accentColor: string; menuItems: { id: string; label: string; href: string; icon?: string }[] };
   access: { user: { id: string; email: string | null; fullName: string | null } | null; sidebar: { id: string; label: string; href: string; icon: string }[]; permissions: { code: string; module: string }[] };
+  accountProfile: { fullName: string; email: string; joinedAt: Date | null } | null;
 }) {
   const [collapsed, setCollapsed] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -161,23 +163,41 @@ export default function AdminShell({
                 <UserRound size={21} strokeWidth={1.8} />
               </button>
               {profileOpen && (
-                <div className="absolute right-0 top-12 z-40 w-44 rounded-xl border border-border bg-popover p-2 shadow-lg">
-                  <p className="px-3 py-2 text-xs font-semibold text-popover-foreground">Account</p>
+                <div className="absolute right-0 top-12 z-40 w-64 rounded-xl border border-border bg-popover p-3 shadow-lg">
+                  <p className="px-2 pb-2 text-xs font-semibold text-popover-foreground">Account</p>
+                  <div className="space-y-2 border-b border-border px-2 pb-3">
+                    <div>
+                      <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Nama</p>
+                      <p className="mt-0.5 truncate text-xs font-semibold text-popover-foreground">{accountProfile?.fullName || "—"}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Email</p>
+                      <p className="mt-0.5 break-all text-xs text-popover-foreground">{accountProfile?.email || "—"}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Join date</p>
+                      <p className="mt-0.5 text-xs text-popover-foreground">
+                        {accountProfile?.joinedAt
+                          ? new Date(accountProfile.joinedAt).toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })
+                          : "—"}
+                      </p>
+                    </div>
+                  </div>
                   {isDemoSession ? (
                     <form action="/api/admin/demo-logout" method="post">
-                      <button type="submit" className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-destructive hover:bg-accent">
+                      <button type="submit" className="mt-2 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-destructive hover:bg-accent">
                         <LogOut size={15} /> Logout
                       </button>
                     </form>
                   ) : (
                     <SignOutButton redirectUrl="/sign-in">
-                      <button type="button" className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-destructive hover:bg-accent">
+                      <button type="button" className="mt-2 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-destructive hover:bg-accent">
                         <LogOut size={15} /> Logout
                       </button>
                     </SignOutButton>
                   )}
                 </div>
-              )}
+              )} )}
             </div>
           </div>
         </header>
