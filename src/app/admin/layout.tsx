@@ -76,7 +76,13 @@ export default async function AdminLayout({
   if (!menuItems.some((item) => item.href === "/admin/vouchers")) {
     menuItems.splice(3, 0, { id: "vouchers", icon: "TicketPercent", label: "Vouchers", href: "/admin/vouchers" });
   }
-  if (!menuItems.some((item) => item.href === "/admin/roles")) {\n    const settingsIndex = menuItems.findIndex((item) => item.href === "/admin/settings");\n    menuItems.splice(settingsIndex >= 0 ? settingsIndex + 1 : menuItems.length, 0, {\n      id: "roles", icon: "Users", label: "Roles & Permissions", href: "/admin/roles",\n    });\n  }\n  if (!menuItems.some((item) => item.href === "/admin/backup")) {
+  if (!menuItems.some((item) => item.href === "/admin/roles")) {
+    const settingsIndex = menuItems.findIndex((item) => item.href === "/admin/settings");
+    menuItems.splice(settingsIndex >= 0 ? settingsIndex + 1 : menuItems.length, 0, {
+      id: "roles", icon: "Users", label: "Roles & Permissions", href: "/admin/roles",
+    });
+  }
+  if (!menuItems.some((item) => item.href === "/admin/backup")) {
     const settingsIndex = menuItems.findIndex((item) => item.href === "/admin/settings");
     menuItems.splice(settingsIndex >= 0 ? settingsIndex + 1 : menuItems.length, 0, {
       id: "backup", icon: "Database", label: "Backup & Restore", href: "/admin/backup",
