@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { db } from "@/db/client";
 import { buildAdminAccessSnapshot } from "@/lib/auth/admin-menu";
+import { ensureMenuCrudPermissions } from "@/lib/auth/admin-permissions";
 import { permissions, rolePermissions, roles, stores, storeSettings, userRoles, users } from "@/db/schema";
 import {
   AuthorizationError,
@@ -36,6 +37,7 @@ export default async function AdminLayout({
     siteName?: string; logoUrl?: string; darkLogoUrl?: string; primaryColor?: string; sidebarColor?: string; accentColor?: string;
     menuItems?: { id: string; label: string; href: string; icon?: string }[];
   };
+  await ensureMenuCrudPermissions(saved.menuItems ?? []);
   const currentUser = {
     id: demoSession.userId,
     email: demoSession.email,
