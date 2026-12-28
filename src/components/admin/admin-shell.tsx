@@ -19,7 +19,6 @@ import {
   ShoppingBag,
   House, Package, Tags, ShoppingCart, Users, CreditCard, ChartNoAxesCombined, Truck, Warehouse, FileText, TicketPercent, Store, Megaphone, Image, Mail, CalendarDays, ClipboardList, ChartPie, BookOpen, CircleHelp,
 } from "lucide-react";
-import { SignOutButton } from "@clerk/nextjs";
 import AdminGlobalSearch from "@/components/admin/admin-global-search";
 
 export default function AdminShell({
@@ -183,19 +182,11 @@ export default function AdminShell({
                       </p>
                     </div>
                   </div>
-                  {isDemoSession ? (
-                    <form action="/api/admin/demo-logout" method="post">
-                      <button type="submit" className="mt-2 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-destructive hover:bg-accent">
-                        <LogOut size={15} /> Logout
-                      </button>
-                    </form>
-                  ) : (
-                    <SignOutButton redirectUrl="/sign-in">
-                      <button type="button" className="mt-2 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-destructive hover:bg-accent">
-                        <LogOut size={15} /> Logout
-                      </button>
-                    </SignOutButton>
-                  )}
+                  <form action="/api/admin/demo-logout" method="post">
+                    <button type="submit" className="mt-2 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-destructive hover:bg-accent">
+                      <LogOut size={15} /> Logout
+                    </button>
+                  </form>
                 </div>
               )}
             </div>
