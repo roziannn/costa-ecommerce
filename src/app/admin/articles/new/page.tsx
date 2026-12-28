@@ -5,7 +5,7 @@ import { requireStorePermission } from "@/lib/auth/authorization";
 import ArticleEditor from "@/components/admin/article-editor";
 
 async function getStoreId() {
- return (await requireStorePermission("products.read")).store.id;
+ return (await requireStorePermission("articles.create")).store.id;
 }
 export default async function NewArticle({searchParams}:{searchParams:Promise<{error?:string}>}) {
  const [params,storeId]=await Promise.all([searchParams,getStoreId()]);
