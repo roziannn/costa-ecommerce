@@ -42,7 +42,7 @@ export async function saveRolePermissions(formData: FormData) {
     .where(and(eq(roles.id, roleId), eq(roles.storeId, store.id)))
     .limit(1);
   if (!role) redirect("/admin/roles?error=not-found");
-  if (role.isSystem || role.code === "store_admin") redirect("/admin/roles?error=system-role");
+  if (role.code === "store_admin") redirect("/admin/roles?error=system-role");
 
   const allowed = selected.length
     ? await db.select({ id: permissions.id }).from(permissions).where(
