@@ -2,12 +2,10 @@ import Link from "next/link";
 import { and, count, desc, eq, gte, lt, sql } from "drizzle-orm";
 import { Activity, ArrowDownRight, ArrowUpRight, Eye, Globe2, Monitor, MousePointerClick, Smartphone, Tablet, Users, CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { redirect } from "next/navigation";
-import { auth } from "@clerk/nextjs/server";
 
 import { db } from "@/db/client";
 import { analyticsEvents, stores } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
-import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { Card } from "@/components/ui/card";
 import { normalizeAdminTableCell } from "@/components/admin/admin-data-table";
 
