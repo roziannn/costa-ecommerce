@@ -19,7 +19,7 @@ const faqSchema = z.object({
 
 export async function saveHelpFaq(formData: FormData) {
   const rawId = formData.get("faqId");
-  const store = (await requireStorePermission(typeof rawId === "string" && rawId.trim() ? "articles.update" : "articles.create")).store;
+  const store = (await requireStorePermission("cms.manage")).store;
   const id = typeof rawId === "string" ? rawId.trim() : "";
   const parsed = faqSchema.safeParse({
     category: formData.get("category"),
@@ -48,7 +48,7 @@ export async function saveHelpFaq(formData: FormData) {
 }
 
 export async function deleteHelpFaq(formData: FormData) {
-  const store = (await requireStorePermission("articles.delete")).store;
+  const store = (await requireStorePermission("cms.manage")).store;
   const rawId = formData.get("faqId");
   const id = typeof rawId === "string" ? rawId.trim() : "";
   if (!z.string().uuid().safeParse(id).success) redirect("/admin/help?error=validation");
