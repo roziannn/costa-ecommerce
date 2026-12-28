@@ -19,7 +19,10 @@ Turnstile dipasang pada:
 Reset password tidak menampilkan widget karena alurnya memakai one-time token dari email. Endpoint tersebut tetap dilindungi oleh Redis rate limit dan validasi token.
 
 Implementasi:
-- Widget ditampilkan di komponen `src/components/auth/customer-auth-form.tsx`.
+- Widget ditampilkan di komponen `src/components/auth/customer-auth-form.tsx` menggunakan **explicit rendering** Cloudflare Turnstile (`render=explicit`).
+- Komponen menunggu script Turnstile siap, lalu membuat widget untuk halaman/form aktif. Saat navigasi client-side antara sign-in, sign-up, dan forgot-password, widget lama dibersihkan dan widget baru dirender dengan action halaman yang sesuai. Pengguna tidak perlu me-refresh browser.
+- Token diterima melalui callback widget dan disimpan di state komponen. Tombol submit dinonaktifkan sampai token tersedia.
+- Setelah request dikirim, widget di-reset dan token lokal dikosongkan agar token sekali pakai tidak digunakan ulang. Jika token kedaluwarsa atau verifikasi gagal, pengguna menyelesaikan CAPTCHA kembali.
 - Validasi server-side berada di `src/lib/security/turnstile.ts`.
 - Setiap route yang dilindungi memverifikasi CAPTCHA sebelum menjalankan proses autentikasi.
 - Verifikasi mencocokkan `success`, `action`, dan `hostname` dengan konfigurasi yang diizinkan.
@@ -89,7 +92,7 @@ Buka halaman sign-in, sign-up, dan forgot-password. Widget harus muncul pada ket
 4. Backend hanya melanjutkan jika `success === true`, action sesuai form, dan hostname termasuk dalam `TURNSTILE_HOSTNAMES`.
 5. Jika validasi gagal, endpoint mengembalikan HTTP 403.
 
-Token Turnstile berlaku selama 5 menit dan hanya dapat digunakan satu kali. Jika token kedaluwarsa atau sudah digunakan, pengguna perlu menyelesaikan challenge baru.
+Token Turnstile berlaku selama 5 menit dan hanya dapat digunakan satu kali. Setiap submit pada login, registrasi, dan forgot-password memerlukan token baru dengan action masing-masing; satu verifikasi tidak berlaku untuk ketiga fitur sekaligus. Saat berpindah halaman, widget dirender ulang tanpa refresh penuh. Jika token kedaluwarsa, sudah digunakan, atau submit selesai, widget di-reset sehingga pengguna perlu menyelesaikan verifikasi lagi sebelum submit berikutnya.
 
 ## 5. Checklist pengujian
 
@@ -97,6 +100,9 @@ Token Turnstile berlaku selama 5 menit dan hanya dapat digunakan satu kali. Jika
 - [ ] Hostname lokal dan/atau Preview terdaftar di widget Cloudflare.
 - [ ] `TURNSTILE_HOSTNAMES` cocok dengan hostname aktual.
 - [ ] Widget tampil pada login, registrasi, dan forgot password.
+- [ ] Berpindah login ↔ registrasi ↔ forgot password melalui navigasi aplikasi menampilkan widget tanpa refresh browser.
+- [ ] Action widget sesuai dengan form aktif (`login`, `register`, `forgot_password`).
+- [ ] Setelah submit, token lama di-reset dan submit berikutnya membutuhkan token baru.
 - [ ] Submit tanpa token ditolak dengan HTTP 403.
 - [ ] Token valid dan action yang benar diterima oleh Siteverify.
 - [ ] Token invalid/expired/reused ditolak.
@@ -109,7 +115,8 @@ Token Turnstile berlaku selama 5 menit dan hanya dapat digunakan satu kali. Jika
 
 | Gejala | Pemeriksaan |
 |---|---|
-| Widget tidak muncul | Periksa Site Key, script Cloudflare, hostname widget, dan browser console. |
+| Widget tidak muncul | Periksa Site Key, script Cloudflare, hostname widget, dan browser console. Pastikan script berhasil memuat dan callback `onReady` terpanggil. |
+| Widget tidak muncul setelah pindah halaman tanpa refresh | Pastikan explicit rendering tetap digunakan dan effect komponen membuat ulang widget ketika pathname/action berubah. |
 | Pesan konfigurasi belum tersedia | Pastikan ketiga environment variables terisi dan aplikasi sudah direstart/redeploy. |
 | HTTP 403 verifikasi gagal | Pastikan token terkirim, belum kedaluwarsa/dipakai, serta action dan hostname cocok. |
 | Berfungsi lokal tetapi gagal di Preview/Production | Tambahkan hostname deployment yang benar ke widget dan `TURNSTILE_HOSTNAMES`; periksa environment variables pada environment Vercel tersebut. |
