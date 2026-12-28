@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 
 import { db } from "@/db/client";
-import { ADMIN_MENU, buildAdminAccessSnapshot } from "@/lib/auth/admin-menu";
+import { buildAdminAccessSnapshot } from "@/lib/auth/admin-menu";
 import { permissions, rolePermissions, roles, stores, storeSettings, userRoles } from "@/db/schema";
 import {
   AuthorizationError,
