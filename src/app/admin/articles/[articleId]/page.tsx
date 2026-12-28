@@ -6,12 +6,7 @@ import { requireStorePermission } from "@/lib/auth/authorization";
 import ArticleEditor from "@/components/admin/article-editor";
 
 async function getStoreId() {
- const {userId}=await auth();
- if(userId)return (await requireStorePermission("products.read")).store.id;
- if(!(await getDemoAdminSession()))redirect("/admin-login");
- const [store]=await db.select({id:stores.id}).from(stores).where(and(eq(stores.slug,"costa-demo"),eq(stores.status,"active"))).limit(1);
- if(!store)throw new Error("Store not found.");
- return store.id;
+  return (await requireStorePermission("articles.update")).store.id;
 }
 export default async function EditArticle({params,searchParams}:{params:Promise<{articleId:string}>;searchParams:Promise<{error?:string}>}) {
  const [{articleId},query,storeId]=await Promise.all([params,searchParams,getStoreId()]);
