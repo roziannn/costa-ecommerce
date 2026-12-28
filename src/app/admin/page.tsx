@@ -102,7 +102,9 @@ function Panel({
 type DashboardSearchParams = Promise<{ startDate?: string; endDate?: string }>;
 
 export default async function AdminDashboardPage({
-  await requireAnyStorePermission(["dashboard.read", "overview.view"]); searchParams }: { searchParams: DashboardSearchParams }) {
+  searchParams,
+}: { searchParams: DashboardSearchParams }) {
+  await requireAnyStorePermission(["dashboard.read", "overview.view"]);
   const params = await searchParams;
   const dateValue = (value?: string) => {
     if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
