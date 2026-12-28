@@ -8,6 +8,7 @@ import { db } from "@/db/client";
 import { permissions, rolePermissions, roles } from "@/db/schema";
 import { requireStoreRole } from "@/lib/auth/authorization";
 import { saveRolePermissions } from "../../actions";
+import { PermissionGroup } from "./permission-group";
 
 type PageProps = {
   params: Promise<{ roleId: string }>;
@@ -47,37 +48,22 @@ export default async function RolePermissionsPage({ params, searchParams }: Page
 
   const permissionList = (
     <section className="overflow-hidden rounded-xl border border-border bg-card">
-      <div className="flex items-center justify-between border-b border-border px-4 py-3">
+      <div className="border-b border-border px-4 py-3">
         <div>
           <h2 className="text-sm font-semibold">Daftar permission</h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">{catalogue.length} permission dalam {Object.keys(grouped).length} menu</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {catalogue.length} permission dalam {Object.keys(grouped).length} menu
+          </p>
         </div>
       </div>
-      {Object.entries(grouped).map(([module, items], index) => (
-        <div key={module} className={index > 0 ? "border-t border-border" : ""}>
-          <div className="bg-muted/30 px-4 py-2.5">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{module}</h3>
-          </div>
-          <div className="divide-y divide-border/70">
-            {items.map((permission) => (
-              <label
-                key={permission.id}
-                className={`flex items-center gap-3 px-4 py-3 transition-colors ${locked ? "cursor-not-allowed opacity-70" : "cursor-pointer hover:bg-muted/30"}`}
-              >
-                <input
-                  type="checkbox"
-                  name={locked ? undefined : "permissionIds"}
-                  value={permission.id}
-                  defaultChecked={selected.has(permission.id)}
-                  disabled={locked}
-                  className="h-4 w-4 shrink-0 accent-primary"
-                />
-                <span className="min-w-0 flex-1 text-sm">{permission.name}</span>
-                <code className="hidden text-[11px] text-muted-foreground sm:block">{permission.code}</code>
-              </label>
-            ))}
-          </div>
-        </div>
+      {Object.entries(grouped).map(([module, items]) => (
+        <PermissionGroup
+          key={module}
+          module={module}
+          items={items.map(({ id, name, code }) => ({ id, name, code }))}
+          selectedIds={items.filter((item) => selected.has(item.id)).map((item) => item.id)}
+          locked={locked}
+        />
       ))}
       {catalogue.length === 0 ? (
         <p className="px-4 py-10 text-center text-sm text-muted-foreground">
