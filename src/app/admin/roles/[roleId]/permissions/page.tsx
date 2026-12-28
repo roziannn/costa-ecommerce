@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { and, asc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 
@@ -90,10 +92,10 @@ export default async function RolePermissionsPage({ params, searchParams }: Page
       <div className="flex items-center gap-3">
         <Link
           href="/admin/roles"
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-border hover:bg-accent"
+          className={buttonVariants({ variant: "outline", size: "icon", className: "text-muted-foreground" })}
           aria-label="Kembali ke daftar role"
         >
-          ←
+          <ArrowLeft size={17} />
         </Link>
         <div>
           <h1 className="text-xl font-semibold">Permission: {role.name}</h1>
