@@ -59,7 +59,7 @@ export default async function AdminLayout({
           .where(and(eq(userRoles.userId, currentUser.id), eq(userRoles.storeId, storeId), eq(roles.storeId, storeId)))
       : [];
   const access = currentUser
-    ? buildAdminAccessSnapshot(currentUser, grantedRows)
+    ? buildAdminAccessSnapshot(currentUser, grantedRows, saved.menuItems ?? [])
     : { user: null, sidebar: [], permissions: [] };
   const visibleMenuItems = access.sidebar;
 
