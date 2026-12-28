@@ -32,7 +32,7 @@ export default function AdminShell({
 }: {
   children: React.ReactNode;
   isDemoSession: boolean;
-  settings: { siteName: string; logoUrl: string; darkLogoUrl: string; primaryColor: string; sidebarColor: string; accentColor: string; menuItems: { id: string; label: string; href: string; icon?: string }[] };
+  settings: { siteName: string; logoUrl: string; darkLogoUrl: string; primaryColor: string; sidebarColor: string; accentColor: string; menuItems: { id: string; label: string; href: string; icon?: string }[] };\n  access: { user: { id: string; email: string | null; fullName: string | null } | null; sidebar: { id: string; label: string; href: string; icon: string }[]; permissions: { code: string; module: string }[] };
 }) {
   const [collapsed, setCollapsed] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
