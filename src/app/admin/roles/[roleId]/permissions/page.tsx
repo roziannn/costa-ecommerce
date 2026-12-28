@@ -37,7 +37,7 @@ export default async function RolePermissionsPage({ params, searchParams }: Page
     .where(eq(rolePermissions.roleId, role.id));
 
   const selected = new Set(assigned.map((item) => item.permissionId));
-  const locked = role.isSystem || role.code === "store_admin";
+  const locked = role.code === "store_admin";
   const grouped = catalogue.reduce<Record<string, typeof catalogue>>((result, permission) => {
     if (!result[permission.module]) result[permission.module] = [];
     result[permission.module].push(permission);
@@ -113,7 +113,7 @@ export default async function RolePermissionsPage({ params, searchParams }: Page
 
       {locked ? (
         <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm">
-          Role sistem dikunci. Daftar permission ditampilkan sebagai referensi dan tidak dapat diubah.
+          Role administrator utama dikunci agar akses admin tidak terhapus.
         </p>
       ) : null}
 
