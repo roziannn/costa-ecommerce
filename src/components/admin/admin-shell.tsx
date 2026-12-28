@@ -29,10 +29,12 @@ export default function AdminShell({
   children,
   isDemoSession,
   settings,
+  access,
 }: {
   children: React.ReactNode;
   isDemoSession: boolean;
-  settings: { siteName: string; logoUrl: string; darkLogoUrl: string; primaryColor: string; sidebarColor: string; accentColor: string; menuItems: { id: string; label: string; href: string; icon?: string }[] };\n  access: { user: { id: string; email: string | null; fullName: string | null } | null; sidebar: { id: string; label: string; href: string; icon: string }[]; permissions: { code: string; module: string }[] };
+  settings: { siteName: string; logoUrl: string; darkLogoUrl: string; primaryColor: string; sidebarColor: string; accentColor: string; menuItems: { id: string; label: string; href: string; icon?: string }[] };
+  access: { user: { id: string; email: string | null; fullName: string | null } | null; sidebar: { id: string; label: string; href: string; icon: string }[]; permissions: { code: string; module: string }[] };
 }) {
   const [collapsed, setCollapsed] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
