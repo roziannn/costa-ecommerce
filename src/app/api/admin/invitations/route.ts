@@ -9,7 +9,15 @@ import { AuthorizationError, requireStoreRole } from "@/lib/auth/authorization";
 export const runtime = "nodejs";
 const scrypt = promisify(scryptCallback);
 
-async function verifyPassword(password: string, storedHash: string) {\n  const [algorithm, salt, expectedHex] = storedHash.split("$");\n  if (algorithm !== "scrypt" || !salt || !expectedHex || !/^[a-f0-9]+$/i.test(expectedHex)) return false;\n  const expected = Buffer.from(expectedHex, "hex");\n  const actual = (await scrypt(password, salt, expected.length)) as Buffer;\n  return actual.length === expected.length && timingSafeEqual(actual, expected);\n}\n\nasync function hashPassword(password: string) {
+async function verifyPassword(password: string, storedHash: string) {
+  const [algorithm, salt, expectedHex] = storedHash.split("$");
+  if (algorithm !== "scrypt" || !salt || !expectedHex || !/^[a-f0-9]+$/i.test(expectedHex)) return false;
+  const expected = Buffer.from(expectedHex, "hex");
+  const actual = (await scrypt(password, salt, expected.length)) as Buffer;
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
+}
+
+async function hashPassword(password: string) {
   const salt = randomBytes(16).toString("hex");
   const derived = (await scrypt(password, salt, 64)) as Buffer;
   return "scrypt$" + salt + "$" + derived.toString("hex");
@@ -114,7 +122,16 @@ export async function PATCH(request: NextRequest) {
     if (!userId || !roleId || !["active", "inactive"].includes(status)) {
       return NextResponse.json({ message: "Data perubahan status tidak valid." }, { status: 422 });
     }
-    const adminPassword = String(body.adminPassword ?? "");\n    if (!adminPassword || adminPassword.length > 128) {\n      return NextResponse.json({ message: "Password admin wajib diisi." }, { status: 422 });\n    }\n    const [adminAccount] = await db.select({ passwordHash: users.passwordHash, status: users.status })\n      .from(users).where(eq(users.id, actor.id)).limit(1);\n    if (!adminAccount || adminAccount.status !== "active" || !adminAccount.passwordHash || !(await verifyPassword(adminPassword, adminAccount.passwordHash))) {\n      return NextResponse.json({ message: "Password admin tidak sesuai." }, { status: 401 });\n    }\n    if (userId === actor.id) {
+    const adminPassword = String(body.adminPassword ?? "");
+    if (!adminPassword || adminPassword.length > 128) {
+      return NextResponse.json({ message: "Password admin wajib diisi." }, { status: 422 });
+    }
+    const [adminAccount] = await db.select({ passwordHash: users.passwordHash, status: users.status })
+      .from(users).where(eq(users.id, actor.id)).limit(1);
+    if (!adminAccount || adminAccount.status !== "active" || !adminAccount.passwordHash || !(await verifyPassword(adminPassword, adminAccount.passwordHash))) {
+      return NextResponse.json({ message: "Password admin tidak sesuai." }, { status: 401 });
+    }
+    if (userId === actor.id) {
       return NextResponse.json({ message: "Kamu tidak dapat menonaktifkan akun sendiri." }, { status: 400 });
     }
     const [role] = await db.select({ id: roles.id }).from(roles)
