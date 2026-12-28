@@ -1,11 +1,9 @@
 import { and, count, desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { ArrowUpRight, Clock3, CreditCard, Mail, ShoppingBag } from "lucide-react";
-import { auth } from "@clerk/nextjs/server";
-import { redirect } from "next/navigation";
 
 import { db } from "@/db/client";
-import { orderEmailNotifications, orders, payments, stores } from "@/db/schema";
+import { orderEmailNotifications, orders, payments } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import AdminDataTable, { type AdminTableColumn } from "@/components/admin/admin-data-table";
