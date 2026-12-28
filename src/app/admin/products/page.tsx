@@ -17,13 +17,7 @@ import { Badge } from "@/components/ui/badge";
 type SearchParams = Promise<{ q?: string; status?: string; sort?: string; created?: string; updated?: string; page?: string }>;
 
 async function getStore() {
-  const { userId } = await auth();
-  if (userId) return (await requireStorePermission("products.read")).store;
-  if (!(await getDemoAdminSession())) redirect("/admin-login");
-  const [store] = await db.select({ id: stores.id, name: stores.name, slug: stores.slug }).from(stores)
-    .where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
-  if (!store) throw new Error("Store not found.");
-  return store;
+  return (await requireStorePermission("products.read")).store;
 }
 
 const money = (value: string | null) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value ?? 0));
