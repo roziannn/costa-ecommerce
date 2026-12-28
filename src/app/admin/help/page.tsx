@@ -15,7 +15,7 @@ import AdminFlashMessage from "@/components/admin/admin-flash-message";
 import { saveHelpFaq, deleteHelpFaq } from "./actions";
 
 async function getStore() {
-  return (await requireStorePermission("products.read")).store;
+  return (await requireStorePermission("articles.read")).store;
 }
 
 export default async function HelpAdminPage({ searchParams }: { searchParams: Promise<{ saved?: string; deleted?: string; error?: string }> }) {
