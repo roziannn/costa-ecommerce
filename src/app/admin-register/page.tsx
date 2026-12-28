@@ -1,0 +1,2 @@
+import AdminRegistrationForm from "@/components/auth/admin-registration-form";
+export default async function AdminRegisterPage({searchParams}:{searchParams:Promise<{token?:string}>}){const {token=""}=await searchParams;return <AdminRegistrationForm token={token}/>}
