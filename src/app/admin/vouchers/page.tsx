@@ -1,10 +1,7 @@
-import { and, desc, eq } from "drizzle-orm";
-import { redirect } from "next/navigation";
-import { auth } from "@clerk/nextjs/server";
+import { desc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { stores, vouchers } from "@/db/schema";
+import { vouchers } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
-import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { createVoucher, updateVoucher, deleteVoucher } from "./actions";
 import RupiahInput from "./rupiah-input";
 import VoucherCreateModal from "./voucher-create-modal";
