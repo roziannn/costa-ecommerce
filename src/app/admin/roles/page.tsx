@@ -28,13 +28,15 @@ export default async function RolesPage({ searchParams }: { searchParams: Promis
           <h2 className="text-sm font-semibold">Daftar role <span className="ml-1 text-muted-foreground">({rows.length})</span></h2>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-sm">
+          <table className="w-full min-w-[900px] text-left text-sm">
             <thead className="bg-muted/50 text-xs text-muted-foreground">
               <tr>
                 <th scope="col" className="px-4 py-3 font-medium">Nama role</th>
                 <th scope="col" className="px-4 py-3 font-medium">Kode</th>
                 <th scope="col" className="px-4 py-3 font-medium">Deskripsi</th>
                 <th scope="col" className="px-4 py-3 font-medium">Tipe</th>
+                <th scope="col" className="px-4 py-3 font-medium">Created by</th>
+                <th scope="col" className="px-4 py-3 font-medium">Created date</th>
                 <th scope="col" className="px-4 py-3 text-right font-medium">Aksi</th>
               </tr>
             </thead>
@@ -49,6 +51,8 @@ export default async function RolesPage({ searchParams }: { searchParams: Promis
                       ? <span className="inline-flex rounded-full bg-muted px-2 py-1 text-[10px] font-medium text-muted-foreground">System</span>
                       : <span className="text-xs text-muted-foreground">Custom</span>}
                   </td>
+                  <td className="px-4 py-3.5 text-muted-foreground">{role.createdBy || "NA"}</td>
+                  <td className="px-4 py-3.5 whitespace-nowrap text-muted-foreground">{new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(role.createdAt)}</td>
                   <td className="px-4 py-3.5 text-right">
                     <Link href={`/admin/roles/${role.id}/permissions`} aria-label={`Atur permission ${role.name}`} title="Atur permission" className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition hover:bg-accent hover:text-foreground">
                       <span aria-hidden>⚙</span>
@@ -57,7 +61,7 @@ export default async function RolesPage({ searchParams }: { searchParams: Promis
                 </tr>
               )) : (
                 <tr>
-                  <td colSpan={5} className="px-4 py-10 text-center text-sm text-muted-foreground">Belum ada role pada store ini.</td>
+                  <td colSpan={7} className="px-4 py-10 text-center text-sm text-muted-foreground">Belum ada role pada store ini.</td>
                 </tr>
               )}
             </tbody>
