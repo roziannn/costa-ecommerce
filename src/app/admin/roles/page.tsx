@@ -56,7 +56,7 @@ export default async function RolesPage({ searchParams }: { searchParams: Promis
                   <td className="px-4 py-3.5 whitespace-nowrap text-muted-foreground">{new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(role.createdAt)}</td>
                   <td className="px-4 py-3.5 text-right">
                     <div className="inline-flex items-center gap-2">
-                    {role.code !== "store_admin" && <InviteAdminModal role={{id:role.id,name:role.name,code:role.code}} />}
+                    {!["store_admin", "customer"].includes(role.code) && <InviteAdminModal role={{id:role.id,name:role.name,code:role.code}} />}
                     <Link href={`/admin/roles/${role.id}/permissions`} aria-label={`Atur permission ${role.name}`} title="Atur permission" className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition hover:bg-accent hover:text-foreground">
                       <span aria-hidden>⚙</span>
                     </Link>
