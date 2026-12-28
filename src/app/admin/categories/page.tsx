@@ -17,7 +17,9 @@ import AdminFlashMessage from "@/components/admin/admin-flash-message";
 type SearchParams = Promise<{ q?: string; page?: string; created?: string; updated?: string; error?: string }>;
 type CategoryRow = { id: string; name: string; slug: string; description: string | null; parentId: string | null; isActive: boolean; createdAt: Date; updatedAt: Date };
 
-async function getStore() {\n  return (await requireStorePermission("categories.read")).store;\n}
+async function getStore() {
+  return (await requireStorePermission("categories.read")).store;
+}
 
 export default async function CategoriesPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
