@@ -1,13 +1,10 @@
 import Link from "next/link";
 import { and, asc, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { Plus } from "lucide-react";
-import { redirect } from "next/navigation";
-import { auth } from "@clerk/nextjs/server";
 
 import { db } from "@/db/client";
-import { categories, inventories, productCategories, productDiscounts, productVariants, products, stores } from "@/db/schema";
+import { categories, inventories, productCategories, productDiscounts, productVariants, products } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
-import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import AdminDataTable, { type AdminTableColumn } from "@/components/admin/admin-data-table";
 import ProductFilters from "@/components/admin/product-filters";
 import AdminFlashMessage from "@/components/admin/admin-flash-message";
