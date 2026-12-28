@@ -8,9 +8,6 @@ import { db } from "@/db/client";
 import { helpFaqs, stores } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
 
-async function getStore() {
-  return (await requireStorePermission("products.manage")).store;
-}
 
 const faqSchema = z.object({
   category: z.string().trim().min(1, "Kategori wajib diisi.").max(120),
@@ -21,8 +18,8 @@ const faqSchema = z.object({
 });
 
 export async function saveHelpFaq(formData: FormData) {
-  const store = await getStore();
   const rawId = formData.get("faqId");
+  const store = (await requireStorePermission(typeof rawId === "string" && rawId.trim() ? "articles.update" : "articles.create")).store;
   const id = typeof rawId === "string" ? rawId.trim() : "";
   const parsed = faqSchema.safeParse({
     category: formData.get("category"),
@@ -51,7 +48,7 @@ export async function saveHelpFaq(formData: FormData) {
 }
 
 export async function deleteHelpFaq(formData: FormData) {
-  const store = await getStore();
+  const store = (await requireStorePermission("articles.delete")).store;
   const rawId = formData.get("faqId");
   const id = typeof rawId === "string" ? rawId.trim() : "";
   if (!z.string().uuid().safeParse(id).success) redirect("/admin/help?error=validation");
