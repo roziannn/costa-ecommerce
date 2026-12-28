@@ -4,6 +4,7 @@ import { db } from "@/db/client";
 import { roles } from "@/db/schema";
 import { requireStoreRole } from "@/lib/auth/authorization";
 import { CreateRoleModal } from "./create-role-modal";
+import { InviteAdminModal } from "./invite-admin-modal";
 
 export default async function RolesPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const store = (await requireStoreRole(["store_admin"])).store;
@@ -17,7 +18,7 @@ export default async function RolesPage({ searchParams }: { searchParams: Promis
           <h1 className="text-xl font-semibold tracking-tight">Roles & Permissions</h1>
           <p className="mt-1 text-xs text-muted-foreground">Atur role dan akses menu untuk setiap role admin.</p>
         </div>
-        <CreateRoleModal />
+        <div className="flex flex-wrap gap-2"><CreateRoleModal /><InviteAdminModal roles={rows.map(({id,name,code})=>({id,name,code}))} /></div>
       </div>
 
       {params.saved && <p role="status" className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm">Role berhasil dibuat.</p>}
