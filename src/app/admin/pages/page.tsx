@@ -4,7 +4,7 @@ import { Plus, FileText, ExternalLink } from "lucide-react";
 
 import { db } from "@/db/client";
 import { pages } from "@/db/schema";
-import { requireStorePermission } from "@/lib/auth/authorization";
+import { requireModulePermission } from "@/lib/auth/authorization";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -12,7 +12,7 @@ import { deletePage } from "./actions";
 import AdminFlashMessage from "@/components/admin/admin-flash-message";
 
 async function getStoreId() {
-  return (await requireStorePermission("cms.manage")).store.id;
+  return (await requireModulePermission("pages", "read")).store.id;
 }
 
 export default async function PagesPage({ searchParams }: { searchParams: Promise<{ error?: string; deleted?: string }> }) {
