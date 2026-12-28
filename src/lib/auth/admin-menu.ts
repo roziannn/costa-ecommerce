@@ -34,6 +34,29 @@ export type PermissionSnapshot = {
   module: string;
 };
 
+export function getMenuPermissionAliases(item: SavedAdminMenuItem) {
+  const route = item.href.split("?")[0].split("/").filter(Boolean).at(-1) ?? "";
+  const aliases: Record<string, string[]> = {
+    admin: ["dashboard", "overview", "store"],
+    products: ["product", "products", "catalog"],
+    categories: ["category", "categories", "catalog"],
+    orders: ["order", "orders"],
+    customers: ["customer", "customers"],
+    reviews: ["review", "reviews"],
+    vouchers: ["voucher", "vouchers", "promotion", "promotions"],
+    articles: ["article", "articles", "content", "cms"],
+    payments: ["payment", "payments"],
+    analytics: ["analytics", "report", "reports"],
+    pages: ["page", "pages", "content", "cms"],
+    backup: ["backup", "restore", "setting", "settings"],
+    roles: ["role", "roles", "permission", "permissions"],
+    settings: ["setting", "settings", "store"],
+    notifications: ["notification", "notifications", "order"],
+    help: ["help", "support"],
+  };
+  return aliases[route] ?? [route, item.id, item.label];
+}
+
 export type SavedAdminMenuItem = {
   id: string;
   label: string;
