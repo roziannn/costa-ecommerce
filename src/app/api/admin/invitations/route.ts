@@ -151,3 +151,31 @@ export async function PATCH(request: NextRequest) {
     }, { status });
   }
 }
+
+
+export async function PUT(request: NextRequest) {
+  try {
+    const { store, user: actor } = await requireStoreRole(["store_admin"]);
+    const body = await request.json() as { userId?: unknown; adminPassword?: unknown };
+    const userId = String(body.userId ?? "");
+    const adminPassword = String(body.adminPassword ?? "");
+    const roleId = request.nextUrl.searchParams.get("roleId") || "";
+    if (!userId || !roleId || !adminPassword || adminPassword.length > 128) return NextResponse.json({ message: "Data reset password dan password admin wajib diisi." }, { status: 422 });
+    if (userId === actor.id) return NextResponse.json({ message: "Gunakan pengaturan akun sendiri untuk mengganti password akunmu." }, { status: 400 });
+    const [admin] = await db.select({ passwordHash: users.passwordHash, status: users.status }).from(users).where(eq(users.id, actor.id)).limit(1);
+    if (!admin || admin.status !== "active" || !admin.passwordHash || !(await verifyPassword(adminPassword, admin.passwordHash))) return NextResponse.json({ message: "Password admin tidak sesuai." }, { status: 401 });
+    const [role] = await db.select({ id: roles.id }).from(roles).where(and(eq(roles.id, roleId), eq(roles.storeId, store.id))).limit(1);
+    if (!role) return NextResponse.json({ message: "Role tidak ditemukan." }, { status: 404 });
+    const [membership] = await db.select({ id: userRoles.id }).from(userRoles).where(and(eq(userRoles.userId, userId), eq(userRoles.roleId, roleId), eq(userRoles.storeId, store.id))).limit(1);
+    if (!membership) return NextResponse.json({ message: "User tidak ditemukan pada role ini." }, { status: 404 });
+    const temporaryPassword = randomBytes(18).toString("base64url") + "A7!";
+    const passwordHash = await hashPassword(temporaryPassword);
+    await db.update(users).set({ passwordHash, updatedAt: new Date() }).where(eq(users.id, userId));
+    return NextResponse.json({ message: "Password user berhasil direset.", temporaryPassword });
+  } catch (error) {
+    console.error("[admin-role-member-reset-password]", error);
+    const status = error instanceof AuthorizationError ? error.statusCode : 503;
+    const detail = error instanceof Error ? error.message : "Unknown error";
+    return NextResponse.json({ message: process.env.NODE_ENV === "development" ? "Reset password gagal: " + detail : "Reset password gagal." }, { status });
+  }
+}
