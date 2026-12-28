@@ -15,12 +15,7 @@ import AdminFlashMessage from "@/components/admin/admin-flash-message";
 import ArticleCategoryManager from "@/components/admin/article-category-manager";
 
 async function getStoreId() {
- const {userId}=await auth();
- if(userId)return (await requireStorePermission("products.read")).store.id;
- if(!(await getDemoAdminSession()))redirect("/admin-login");
- const [store]=await db.select({id:stores.id}).from(stores).where(and(eq(stores.slug,"costa-demo"),eq(stores.status,"active"))).limit(1);
- if(!store)throw new Error("Store not found.");
- return store.id;
+  return (await requireStorePermission("articles.read")).store.id;
 }
 export default async function ArticlesAdminPage({searchParams}:{searchParams:Promise<{saved?:string;deleted?:string;error?:string}>}) {
  const [storeId,params]=await Promise.all([getStoreId(),searchParams]);
