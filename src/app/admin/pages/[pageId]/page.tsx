@@ -1,21 +1,13 @@
 import { and, asc, eq } from "drizzle-orm";
-import { notFound, redirect } from "next/navigation";
-import { auth } from "@clerk/nextjs/server";
+import { notFound } from "next/navigation";
 
 import { db } from "@/db/client";
-import { pages, pageSections, stores } from "@/db/schema";
+import { pages, pageSections } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
-import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import PageEditor from "@/components/admin/page-editor";
 
 async function getStoreId() {
-  const { userId } = await auth();
-  if (userId) return (await requireStorePermission("products.read")).store.id;
-  if (!(await getDemoAdminSession())) redirect("/admin-login");
-  const [store] = await db.select({ id: stores.id }).from(stores)
-    .where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
-  if (!store) throw new Error("Store not found.");
-  return store.id;
+  return (await requireStorePermission("products.read")).store.id;
 }
 
 export default async function EditPage({ params, searchParams }: { params: Promise<{ pageId: string }>; searchParams: Promise<{ error?: string; saved?: string }> }) {
