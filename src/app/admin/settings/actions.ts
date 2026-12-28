@@ -1,15 +1,13 @@
 "use server";
 
-import { auth } from "@clerk/nextjs/server";
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { db } from "@/db/client";
-import { stores, storeSettings } from "@/db/schema";
+import { storeSettings } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
-import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { uploadTigrisObject } from "@/lib/storage/tigris";
 
 const menuIconValues = ["LayoutDashboard", "House", "Package", "Tags", "ShoppingCart", "Users", "CreditCard", "ChartNoAxesCombined", "Settings", "Database", "Truck", "Warehouse", "FileText", "TicketPercent", "Store", "Megaphone", "Image", "Mail", "CalendarDays", "ClipboardList", "ChartPie"] as const;
@@ -33,13 +31,9 @@ const schema = z.object({
 });
 
 async function getSettingsStore() {
-  const { userId } = await auth();
-  if (userId) return (await requireStorePermission("store.update")).store;
-  if (!(await getDemoAdminSession())) redirect("/admin-login");
-  const [store] = await db.select({ id: stores.id }).from(stores)
-    .where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
-  if (!store) throw new Error("Store not found.");
-  return store;
+  // The permission resolver handles both Clerk and native Costa admin sessions.
+  // Every settings write must be authorized by the explicit store.update grant.
+  return (await requireStorePermission("store.update")).store;
 }
 
 export async function saveAdminSettings(formData: FormData) {
