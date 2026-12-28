@@ -12,7 +12,7 @@ import { deletePage } from "./actions";
 import AdminFlashMessage from "@/components/admin/admin-flash-message";
 
 async function getStoreId() {
-  return (await requireStorePermission("articles.read")).store.id;
+  return (await requireStorePermission("cms.manage")).store.id;
 }
 
 export default async function PagesPage({ searchParams }: { searchParams: Promise<{ error?: string; deleted?: string }> }) {
