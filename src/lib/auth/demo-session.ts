@@ -6,6 +6,7 @@ import { and, eq, gt, isNull } from "drizzle-orm";
 import { cookies } from "next/headers";
 
 import { db } from "@/db/client";
+import { buildAdminAccessSnapshot } from "@/lib/auth/admin-menu";
 import {
   permissions,
   rolePermissions,
@@ -94,36 +95,44 @@ export async function getDemoAdminSession() {
   if (!rawToken) return null;
 
   const [session] = await db
-    .select({
-      sessionId: sessions.id,
-      userId: users.id,
-      email: users.email,
-      fullName: users.fullName,
-      status: users.status,
-      storeId: stores.id,
-      roleCode: roles.code,
-    })
+    .select({ userId: users.id, email: users.email, fullName: users.fullName, storeId: stores.id })
     .from(sessions)
     .innerJoin(users, eq(sessions.userId, users.id))
-    .innerJoin(userRoles, eq(userRoles.userId, users.id))
-    .innerJoin(roles, eq(userRoles.roleId, roles.id))
-    .innerJoin(rolePermissions, eq(rolePermissions.roleId, roles.id))
-    .innerJoin(permissions, eq(rolePermissions.permissionId, permissions.id))
-    .innerJoin(stores, eq(userRoles.storeId, stores.id))
+    .innerJoin(stores, eq(stores.slug, STORE_SLUG))
     .where(and(
       eq(sessions.tokenHash, sha256(rawToken)),
       isNull(sessions.revokedAt),
       gt(sessions.expiresAt, new Date()),
       eq(users.status, "active"),
-      eq(roles.storeId, stores.id),
-      eq(stores.slug, STORE_SLUG),
       eq(stores.status, "active"),
     ))
     .limit(1);
 
   if (!session || !(await hasAdminAccess(session.userId, session.storeId))) return null;
 
-  return { userId: session.userId, email: session.email, fullName: session.fullName, roleCode: session.roleCode };
+  // Rebuild from current DB grants so revoked permissions take effect immediately.
+  const grants = await db
+    .selectDistinct({ code: permissions.code, module: permissions.module })
+    .from(userRoles)
+    .innerJoin(roles, eq(userRoles.roleId, roles.id))
+    .innerJoin(rolePermissions, eq(rolePermissions.roleId, roles.id))
+    .innerJoin(permissions, eq(rolePermissions.permissionId, permissions.id))
+    .where(and(
+      eq(userRoles.userId, session.userId),
+      eq(userRoles.storeId, session.storeId),
+      eq(roles.storeId, session.storeId),
+    ));
+
+  return {
+    userId: session.userId,
+    email: session.email,
+    fullName: session.fullName,
+    roleCode: null,
+    access: buildAdminAccessSnapshot(
+      { id: session.userId, email: session.email, fullName: session.fullName },
+      grants,
+    ),
+  };
 }
 
 export async function destroyDemoAdminSession() {
