@@ -14,6 +14,7 @@ export function InviteAdminModal({ role }: { role: RoleOption }) {
   const [error, setError] = useState("");
   const [temporaryPassword, setTemporaryPassword] = useState("");
   const [members, setMembers] = useState<Member[]>([]);
+  const [statusBusyId, setStatusBusyId] = useState<string | null>(null);
 
   async function loadMembers() {
     setLoading(true);
@@ -30,6 +31,32 @@ export function InviteAdminModal({ role }: { role: RoleOption }) {
   }
 
   useEffect(() => { if (open) void loadMembers(); }, [open]);
+
+  async function toggleStatus(member: Member) {
+    const nextStatus = member.status === "Aktif" ? "inactive" : "active";
+    const confirmation = nextStatus === "inactive"
+      ? "Nonaktifkan akun ini? User tidak akan bisa login, termasuk melalui role lain."
+      : "Aktifkan kembali akun ini?";
+    if (!window.confirm(confirmation)) return;
+    setStatusBusyId(member.id);
+    setError("");
+    setMessage("");
+    try {
+      const response = await fetch("/api/admin/invitations?roleId=" + encodeURIComponent(role.id), {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: member.id, status: nextStatus }),
+      });
+      const result = await response.json() as { message?: string };
+      if (!response.ok) throw new Error(result.message || "Status user gagal diubah.");
+      setMessage(result.message || "Status user berhasil diubah.");
+      await loadMembers();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Status user gagal diubah.");
+    } finally {
+      setStatusBusyId(null);
+    }
+  }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -91,7 +118,12 @@ export function InviteAdminModal({ role }: { role: RoleOption }) {
           <div className="mb-3 flex items-center justify-between"><h3 className="text-sm font-semibold">Daftar user</h3><span className="text-xs text-muted-foreground">{members.length} user</span></div>
           {loading ? <p className="py-5 text-center text-sm text-muted-foreground">Memuat daftar user...</p> : members.length ? <ul className="divide-y divide-border rounded-lg border border-border">{members.map(member => <li key={member.id} className="flex items-center justify-between gap-3 px-3 py-3">
             <div className="min-w-0"><p className="truncate text-sm font-medium">{member.name || member.email}</p>{member.name && <p className="truncate text-xs text-muted-foreground">{member.email}</p>}</div>
-            <span className={"shrink-0 rounded-full px-2 py-1 text-[10px] font-medium " + (member.status === "Aktif" ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600")}>{member.status}</span>
+            <div className="flex shrink-0 items-center gap-2">
+              <span className={"rounded-full px-2 py-1 text-[10px] font-medium " + (member.status === "Aktif" ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600")}>{member.status}</span>
+              <button type="button" disabled={statusBusyId === member.id} onClick={() => void toggleStatus(member)} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-medium transition hover:bg-accent disabled:opacity-50">
+                {statusBusyId === member.id ? "..." : member.status === "Aktif" ? "Nonaktifkan" : "Aktifkan"}
+              </button>
+            </div>
           </li>)}</ul> : <p className="rounded-lg border border-dashed border-border px-3 py-6 text-center text-sm text-muted-foreground">Belum ada user untuk role ini.</p>}
         </div>
       </section>
