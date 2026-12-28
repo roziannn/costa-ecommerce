@@ -14,7 +14,9 @@ export function InviteAdminModal({ role, adminEmail }: { role: RoleOption; admin
   const [error, setError] = useState("");
   const [temporaryPassword, setTemporaryPassword] = useState("");
   const [members, setMembers] = useState<Member[]>([]);
-  const [statusBusyId, setStatusBusyId] = useState<string | null>(null);\n  const [confirmMember, setConfirmMember] = useState<Member | null>(null);\n  const [adminPassword, setAdminPassword] = useState("");
+  const [statusBusyId, setStatusBusyId] = useState<string | null>(null);
+  const [confirmMember, setConfirmMember] = useState<Member | null>(null);
+  const [adminPassword, setAdminPassword] = useState("");
 
   async function loadMembers() {
     setLoading(true);
@@ -33,11 +35,15 @@ export function InviteAdminModal({ role, adminEmail }: { role: RoleOption; admin
   useEffect(() => { if (open) void loadMembers(); }, [open]);
 
   async function toggleStatus(member: Member) {
+    setConfirmMember(member);
+    setAdminPassword("");
+    setError("");
+  }
+
+  async function confirmToggleStatus() {
+    if (!confirmMember) return;
+    const member = confirmMember;
     const nextStatus = member.status === "Aktif" ? "inactive" : "active";
-    const confirmation = nextStatus === "inactive"
-      ? "Nonaktifkan akun ini? User tidak akan bisa login, termasuk melalui role lain."
-      : "Aktifkan kembali akun ini?";
-    if (!window.confirm(confirmation)) return;
     setStatusBusyId(member.id);
     setError("");
     setMessage("");
@@ -50,6 +56,8 @@ export function InviteAdminModal({ role, adminEmail }: { role: RoleOption; admin
       const result = await response.json() as { message?: string };
       if (!response.ok) throw new Error(result.message || "Status user gagal diubah.");
       setMessage(result.message || "Status user berhasil diubah.");
+      setConfirmMember(null);
+      setAdminPassword("");
       await loadMembers();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Status user gagal diubah.");
@@ -108,7 +116,8 @@ export function InviteAdminModal({ role, adminEmail }: { role: RoleOption; admin
         </div>
       </section>
     </div>}
-\n    {open && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4" onMouseDown={e => { if (e.target === e.currentTarget) setOpen(false); }}>
+
+    {open && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4" onMouseDown={e => { if (e.target === e.currentTarget) setOpen(false); }}>
       <section role="dialog" aria-modal="true" aria-labelledby="invite-admin-title" className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-border bg-card p-5 shadow-xl">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1 text-left">
