@@ -1,6 +1,5 @@
 "use server";
 
-import { auth } from "@clerk/nextjs/server";
 import { and, eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -18,7 +17,6 @@ import {
   stores,
 } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
-import { getDemoAdminSession } from "@/lib/auth/demo-session";
 
 const variantsSchema = z.array(z.object({
   id: z.string().uuid().optional(),
@@ -56,14 +54,7 @@ const productSchema = z.object({
 });
 
 async function getAuthorizedStore() {
-  const { userId } = await auth();
-  if (userId) return (await requireStorePermission("products.manage")).store;
-  const demoSession = await getDemoAdminSession();
-  if (!demoSession) redirect("/admin-login");
-  const [store] = await db.select({ id: stores.id, name: stores.name, slug: stores.slug }).from(stores)
-    .where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
-  if (!store) throw new Error("Store not found or inactive.");
-  return store;
+  return (await requireStorePermission("products.manage")).store;
 }
 
 function slugify(value: string) {
