@@ -1,13 +1,11 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { and, eq } from "drizzle-orm";
-import { notFound, redirect } from "next/navigation";
-import { auth } from "@clerk/nextjs/server";
+import { notFound } from "next/navigation";
 
 import { db } from "@/db/client";
-import { categories, inventories, productCategories, productDiscounts, productImages, productVariants, products, stores } from "@/db/schema";
+import { categories, inventories, productCategories, productDiscounts, productImages, productVariants, products } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
-import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { updateProductForm } from "../../actions";
 import DiscountFields from "@/components/admin/discount-fields";
 import ProductImageManager from "@/components/admin/product-image-manager";
@@ -21,14 +19,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
 async function getStoreId() {
-  const { userId } = await auth();
-  if (userId) return (await requireStorePermission("products.manage")).store.id;
-  const session = await getDemoAdminSession();
-  if (!session) redirect("/admin-login");
-  const [store] = await db.select({ id: stores.id }).from(stores)
-    .where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
-  if (!store) throw new Error("Store not found.");
-  return store.id;
+  return (await requireStorePermission("products.manage")).store.id;
 }
 
 const fieldClass = "mt-2 h-10 rounded-md";
