@@ -120,8 +120,16 @@ export function InviteAdminModal({ role }: { role: RoleOption }) {
             <div className="min-w-0"><p className="truncate text-sm font-medium">{member.name || member.email}</p>{member.name && <p className="truncate text-xs text-muted-foreground">{member.email}</p>}</div>
             <div className="flex shrink-0 items-center gap-2">
               <span className={"rounded-full px-2 py-1 text-[10px] font-medium " + (member.status === "Aktif" ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600")}>{member.status}</span>
-              <button type="button" disabled={statusBusyId === member.id} onClick={() => void toggleStatus(member)} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-medium transition hover:bg-accent disabled:opacity-50">
-                {statusBusyId === member.id ? "..." : member.status === "Aktif" ? "Nonaktifkan" : "Aktifkan"}
+              <button
+                type="button"
+                role="switch"
+                aria-checked={member.status === "Aktif"}
+                aria-label={(member.status === "Aktif" ? "Nonaktifkan " : "Aktifkan ") + (member.name || member.email)}
+                disabled={statusBusyId === member.id}
+                onClick={() => void toggleStatus(member)}
+                className={"relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60 " + (member.status === "Aktif" ? "bg-emerald-500" : "bg-muted-foreground/30")}
+              >
+                <span className={"inline-block h-5 w-5 rounded-full bg-white shadow-sm transition-transform " + (member.status === "Aktif" ? "translate-x-[22px]" : "translate-x-0.5")} />
               </button>
             </div>
           </li>)}</ul> : <p className="rounded-lg border border-dashed border-border px-3 py-6 text-center text-sm text-muted-foreground">Belum ada user untuk role ini.</p>}
