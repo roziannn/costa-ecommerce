@@ -101,6 +101,7 @@ export async function getDemoAdminSession() {
       fullName: users.fullName,
       status: users.status,
       storeId: stores.id,
+      roleCode: roles.code,
     })
     .from(sessions)
     .innerJoin(users, eq(sessions.userId, users.id))
@@ -122,7 +123,7 @@ export async function getDemoAdminSession() {
 
   if (!session || !(await hasAdminAccess(session.userId, session.storeId))) return null;
 
-  return { userId: session.userId, email: session.email, fullName: session.fullName };
+  return { userId: session.userId, email: session.email, fullName: session.fullName, roleCode: session.roleCode };
 }
 
 export async function destroyDemoAdminSession() {
