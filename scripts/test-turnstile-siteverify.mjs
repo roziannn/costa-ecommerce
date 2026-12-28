@@ -38,6 +38,8 @@ const tokens = {
   register: process.env.TURNSTILE_TEST_TOKEN_REGISTER?.trim(),
   forgot: process.env.TURNSTILE_TEST_TOKEN_FORGOT?.trim(),
   expired: process.env.TURNSTILE_TEST_TOKEN_EXPIRED?.trim(),
+  actionMismatch: process.env.TURNSTILE_TEST_TOKEN_ACTION_MISMATCH?.trim(),
+  replay: process.env.TURNSTILE_TEST_TOKEN_REPLAY?.trim(),
 };
 
 if (!secret) {
@@ -117,6 +119,22 @@ async function run() {
     }
   }
 
+  // Action mismatch: a login-action token must not be accepted as register.
+  if (tokens.actionMismatch) {
+    try {
+      const result = await siteverify(tokens.actionMismatch);
+      record(
+        "Login token is distinguishable from register action",
+        result.success === true && result.action === "login" && result.action !== "register",
+        `success=${result.success}, actual action=${result.action || "missing"}, expected for this negative check=register`,
+      );
+    } catch (error) {
+      record("Login token is distinguishable from register action", false, error.message);
+    }
+  } else {
+    console.log("SKIP  Action mismatch check — set TURNSTILE_TEST_TOKEN_ACTION_MISMATCH from the login widget");
+  }
+
   // An expired token must be rejected. This check is optional because obtaining
   // an expired token requires waiting until the token's lifetime has elapsed.
   if (tokens.expired) {
@@ -136,7 +154,7 @@ async function run() {
 
   // Reuse test uses a fresh dedicated token. First verification consumes it;
   // the second verification must be rejected as a duplicate.
-  const replayToken = tokens.register;
+  const replayToken = tokens.replay;
   if (replayToken) {
     try {
       const first = await siteverify(replayToken);
@@ -150,7 +168,7 @@ async function run() {
       record("Reused token is rejected on second verification", false, error.message);
     }
   } else {
-    console.log("SKIP  Reused token is rejected — provide TURNSTILE_TEST_TOKEN_REGISTER");
+    console.log("SKIP  Reused token is rejected — set TURNSTILE_TEST_TOKEN_REPLAY with a fresh token used only for this check");
   }
 
   console.log("\nSummary");
