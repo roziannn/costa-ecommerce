@@ -1,6 +1,6 @@
 "use server";
 
-import { and, asc, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db/client";
@@ -41,12 +41,12 @@ export async function saveRolePermissions(formData: FormData) {
     .from(roles)
     .where(and(eq(roles.id, roleId), eq(roles.storeId, store.id)))
     .limit(1);
-  if (!role) redirect("/admin/roles?error=not-found");
+  if (!role) redirect("/admin/roles?error=not-found");\n  if (role.isSystem) redirect("/admin/roles?error=system-role");
 
   const allowed = selected.length
     ? await db.select({ id: permissions.id }).from(permissions).where(
         // Permission IDs are resolved against the catalogue below.
-        (await import("drizzle-orm")).inArray(permissions.id, selected),
+        inArray(permissions.id, selected),
       )
     : [];
   if (allowed.length !== selected.length) redirect("/admin/roles?error=invalid-permission");
