@@ -7,7 +7,7 @@ import { requireStorePermission } from "@/lib/auth/authorization";
 import PageEditor from "@/components/admin/page-editor";
 
 async function getStoreId() {
-  return (await requireStorePermission("products.read")).store.id;
+  return (await requireStorePermission("articles.update")).store.id;
 }
 
 export default async function EditPage({ params, searchParams }: { params: Promise<{ pageId: string }>; searchParams: Promise<{ error?: string; saved?: string }> }) {
