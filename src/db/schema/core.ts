@@ -102,6 +102,7 @@ export const roles = pgTable("CORE_Roles", {
   code: varchar("code", { length: 80 }).notNull(),
   name: varchar("name", { length: 120 }).notNull(),
   description: text("description"),
+  createdBy: varchar("created_by", { length: 255 }),
   isSystem: boolean("is_system").default(false).notNull(),
   ...timestamps,
 }, (t) => [
