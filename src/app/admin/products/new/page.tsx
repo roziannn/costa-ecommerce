@@ -1,13 +1,10 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { and, eq } from "drizzle-orm";
-import { redirect } from "next/navigation";
-import { auth } from "@clerk/nextjs/server";
 
 import { db } from "@/db/client";
-import { categories, stores } from "@/db/schema";
+import { categories } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
-import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import ProductCreateFlow, { ProductCreateSubmitButton } from "@/components/admin/product-create-flow";
 import DiscountFields from "@/components/admin/discount-fields";
 import ProductImageManager from "@/components/admin/product-image-manager";
@@ -22,17 +19,7 @@ import { Card } from "@/components/ui/card";
 type SearchParams = Promise<{ error?: string }>;
 
 async function getStoreId() {
-  const { userId } = await auth();
-  if (userId) {
-    const context = await requireStorePermission("products.manage");
-    return context.store.id;
-  }
-  const demoSession = await getDemoAdminSession();
-  if (!demoSession) redirect("/admin-login");
-  const [store] = await db.select({ id: stores.id }).from(stores)
-    .where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
-  if (!store) throw new Error("Store not found.");
-  return store.id;
+  return (await requireStorePermission("products.manage")).store.id;
 }
 
 const fieldClass = "mt-2 h-10 rounded-md";
