@@ -94,7 +94,81 @@ Buka halaman sign-in, sign-up, dan forgot-password. Widget harus muncul pada ket
 
 Token Turnstile berlaku selama 5 menit dan hanya dapat digunakan satu kali. Setiap submit pada login, registrasi, dan forgot-password memerlukan token baru dengan action masing-masing; satu verifikasi tidak berlaku untuk ketiga fitur sekaligus. Saat berpindah halaman, widget dirender ulang tanpa refresh penuh. Jika token kedaluwarsa, sudah digunakan, atau submit selesai, widget di-reset sehingga pengguna perlu menyelesaikan verifikasi lagi sebelum submit berikutnya.
 
-## 5. Checklist pengujian
+
+
+## 5. Pengujian otomatis
+
+Dua script tersedia di folder `scripts/`:
+
+### A. API smoke test Costa
+
+File: `scripts/test-turnstile.mjs`
+
+Jalankan aplikasi lokal di terminal pertama:
+
+```powershell
+pnpm dev
+```
+
+Di terminal kedua:
+
+```powershell
+$env:BASE_URL="http://localhost:3000"
+node scripts/test-turnstile.mjs
+```
+
+Script mengirim request tanpa `captchaToken` ke endpoint login, register, dan forgot-password. Ketiganya diharapkan mengembalikan HTTP 403. Request ditolak sebelum proses autentikasi, pembuatan akun, atau pengiriman email dijalankan.
+
+### B. Siteverify integration test
+
+File: `scripts/test-turnstile-siteverify.mjs`
+
+Script ini menghubungi Cloudflare Siteverify secara langsung, bukan endpoint bisnis Costa. Jalankan:
+
+```powershell
+node scripts/test-turnstile-siteverify.mjs
+```
+
+Token pengujian dimasukkan sebagai environment variable pada terminal PowerShell yang sama. Gunakan token baru yang diambil dari widget dengan key dan hostname yang sesuai:
+
+```powershell
+$env:TURNSTILE_TEST_TOKEN_LOGIN = "token-login"
+$env:TURNSTILE_TEST_TOKEN_REGISTER = "token-register"
+$env:TURNSTILE_TEST_TOKEN_FORGOT = "token-forgot-password"
+$env:TURNSTILE_TEST_TOKEN_ACTION_MISMATCH = "token-login-tambahan"
+$env:TURNSTILE_TEST_TOKEN_REPLAY = "token-khusus-replay"
+$env:TURNSTILE_TEST_TOKEN_EXPIRED = "token-yang-sudah-kedaluwarsa"
+```
+
+Jangan menaruh token atau secret key di repository, file yang di-commit, screenshot, atau chat. Hindari menampilkan isi token saat memeriksa environment variable. Contoh pemeriksaan aman:
+
+```powershell
+if ([string]::IsNullOrWhiteSpace($env:TURNSTILE_TEST_TOKEN_LOGIN)) {
+  "TOKEN KOSONG"
+} else {
+  "TOKEN TERISI: $($env:TURNSTILE_TEST_TOKEN_LOGIN.Length) karakter"
+}
+```
+
+Catatan:
+- Setiap token hanya boleh diverifikasi satu kali. Untuk tes replay, script sengaja mengirim token yang sama dua kali; verifikasi pertama harus berhasil dan kedua harus ditolak.
+- Untuk tes expired, ambil token baru lalu tunggu sampai melewati masa berlaku sebelum menjalankan script.
+- Tes fake token harus menghasilkan `success=false`; ini adalah PASS karena token palsu memang harus ditolak.
+- Tes action/hostname valid harus memakai key Cloudflare asli untuk hostname yang diuji. Test credentials Cloudflare khusus dapat mengembalikan `success=true` dengan `action` kosong dan hostname `example.com`; hasil tersebut tidak membuktikan pemeriksaan action/hostname aplikasi.
+- Tes action mismatch pada script memeriksa action yang dikembalikan Siteverify terhadap action yang diharapkan. Itu bukan pengganti pengujian end-to-end pada route Costa.
+- Baris `SKIP` berarti token terkait belum diberikan dan skenario tersebut belum diuji; jangan dihitung sebagai PASS.
+
+### Hasil pengujian yang sudah dilakukan
+
+Pengujian yang telah dilaporkan:
+- API smoke test: 3/3 PASS — login, register, dan forgot-password menolak request tanpa token dengan HTTP 403.
+- Siteverify: fake token ditolak (PASS).
+- Siteverify: token login dari widget dengan key asli berhasil diverifikasi dengan `success=true`, `action=login`, dan `hostname=localhost` (PASS).
+
+Register, forgot-password, expired, replay, dan action mismatch masih perlu diuji jika ingin menyatakan semua skenario tersebut telah terverifikasi.
+
+
+## 6. Checklist pengujian
 
 - [ ] Site Key dan Secret Key development terpasang.
 - [ ] Hostname lokal dan/atau Preview terdaftar di widget Cloudflare.
@@ -111,7 +185,7 @@ Token Turnstile berlaku selama 5 menit dan hanya dapat digunakan satu kali. Seti
 - [ ] Production memakai key production, bukan test key.
 - [ ] Secret Key tidak muncul di browser, log, atau repository.
 
-## 6. Troubleshooting
+## 7. Troubleshooting
 
 | Gejala | Pemeriksaan |
 |---|---|
@@ -122,7 +196,7 @@ Token Turnstile berlaku selama 5 menit dan hanya dapat digunakan satu kali. Seti
 | Berfungsi lokal tetapi gagal di Preview/Production | Tambahkan hostname deployment yang benar ke widget dan `TURNSTILE_HOSTNAMES`; periksa environment variables pada environment Vercel tersebut. |
 | Setelah submit selalu gagal | Periksa log server untuk error Siteverify tanpa mencatat secret key atau token. |
 
-## 7. Catatan keamanan dan operasional
+## 8. Catatan keamanan dan operasional
 
 - Turnstile dapat digunakan tanpa memindahkan DNS atau meng-host website di Cloudflare.
 - Jangan pernah menerima hasil verifikasi dari browser sebagai bukti; backend wajib memanggil Siteverify.
