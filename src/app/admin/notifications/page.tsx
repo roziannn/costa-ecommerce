@@ -26,14 +26,7 @@ type SearchParams = Promise<{ page?: string }>;
 const PAGE_SIZE = 10;
 
 async function getStoreId() {
-  const demoSession = await getDemoAdminSession();
-  const { userId } = demoSession ? { userId: null } : await auth();
-  if (userId) return (await requireStorePermission("payments.manage")).store.id;
-  if (!demoSession) redirect("/admin-login");
-  const [store] = await db.select({ id: stores.id }).from(stores)
-    .where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
-  if (!store) throw new Error("Store not found.");
-  return store.id;
+  return (await requireStorePermission("notifications.read")).store.id;
 }
 
 const dateTime = (value: Date) =>
