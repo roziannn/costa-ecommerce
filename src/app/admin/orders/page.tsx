@@ -51,13 +51,7 @@ function statusVariant(status: string): "success" | "warning" | "destructive" | 
 }
 
 async function getStoreId() {
-  const { userId } = await auth();
-  if (userId) return (await requireStorePermission("payments.manage")).store.id;
-  if (!(await getDemoAdminSession())) redirect("/admin-login");
-  const [store] = await db.select({ id: stores.id }).from(stores)
-    .where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
-  if (!store) throw new Error("Store not found.");
-  return store.id;
+  return (await requireStorePermission("orders.read")).store.id;
 }
 
 export default async function OrdersPage({ searchParams }: { searchParams: SearchParams }) {
