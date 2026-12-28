@@ -2,12 +2,12 @@ import Link from "next/link";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { roles } from "@/db/schema";
-import { requireStoreRole } from "@/lib/auth/authorization";
+import { requireAnyStorePermission } from "@/lib/auth/authorization";
 import { CreateRoleModal } from "./create-role-modal";
 import { InviteAdminModal } from "./invite-admin-modal";
 
 export default async function RolesPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
-  const { store, user } = await requireStoreRole(["store_admin"]);
+  const { store, user } = await requireAnyStorePermission(["roles.read", "roles.view"]);
   const rows = await db.select().from(roles).where(eq(roles.storeId, store.id)).orderBy(asc(roles.name));
   const params = await searchParams;
 
