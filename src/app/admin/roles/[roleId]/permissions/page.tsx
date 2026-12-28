@@ -5,7 +5,8 @@ import { and, asc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 
 import { db } from "@/db/client";
-import { permissions, rolePermissions, roles } from "@/db/schema";
+import { permissions, rolePermissions, roles, storeSettings } from "@/db/schema";
+import { getMenuPermissionAliases, normalizePermissionKey, type SavedAdminMenuItem } from "@/lib/auth/admin-menu";
 import { requireStorePermission } from "@/lib/auth/authorization";
 import { saveRolePermissions } from "../../actions";
 import { PermissionGroup } from "./permission-group";
@@ -39,11 +40,26 @@ export default async function RolePermissionsPage({ params, searchParams }: Page
 
   const selected = new Set(assigned.map((item) => item.permissionId));
   const locked = role.code === "store_admin";
-  const grouped = catalogue.reduce<Record<string, typeof catalogue>>((result, permission) => {
-    if (!result[permission.module]) result[permission.module] = [];
-    result[permission.module].push(permission);
-    return result;
-  }, {});
+  const assignedToMenu = new Set<string>();
+  const menuGroups = menuItems.map((menu) => {
+    const aliases = getMenuPermissionAliases(menu);
+    const normalizedAliases = aliases.map(normalizePermissionKey);
+    const items = catalogue.filter((permission) => {
+      const module = normalizePermissionKey(permission.module);
+      const code = permission.code.toLowerCase();
+      const matches = normalizedAliases.some((alias, index) =>
+        module === alias ||
+        code.startsWith(aliases[index].toLowerCase() + ".") ||
+        code.startsWith(aliases[index].toLowerCase() + "_") ||
+        code === aliases[index].toLowerCase()
+      );
+      if (matches) assignedToMenu.add(permission.id);
+      return matches;
+    });
+    return { id: menu.id, label: menu.label, items };
+  }).filter((group) => group.items.length > 0);
+  const remainingPermissions = catalogue.filter((permission) => !assignedToMenu.has(permission.id));
+  const groupedCount = menuGroups.length + (remainingPermissions.length ? 1 : 0);
   const query = await searchParams;
 
   const permissionList = (
@@ -52,19 +68,27 @@ export default async function RolePermissionsPage({ params, searchParams }: Page
         <div>
           <h2 className="text-sm font-semibold">Daftar permission</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {catalogue.length} permission dalam {Object.keys(grouped).length} menu
+            {catalogue.length} permission dalam {groupedCount} menu
           </p>
         </div>
       </div>
-      {Object.entries(grouped).map(([module, items]) => (
+      {menuGroups.map(({ id, label, items }) => (
         <PermissionGroup
-          key={module}
-          module={module}
+          key={id}
+          module={label}
           items={items.map(({ id, name, code }) => ({ id, name, code }))}
           selectedIds={items.filter((item) => selected.has(item.id)).map((item) => item.id)}
           locked={locked}
         />
       ))}
+      {remainingPermissions.length > 0 ? (
+        <PermissionGroup
+          module="Other permissions"
+          items={remainingPermissions.map(({ id, name, code }) => ({ id, name, code }))}
+          selectedIds={remainingPermissions.filter((item) => selected.has(item.id)).map((item) => item.id)}
+          locked={locked}
+        />
+      ) : null}
       {catalogue.length === 0 ? (
         <p className="px-4 py-10 text-center text-sm text-muted-foreground">
           Katalog permission masih kosong. Jalankan migration RBAC terlebih dahulu.
