@@ -5,6 +5,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 
 import { db } from "@/db/client";
+import { ensureMenuCrudPermissions } from "@/lib/auth/admin-permissions";
 import { permissions, rolePermissions, roles, storeSettings } from "@/db/schema";
 import { getMenuPermissionAliases, normalizePermissionKey, type SavedAdminMenuItem } from "@/lib/auth/admin-menu";
 import { requireStorePermission } from "@/lib/auth/authorization";
@@ -35,6 +36,8 @@ export default async function RolePermissionsPage({ params, searchParams }: Page
     .limit(1);
   const savedSettings = (preference?.settingValue ?? {}) as { menuItems?: SavedAdminMenuItem[] };
   const menuItems = savedSettings.menuItems ?? [];
+
+  await ensureMenuCrudPermissions(menuItems);
 
   const catalogue = await db
     .select()
