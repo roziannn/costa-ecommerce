@@ -12,12 +12,7 @@ import { Card } from "@/components/ui/card";
 import { normalizeAdminTableCell } from "@/components/admin/admin-data-table";
 
 async function getStore() {
-  const { userId } = await auth();
-  if (userId) return (await requireStorePermission("store.read")).store;
-  if (!(await getDemoAdminSession())) redirect("/admin-login");
-  const [store] = await db.select().from(stores).where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
-  if (!store) throw new Error("Store not found.");
-  return store;
+  return (await requireStorePermission("analytics.read")).store;
 }
 
 const number = (value: number) => new Intl.NumberFormat("id-ID").format(value);
