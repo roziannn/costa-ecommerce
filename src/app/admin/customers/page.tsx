@@ -1,12 +1,10 @@
 import { and, count, desc, eq, ilike, or } from "drizzle-orm";
 import { Search } from "lucide-react";
 import { redirect } from "next/navigation";
-import { auth } from "@clerk/nextjs/server";
 
 import { db } from "@/db/client";
 import { roles, stores, userRoles, users } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
-import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import AdminDataTable, { type AdminTableColumn } from "@/components/admin/admin-data-table";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
