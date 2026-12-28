@@ -5,10 +5,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db/client";
 import { permissions, rolePermissions, roles } from "@/db/schema";
-import { requireStoreRole } from "@/lib/auth/authorization";
+import { requireStorePermission } from "@/lib/auth/authorization";
 
 async function getAccessStore() {
-  return requireStoreRole(["store_admin"]);
+  return requireStorePermission("roles.update");
 }
 
 export async function createRole(formData: FormData) {
