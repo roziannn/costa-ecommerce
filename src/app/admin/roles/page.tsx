@@ -18,7 +18,7 @@ export default async function RolesPage({ searchParams }: { searchParams: Promis
           <h1 className="text-xl font-semibold tracking-tight">Roles & Permissions</h1>
           <p className="mt-1 text-xs text-muted-foreground">Atur role dan akses menu untuk setiap role admin.</p>
         </div>
-        <div className="flex flex-wrap gap-2"><CreateRoleModal /><InviteAdminModal roles={rows.map(({id,name,code})=>({id,name,code}))} /></div>
+        <div className="flex flex-wrap gap-2"><CreateRoleModal /></div>
       </div>
 
       {params.saved && <p role="status" className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm">Role berhasil dibuat.</p>}
@@ -55,9 +55,12 @@ export default async function RolesPage({ searchParams }: { searchParams: Promis
                   <td className="px-4 py-3.5 text-muted-foreground">{role.createdBy || "NA"}</td>
                   <td className="px-4 py-3.5 whitespace-nowrap text-muted-foreground">{new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(role.createdAt)}</td>
                   <td className="px-4 py-3.5 text-right">
+                    <div className="inline-flex items-center gap-2">
+                    {role.code !== "store_admin" && <InviteAdminModal role={{id:role.id,name:role.name,code:role.code}} />}
                     <Link href={`/admin/roles/${role.id}/permissions`} aria-label={`Atur permission ${role.name}`} title="Atur permission" className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition hover:bg-accent hover:text-foreground">
                       <span aria-hidden>⚙</span>
                     </Link>
+                    </div>
                   </td>
                 </tr>
               )) : (
