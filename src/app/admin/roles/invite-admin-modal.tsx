@@ -18,6 +18,11 @@ export function InviteAdminModal({ role, adminEmail }: { role: RoleOption; admin
   const [confirmMember, setConfirmMember] = useState<Member | null>(null);
   const [adminPassword, setAdminPassword] = useState("");
   const [statusError, setStatusError] = useState("");
+  const [resetMember, setResetMember] = useState<Member | null>(null);
+  const [resetAdminPassword, setResetAdminPassword] = useState("");
+  const [resetError, setResetError] = useState("");
+  const [resetBusy, setResetBusy] = useState(false);
+  const [resetTemporaryPassword, setResetTemporaryPassword] = useState("");
 
   async function loadMembers() {
     setLoading(true);
@@ -67,6 +72,26 @@ export function InviteAdminModal({ role, adminEmail }: { role: RoleOption; admin
     }
   }
 
+  async function confirmResetPassword() {
+    if (!resetMember) return;
+    setResetBusy(true);
+    setResetError("");
+    try {
+      const response = await fetch("/api/admin/invitations?roleId=" + encodeURIComponent(role.id), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: resetMember.id, adminPassword: resetAdminPassword }),
+      });
+      const result = await response.json() as { message?: string; temporaryPassword?: string };
+      if (!response.ok) throw new Error(result.message || "Reset password gagal.");
+      setResetTemporaryPassword(result.temporaryPassword || "");
+      setResetAdminPassword("");
+    } catch (cause) {
+      setResetError(cause instanceof Error ? cause.message : "Reset password gagal.");
+    } finally {
+      setResetBusy(false);
+    }
+  }
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
@@ -94,6 +119,20 @@ export function InviteAdminModal({ role, adminEmail }: { role: RoleOption; admin
   return <>
     <button type="button" onClick={() => { setOpen(true); setMessage(""); setError(""); setTemporaryPassword(""); }} aria-label={"Tambah user ke role " + role.name} title="Tambah user" className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border text-base text-muted-foreground transition hover:bg-accent hover:text-foreground"><span aria-hidden>＋</span></button>
 
+    {resetMember && <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/50 p-4">
+      <section role="dialog" aria-modal="true" aria-labelledby="reset-password-title" className="w-full max-w-md rounded-xl border border-border bg-card p-5 text-left shadow-xl">
+        <div className="flex items-start justify-between gap-3">
+          <div><h3 id="reset-password-title" className="text-left text-base font-semibold">Reset password user</h3><p className="mt-1 text-left text-sm text-muted-foreground">Password akun <strong className="font-semibold text-foreground">{resetMember.email}</strong> akan diganti dengan password sementara yang baru.</p></div>
+          <button type="button" onClick={() => { setResetMember(null); setResetAdminPassword(""); setResetError(""); setResetTemporaryPassword(""); }} className="rounded-md px-2 py-1 text-muted-foreground hover:bg-accent" aria-label="Tutup">✕</button>
+        </div>
+        {resetError && <p role="alert" className="mt-4 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-left text-sm text-destructive">{resetError}</p>}
+        {resetTemporaryPassword ? <div className="mt-4 rounded-lg border border-border bg-muted/40 p-3"><p className="text-sm font-semibold">Password sementara baru</p><div className="mt-2 flex items-center gap-2"><code className="min-w-0 flex-1 break-all text-sm">{resetTemporaryPassword}</code><button type="button" onClick={() => void navigator.clipboard.writeText(resetTemporaryPassword)} className="rounded-md border border-border px-3 py-1.5 text-xs hover:bg-accent">Salin</button></div><p className="mt-2 text-xs text-muted-foreground">Simpan dan berikan password ini secara aman. Password hanya ditampilkan sekali.</p></div> : <div className="mt-4 space-y-3">
+          <label className="block space-y-1.5 text-left text-sm font-medium">Email admin yang sedang login<input value={adminEmail} readOnly className="h-10 w-full rounded-lg border border-input bg-muted px-3 text-sm font-normal text-muted-foreground" /></label>
+          <label className="block space-y-1.5 text-left text-sm font-medium">Konfirmasi password admin<input type="password" autoComplete="current-password" value={resetAdminPassword} onChange={event => setResetAdminPassword(event.target.value)} placeholder="Masukkan password admin" className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring" /></label>
+        </div>}
+        <div className="mt-5 flex justify-start gap-2"><button type="button" onClick={() => { setResetMember(null); setResetAdminPassword(""); setResetError(""); setResetTemporaryPassword(""); }} className="h-9 rounded-lg border border-border px-4 text-sm hover:bg-accent">{resetTemporaryPassword ? "Tutup" : "Batal"}</button>{!resetTemporaryPassword && <button type="button" disabled={!resetAdminPassword || resetBusy} onClick={() => void confirmResetPassword()} className="h-9 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50">{resetBusy ? "Memproses..." : "Reset password"}</button>}</div>
+      </section>
+    </div>}
     {confirmMember && <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-4">
       <section role="dialog" aria-modal="true" aria-labelledby="confirm-status-title" className="w-full max-w-md rounded-xl border border-border bg-card p-5 text-left shadow-xl">
         <div className="flex items-start justify-between gap-3">
@@ -155,6 +194,7 @@ export function InviteAdminModal({ role, adminEmail }: { role: RoleOption; admin
             <div className="min-w-0"><p className="truncate text-sm font-medium">{member.name || member.email}</p>{member.name && <p className="truncate text-xs text-muted-foreground">{member.email}</p>}</div>
             <div className="flex shrink-0 items-center gap-2">
               <span className={"rounded-full px-2 py-1 text-[10px] font-medium " + (member.status === "Aktif" ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600")}>{member.status}</span>
+              <button type="button" title="Reset password" aria-label={"Reset password " + (member.name || member.email)} onClick={() => { setResetMember(member); setResetAdminPassword(""); setResetError(""); setResetTemporaryPassword(""); }} className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition hover:bg-accent hover:text-foreground"><span aria-hidden>↻</span></button>
               <button
                 type="button"
                 role="switch"
