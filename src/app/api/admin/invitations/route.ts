@@ -1,13 +1,36 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHash, randomBytes } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull, gt } from "drizzle-orm";
 import { db } from "@/db/client";
-import { authTokens, roles, users } from "@/db/schema";
+import { authTokens, roles, userRoles, users } from "@/db/schema";
 import { requireStoreRole } from "@/lib/auth/authorization";
 import { sendBrevoEmail } from "@/lib/email/brevo";
 export const runtime="nodejs";
 const hash=(s:string)=>createHash("sha256").update(s).digest("hex");
 const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]??c));
+
+export async function GET(request:NextRequest){
+ try{
+  const {store}=await requireStoreRole(["store_admin"]);
+  const roleId=request.nextUrl.searchParams.get("roleId")||"";
+  if(!roleId)return NextResponse.json({message:"Role tidak valid."},{status:422});
+  const [role]=await db.select({id:roles.id}).from(roles).where(and(eq(roles.id,roleId),eq(roles.storeId,store.id))).limit(1);
+  if(!role)return NextResponse.json({message:"Role tidak ditemukan."},{status:404});
+  const active=await db.select({id:users.id,email:users.email,fullName:users.fullName,status:users.status,createdAt:userRoles.createdAt})
+   .from(userRoles).innerJoin(users,eq(userRoles.userId,users.id))
+   .where(and(eq(userRoles.roleId,roleId),eq(userRoles.storeId,store.id)));
+  const pending=await db.select({id:users.id,email:users.email,fullName:users.fullName,expiresAt:authTokens.expiresAt,createdAt:authTokens.createdAt})
+   .from(authTokens).innerJoin(users,eq(authTokens.userId,users.id))
+   .where(and(eq(authTokens.roleId,roleId),eq(authTokens.purpose,"admin_invite"),isNull(authTokens.consumedAt),gt(authTokens.expiresAt,new Date()),eq(users.status,"inactive")));
+  const activeIds=new Set(active.map(u=>u.id));
+  const list=[
+   ...active.map(u=>({id:u.id,email:u.email,name:u.fullName,status:u.status==="active"?"Aktif":"Nonaktif",createdAt:u.createdAt})),
+   ...pending.filter(u=>!activeIds.has(u.id)).map(u=>({id:u.id,email:u.email,name:u.fullName,status:"Menunggu registrasi",createdAt:u.createdAt}))
+  ].sort((a,b)=>b.createdAt.getTime()-a.createdAt.getTime());
+  return NextResponse.json({users:list});
+ }catch(e){console.error("[admin-invitation-list]",e);return NextResponse.json({message:"Daftar user gagal dimuat."},{status:503});}
+}
+
 export async function POST(request:NextRequest){
  try{
   const {store,user:inviter}=await requireStoreRole(["store_admin"]);
