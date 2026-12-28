@@ -43,7 +43,7 @@ export default async function RolesPage({ searchParams }: { searchParams: Promis
                 <tr key={role.id} className="transition-colors hover:bg-muted/30">
                   <td className="px-4 py-3.5 font-medium">{role.name}</td>
                   <td className="px-4 py-3.5"><code className="rounded bg-muted px-1.5 py-1 text-xs">{role.code}</code></td>
-                  <td className="max-w-[360px] px-4 py-3.5 text-muted-foreground">{role.description || "—"}</td>
+                  <td className="max-w-[360px] px-4 py-3.5 text-muted-foreground">{role.description || "NA"}</td>
                   <td className="px-4 py-3.5">
                     {role.isSystem
                       ? <span className="inline-flex rounded-full bg-muted px-2 py-1 text-[10px] font-medium text-muted-foreground">System</span>
