@@ -34,7 +34,7 @@ const schema = z.object({
 
 async function getSettingsStore() {
   const { userId } = await auth();
-  if (userId) return (await requireStorePermission("store.read")).store;
+  if (userId) return (await requireStorePermission("store.update")).store;
   if (!(await getDemoAdminSession())) redirect("/admin-login");
   const [store] = await db.select({ id: stores.id }).from(stores)
     .where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
