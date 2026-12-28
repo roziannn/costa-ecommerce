@@ -103,8 +103,10 @@ export default async function AdminLayout({
         .where(and(eq(userRoles.userId, currentUser.id), eq(userRoles.storeId, storeId), eq(roles.storeId, storeId)))
     : [];
   const isFullAdmin = grantedRows.some((row) => row.roleCode === "store_admin");
-  const permissionModules = new Set(grantedRows.map((row) => row.module.toLowerCase().replace(/[^a-z0-9]/g, "")));
+  const normalizePermissionKey = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const permissionModules = new Set(grantedRows.map((row) => normalizePermissionKey(row.module)));
   const permissionCodes = new Set(grantedRows.map((row) => row.code.toLowerCase()));
+  const permissionModulesFromCodes = new Set(grantedRows.map((row) => row.code.split(/[._]/)[0].toLowerCase()));
   const menuModuleAliases: Record<string, string[]> = {
     "/admin": ["dashboard", "overview", "store"],
     "/admin/products": ["product", "products", "catalog"],
