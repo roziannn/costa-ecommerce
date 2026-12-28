@@ -53,14 +53,15 @@ export function buildAdminAccessSnapshot(
   };
 
   const sidebar = ADMIN_MENU.filter((item) => {
-    if (item.href === "/admin") {
-      return normalizedModules.has("dashboard") ||
-        [...normalizedCodes].some((code) => code.startsWith("dashboard."));
-    }
-
-    const module = normalizePermissionKey(item.module);
-    return normalizedModules.has(module) ||
-      [...normalizedCodes].some((code) => code.startsWith(module + ".") || code.startsWith(module + "_"));
+    const aliases = moduleAliases[item.module] ?? [item.module];
+    return aliases.some((alias) => {
+      const normalizedAlias = normalizePermissionKey(alias);
+      return normalizedModules.has(normalizedAlias) ||
+        [...normalizedCodes].some((code) =>
+          code.startsWith(alias.toLowerCase() + ".") ||
+          code.startsWith(alias.toLowerCase() + "_")
+        );
+    });
   }).map(({ id, label, href, icon }) => ({ id, label, href, icon }));
 
   return {
