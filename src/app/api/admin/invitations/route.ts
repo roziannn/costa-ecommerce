@@ -21,7 +21,7 @@ export async function POST(request:NextRequest){
   if(!pending)throw new Error("Unable to create invitation.");
   try{
    const token=randomBytes(32).toString("base64url");
-   await db.insert(authTokens).values({userId:pending.id,tokenHash:hash(token),purpose:"admin_invite",expiresAt:new Date(Date.now()+48*60*60*1000)});
+   await db.insert(authTokens).values({userId:pending.id,roleId:role.id,tokenHash:hash(token),purpose:"admin_invite",expiresAt:new Date(Date.now()+48*60*60*1000)});
    const base=process.env.NEXT_PUBLIC_APP_URL?.trim()||process.env.APP_URL?.trim(); if(!base)throw new Error("App URL missing");
    const url=new URL("/admin-register",base);url.searchParams.set("token",token);
    await sendBrevoEmail({to:{email},subject:"Undangan akses admin Costa",textContent:`Kamu diundang oleh ${inviter.fullName||inviter.email} sebagai ${role.name}. Selesaikan registrasi: ${url.toString()} (berlaku 48 jam).`,htmlContent:`<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#171717"><h2>Undangan Admin Costa</h2><p>Kamu diundang sebagai <strong>${esc(role.name)}</strong>.</p><p>Tautan berlaku 48 jam.</p><p><a href="${url.toString()}" style="background:#111;color:#fff;padding:13px 22px;border-radius:999px;text-decoration:none">Terima undangan</a></p></div>`});
