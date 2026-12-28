@@ -3,7 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { and, eq, isNull, gt } from "drizzle-orm";
 import { db } from "@/db/client";
 import { authTokens, roles, userRoles, users } from "@/db/schema";
-import { requireStoreRole } from "@/lib/auth/authorization";
+import { AuthorizationError, requireStoreRole } from "@/lib/auth/authorization";
 import { sendBrevoEmail } from "@/lib/email/brevo";
 export const runtime="nodejs";
 const hash=(s:string)=>createHash("sha256").update(s).digest("hex");
@@ -28,7 +28,7 @@ export async function GET(request:NextRequest){
    ...pending.filter(u=>!activeIds.has(u.id)).map(u=>({id:u.id,email:u.email,name:u.fullName,status:"Menunggu registrasi",createdAt:u.createdAt}))
   ].sort((a,b)=>b.createdAt.getTime()-a.createdAt.getTime());
   return NextResponse.json({users:list});
- }catch(e){console.error("[admin-invitation-list]",e);return NextResponse.json({message:"Daftar user gagal dimuat."},{status:503});}
+ }catch(e){console.error("[admin-invitation-list]",e);const status=e instanceof AuthorizationError?e.statusCode:503;const detail=e instanceof Error?e.message:"Unknown error";return NextResponse.json({message:process.env.NODE_ENV==="development"?`Daftar user gagal dimuat: ${detail}`:"Daftar user gagal dimuat.",...(e instanceof AuthorizationError?{}:{})},{status});}
 }
 
 export async function POST(request:NextRequest){
