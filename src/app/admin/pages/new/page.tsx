@@ -1,8 +1,8 @@
 import PageEditor from "@/components/admin/page-editor";
-import { requireStorePermission } from "@/lib/auth/authorization";
+import { requireModulePermission } from "@/lib/auth/authorization";
 
 export default async function NewPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  await requireStorePermission("cms.manage");
+  await requireModulePermission("pages", "create");
   const params = await searchParams;
   return <PageEditor error={params.error ?? ""}/>;
 }
