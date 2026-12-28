@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 
 import { db } from "@/db/client";
 import { permissions, rolePermissions, roles } from "@/db/schema";
-import { requireStoreRole } from "@/lib/auth/authorization";
+import { requireStorePermission } from "@/lib/auth/authorization";
 import { saveRolePermissions } from "../../actions";
 import { PermissionGroup } from "./permission-group";
 
@@ -16,7 +16,7 @@ type PageProps = {
 };
 
 export default async function RolePermissionsPage({ params, searchParams }: PageProps) {
-  const store = (await requireStoreRole(["store_admin"])).store;
+  const store = (await requireStorePermission("roles.update")).store;
   const { roleId } = await params;
 
   const [role] = await db
