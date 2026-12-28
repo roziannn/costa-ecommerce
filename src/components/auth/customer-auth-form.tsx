@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Script from "next/script";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Eye, EyeOff } from "lucide-react";
@@ -21,6 +22,9 @@ export default function CustomerAuthForm({ mode }: { mode: Mode }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const token = params.get("token") ?? "";
+  const protectedMode = mode === "login" || mode === "register" || mode === "forgot";
+  const captchaAction = mode === "forgot" ? "forgot_password" : mode;
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
   const titles: Record<Mode, string> = {
     login: "Selamat datang kembali.",
@@ -57,9 +61,14 @@ export default function CustomerAuthForm({ mode }: { mode: Mode }) {
       return;
     }
     try {
-      const payload = mode === "register" ? { fullName: name, email, password }
-        : mode === "login" ? { email, password }
-        : mode === "forgot" ? { email }
+      const formData = new FormData(event.currentTarget);
+      const captchaToken = protectedMode ? String(formData.get("cf-turnstile-response") ?? "") : "";
+      if (protectedMode && !captchaToken) {
+        throw new Error("Selesaikan verifikasi keamanan terlebih dahulu.");
+      }
+      const payload = mode === "register" ? { fullName: name, email, password, captchaToken }
+        : mode === "login" ? { email, password, captchaToken }
+        : mode === "forgot" ? { email, captchaToken }
         : { token, password };
       const response = await fetch(endpoint[mode], {
         method: "POST",
@@ -74,19 +83,19 @@ export default function CustomerAuthForm({ mode }: { mode: Mode }) {
         return;
       }
       setMessage(result.message || "Berhasil.");
-      if (mode === "reset") {
-        window.setTimeout(() => router.replace("/sign-in"), 1200);
-      }
+      if (mode === "reset") window.setTimeout(() => router.replace("/sign-in"), 1200);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Terjadi kesalahan. Coba lagi.");
     } finally {
       setLoading(false);
+      if (protectedMode && window.turnstile) window.turnstile.reset();
     }
   }
 
   const verified = params.get("verified");
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#fafaf8] px-5 py-12 text-slate-900">
+      {protectedMode && <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" />}
       <div className="w-full max-w-[440px]">
         <Link href="/" className="inline-flex flex-col leading-none">
           <span className="text-4xl font-black tracking-[-0.06em] text-black">costa</span>
@@ -96,12 +105,10 @@ export default function CustomerAuthForm({ mode }: { mode: Mode }) {
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">Costa account</p>
           <h1 className="mt-3 font-serif text-3xl italic tracking-tight">{titles[mode]}</h1>
           <p className="mt-2 text-sm leading-6 text-slate-500">{descriptions[mode]}</p>
-
           {mode === "login" && verified === "1" && <p className="mt-5 rounded-xl bg-emerald-50 px-4 py-3 text-xs text-emerald-700">Email berhasil diverifikasi. Silakan masuk.</p>}
           {mode === "login" && verified === "0" && <p className="mt-5 rounded-xl bg-rose-50 px-4 py-3 text-xs text-rose-700">Tautan verifikasi tidak valid atau sudah kedaluwarsa.</p>}
           {error && <p role="alert" className="mt-5 rounded-xl bg-rose-50 px-4 py-3 text-xs text-rose-700">{error}</p>}
           {message && <p role="status" className="mt-5 rounded-xl bg-emerald-50 px-4 py-3 text-xs leading-5 text-emerald-700">{message}</p>}
-
           <form onSubmit={submit} className="mt-7 space-y-4">
             {mode === "register" && <label className="block text-xs font-semibold text-slate-700">Nama lengkap<input required minLength={2} maxLength={160} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-slate-500" placeholder="Nama kamu"/></label>}
             {(mode === "login" || mode === "register" || mode === "forgot") && <label className="block text-xs font-semibold text-slate-700">Email<input required type="email" maxLength={255} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-slate-500" placeholder="nama@email.com"/></label>}
@@ -120,10 +127,11 @@ export default function CustomerAuthForm({ mode }: { mode: Mode }) {
               </div>
               {confirmPassword && password !== confirmPassword && <p className="mt-2 text-[11px] font-normal text-rose-600">Konfirmasi password belum sama.</p>}
             </div>}
+            {protectedMode && siteKey && <div className="flex justify-center"><div className="cf-turnstile" data-sitekey={siteKey} data-action={captchaAction} data-theme="light" data-size="flexible" /></div>}
+            {protectedMode && !siteKey && <p className="text-xs text-rose-600">Verifikasi keamanan belum dikonfigurasi. Silakan hubungi administrator.</p>}
             {mode === "reset" && !token && <p className="text-xs text-rose-600">Token reset tidak ditemukan. Silakan minta tautan reset yang baru.</p>}
-            <button type="submit" disabled={loading || (mode === "reset" && !token)} className="flex h-12 w-full items-center justify-center rounded-full bg-slate-950 px-5 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50">{loading ? "Memproses..." : mode === "login" ? "Masuk" : mode === "register" ? "Buat akun" : mode === "forgot" ? "Kirim tautan reset" : "Simpan password baru"}</button>
+            <button type="submit" disabled={loading || (mode === "reset" && !token) || (protectedMode && !siteKey)} className="flex h-12 w-full items-center justify-center rounded-full bg-slate-950 px-5 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50">{loading ? "Memproses..." : mode === "login" ? "Masuk" : mode === "register" ? "Buat akun" : mode === "forgot" ? "Kirim tautan reset" : "Simpan password baru"}</button>
           </form>
-
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
             {mode === "login" && <><Link href="/forgot-password" className="font-semibold text-slate-800 hover:underline">Lupa password?</Link><span>Belum punya akun? <Link href="/sign-up" className="font-semibold text-slate-900 hover:underline">Daftar</Link></span></>}
             {mode === "register" && <span>Sudah punya akun? <Link href="/sign-in" className="font-semibold text-slate-900 hover:underline">Masuk</Link></span>}
