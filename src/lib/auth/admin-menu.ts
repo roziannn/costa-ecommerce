@@ -34,35 +34,54 @@ export type PermissionSnapshot = {
   module: string;
 };
 
+export type SavedAdminMenuItem = {
+  id: string;
+  label: string;
+  href: string;
+  icon?: string;
+};
+
+const routePermissionAliases: Record<string, string[]> = {
+  "": ["dashboard", "overview", "store"],
+  products: ["product", "products", "catalog"],
+  categories: ["category", "categories", "catalog"],
+  orders: ["order", "orders"],
+  customers: ["customer", "customers"],
+  reviews: ["review", "reviews"],
+  vouchers: ["voucher", "vouchers", "promotion", "promotions"],
+  articles: ["article", "articles", "content", "cms"],
+  payments: ["payment", "payments"],
+  analytics: ["analytics", "report", "reports"],
+  pages: ["page", "pages", "content", "cms"],
+  backup: ["backup", "restore", "setting", "settings"],
+  roles: ["role", "roles", "permission", "permissions"],
+  settings: ["setting", "settings", "store"],
+  notifications: ["notification", "notifications", "order"],
+  help: ["help", "support"],
+};
+
 export function buildAdminAccessSnapshot(
   user: { id: string; email?: string | null; fullName?: string | null },
   permissions: PermissionSnapshot[],
+  menuItems: SavedAdminMenuItem[] = [],
 ) {
-  const normalizedModules = new Set(
-    permissions.map((permission) => normalizePermissionKey(permission.module)),
-  );
-  const normalizedCodes = new Set(permissions.map((permission) => permission.code.toLowerCase()));
-  const moduleAliases: Record<string, string[]> = {
-    dashboard: ["dashboard", "overview", "store"], product: ["product", "products", "catalog"],
-    category: ["category", "categories", "catalog"], voucher: ["voucher", "vouchers", "promotion", "promotions"],
-    order: ["order", "orders"], review: ["review", "reviews"], customer: ["customer", "customers"],
-    payment: ["payment", "payments"], analytics: ["analytics", "report", "reports"],
-    article: ["article", "articles", "content", "cms"], notification: ["notification", "notifications", "order"],
-    help: ["help", "support"], setting: ["setting", "settings", "store"], role: ["role", "roles", "permission", "permissions"],
-    backup: ["backup", "restore", "setting", "settings"],
-  };
+  const normalizedModules = new Set(permissions.map((permission) => normalizePermissionKey(permission.module)));
+  const normalizedCodes = permissions.map((permission) => permission.code.toLowerCase());
 
-  const sidebar = ADMIN_MENU.filter((item) => {
-    const aliases = moduleAliases[item.module] ?? [item.module];
+  const sidebar = menuItems.filter((item) => {
+    const segments = item.href.split("?")[0].split("/").filter(Boolean);
+    const routeKey = segments.at(-1) === "admin" ? "" : (segments.at(-1) ?? "");
+    const aliases = routePermissionAliases[routeKey] ?? [routeKey, item.id, item.label];
     return aliases.some((alias) => {
-      const normalizedAlias = normalizePermissionKey(alias);
-      return normalizedModules.has(normalizedAlias) ||
-        [...normalizedCodes].some((code) =>
+      const key = normalizePermissionKey(alias);
+      return normalizedModules.has(key) ||
+        normalizedCodes.some((code) =>
           code.startsWith(alias.toLowerCase() + ".") ||
-          code.startsWith(alias.toLowerCase() + "_")
+          code.startsWith(alias.toLowerCase() + "_") ||
+          code === alias.toLowerCase()
         );
     });
-  }).map(({ id, label, href, icon }) => ({ id, label, href, icon }));
+  }).map(({ id, label, href, icon }) => ({ id, label, href, icon: icon || "LayoutDashboard" }));
 
   return {
     user: { id: user.id, email: user.email ?? null, fullName: user.fullName ?? null },
