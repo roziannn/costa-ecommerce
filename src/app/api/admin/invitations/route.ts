@@ -4,7 +4,7 @@ import { promisify } from "node:util";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { roles, userRoles, users } from "@/db/schema";
-import { AuthorizationError, requireStoreRole } from "@/lib/auth/authorization";
+import { AuthorizationError, requireAnyStorePermission, requireStorePermission } from "@/lib/auth/authorization";
 
 export const runtime = "nodejs";
 const scrypt = promisify(scryptCallback);
@@ -25,7 +25,7 @@ async function hashPassword(password: string) {
 
 export async function GET(request: NextRequest) {
   try {
-    const { store } = await requireStoreRole(["store_admin"]);
+    const { store } = await requireAnyStorePermission(["roles.read", "roles.view"]);
     const roleId = request.nextUrl.searchParams.get("roleId") || "";
     if (!roleId) return NextResponse.json({ message: "Role tidak valid." }, { status: 422 });
     const [role] = await db.select({ id: roles.id }).from(roles)
@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const { store } = await requireStoreRole(["store_admin"]);
+    const { store } = await requireStorePermission("roles.update");
     const form = await request.formData();
     const email = String(form.get("email") ?? "").trim().toLowerCase();
     const fullName = String(form.get("fullName") ?? "").trim();
@@ -114,7 +114,7 @@ export async function POST(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   try {
-    const { store, user: actor } = await requireStoreRole(["store_admin"]);
+    const { store, user: actor } = await requireStorePermission("roles.update");
     const body = await request.json() as { userId?: unknown; status?: unknown; adminPassword?: unknown };
     const userId = String(body.userId ?? "");
     const status = String(body.status ?? "");
@@ -155,7 +155,7 @@ export async function PATCH(request: NextRequest) {
 
 export async function PUT(request: NextRequest) {
   try {
-    const { store, user: actor } = await requireStoreRole(["store_admin"]);
+    const { store, user: actor } = await requireStorePermission("roles.update");
     const body = await request.json() as { userId?: unknown; adminPassword?: unknown };
     const userId = String(body.userId ?? "");
     const adminPassword = String(body.adminPassword ?? "");
