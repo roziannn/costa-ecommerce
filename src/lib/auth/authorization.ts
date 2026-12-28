@@ -44,10 +44,18 @@ export async function requireStorePermission(permissionCode: string) {
       .limit(1);
 
     if (!adminStore) throw new AuthorizationError("Store not found or inactive.", 404);
+    const [grant] = await db.select({ roleId: roles.id, roleCode: roles.code })
+      .from(userRoles)
+      .innerJoin(roles, eq(userRoles.roleId, roles.id))
+      .innerJoin(rolePermissions, eq(rolePermissions.roleId, roles.id))
+      .innerJoin(permissions, eq(rolePermissions.permissionId, permissions.id))
+      .where(and(eq(userRoles.userId, adminSession.userId), eq(userRoles.storeId, adminStore.id), eq(roles.storeId, adminStore.id), eq(permissions.code, permissionCode)))
+      .limit(1);
+    if (!grant) throw new AuthorizationError("You do not have permission to perform this action.", 403);
     return {
       user: { id: adminSession.userId, email: adminSession.email, fullName: adminSession.fullName },
       store: adminStore,
-      role: { id: "native-store-admin", code: "store_admin" },
+      role: { id: grant.roleId, code: grant.roleCode },
       permission: permissionCode,
     };
   }
@@ -107,7 +115,7 @@ export async function requireStoreRole(roleCodes: string[]) {
 
   const adminSession = await getDemoAdminSession();
   if (adminSession) {
-    if (!roleCodes.includes("store_admin")) {
+    if (!roleCodes.includes(adminSession.roleCode)) {
       throw new AuthorizationError("You do not have access to this store area.", 403);
     }
     const [adminStore] = await db
