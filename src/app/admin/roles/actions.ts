@@ -8,11 +8,11 @@ import { permissions, rolePermissions, roles } from "@/db/schema";
 import { requireStoreRole } from "@/lib/auth/authorization";
 
 async function getAccessStore() {
-  return (await requireStoreRole(["store_admin"])).store;
+  return requireStoreRole(["store_admin"]);
 }
 
 export async function createRole(formData: FormData) {
-  const store = await getAccessStore();
+  const { store, user } = await getAccessStore();
   const name = String(formData.get("name") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
   const code = String(formData.get("code") ?? "").trim().toLowerCase();
@@ -26,6 +26,7 @@ export async function createRole(formData: FormData) {
     name,
     code,
     description: description.slice(0, 1000) || null,
+    createdBy: user.fullName || user.email,
     isSystem: false,
   });
   revalidatePath("/admin/roles");
@@ -33,7 +34,7 @@ export async function createRole(formData: FormData) {
 }
 
 export async function saveRolePermissions(formData: FormData) {
-  const store = await getAccessStore();
+  const { store } = await getAccessStore();
   const roleId = String(formData.get("roleId") ?? "");
   const selected = formData.getAll("permissionIds").map(String).filter(Boolean);
 
