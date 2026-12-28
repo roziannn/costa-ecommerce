@@ -52,7 +52,7 @@ export function InviteAdminModal({ role }: { role: RoleOption }) {
         {message && <p role="status" className="mt-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm">{message}</p>}
         {error && <p role="alert" className="mt-4 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm">{error}</p>}
         <form onSubmit={submit} className="mt-5 space-y-4">
-          <label className="block space-y-1.5 text-sm font-medium">Email<input name="email" type="email" required maxLength={255} placeholder="nama@email.com" className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"/></label>
+          <label className="block space-y-1.5 text-left text-sm font-medium">Email<input name="email" type="email" required maxLength={255} placeholder="nama@email.com" className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-ring"/></label>
           <div className="flex justify-end"><button disabled={busy} type="submit" className="h-9 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50">{busy?"Mengirim...":"Kirim undangan"}</button></div>
         </form>
         <div className="mt-5 border-t border-border pt-4">
