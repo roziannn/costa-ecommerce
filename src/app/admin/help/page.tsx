@@ -1,12 +1,9 @@
 import { and, asc, count, desc, eq } from "drizzle-orm";
 import { CircleHelp, Plus, ExternalLink } from "lucide-react";
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { auth } from "@clerk/nextjs/server";
 import { db } from "@/db/client";
-import { helpFaqs, stores } from "@/db/schema";
+import { helpFaqs } from "@/db/schema";
 import { requireStorePermission } from "@/lib/auth/authorization";
-import { getDemoAdminSession } from "@/lib/auth/demo-session";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -18,12 +15,7 @@ import AdminFlashMessage from "@/components/admin/admin-flash-message";
 import { saveHelpFaq, deleteHelpFaq } from "./actions";
 
 async function getStore() {
-  const { userId } = await auth();
-  if (userId) return (await requireStorePermission("products.read")).store;
-  if (!(await getDemoAdminSession())) redirect("/admin-login");
-  const [store] = await db.select({ id: stores.id }).from(stores).where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
-  if (!store) throw new Error("Store not found.");
-  return store;
+  return (await requireStorePermission("products.read")).store;
 }
 
 export default async function HelpAdminPage({ searchParams }: { searchParams: Promise<{ saved?: string; deleted?: string; error?: string }> }) {
