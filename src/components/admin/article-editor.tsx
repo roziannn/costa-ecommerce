@@ -17,6 +17,9 @@ import {
 } from "lucide-react";
 import { saveArticle } from "@/app/admin/articles/actions";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select } from "@/components/ui/select";
 import AdminFlashMessage from "@/components/admin/admin-flash-message";
 
 const TextStyle = Mark.create({
@@ -191,13 +194,13 @@ export default function ArticleEditor({ article, categories = [], error = "" }: 
       {article && <input type="hidden" name="articleId" value={article.id}/>}
       <div className="space-y-5">
         <Card className="space-y-4 p-5">
-          <div><label htmlFor="article-title" className="mb-1.5 block text-xs font-semibold">Judul artikel</label><input id="article-title" name="title" required minLength={3} maxLength={220} value={title} onChange={event => handleTitleChange(event.target.value)} placeholder="Contoh: Menciptakan ruang yang terasa seperti rumah" className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"/></div>
-          <div><label htmlFor="article-slug" className="mb-1.5 block text-xs font-semibold">URL / Slug otomatis</label><input id="article-slug" name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={slug} readOnly className="h-10 w-full rounded-lg border border-input bg-muted px-3 text-xs text-muted-foreground outline-none"/><p className="mt-1 flex items-center gap-1.5 text-[10px] text-muted-foreground"><Link2 size={11}/> Dibuat otomatis dari judul: /articles/{slug || "judul-artikel"}</p></div>
-          <div><label className="mb-1.5 block text-xs font-semibold">Ringkasan artikel</label><textarea name="excerpt" rows={3} maxLength={500} defaultValue={article?.excerpt ?? ""} placeholder="Deskripsi singkat yang tampil di daftar artikel..." className="w-full rounded-lg border border-input bg-background px-3 py-2.5 text-xs leading-6 outline-none focus:ring-2 focus:ring-ring"/></div>
+          <div><label htmlFor="article-title" className="mb-1.5 block text-xs font-semibold">Judul artikel</label><Input id="article-title" name="title" required minLength={3} maxLength={220} value={title} onChange={event => handleTitleChange(event.target.value)} placeholder="Contoh: Menciptakan ruang yang terasa seperti rumah"/></div>
+          <div><label htmlFor="article-slug" className="mb-1.5 block text-xs font-semibold">URL / Slug otomatis</label><Input id="article-slug" name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={slug} readOnly className="bg-muted text-muted-foreground"/><p className="mt-1 flex items-center gap-1.5 text-[10px] text-muted-foreground"><Link2 size={11}/> Dibuat otomatis dari judul: /articles/{slug || "judul-artikel"}</p></div>
+          <div><label className="mb-1.5 block text-xs font-semibold">Ringkasan artikel</label><Textarea name="excerpt" rows={3} maxLength={500} defaultValue={article?.excerpt ?? ""} placeholder="Deskripsi singkat yang tampil di daftar artikel..."/></div>
           <div>
             <div className="mb-1.5"><label className="block text-xs font-semibold">Isi artikel</label></div>
             <input type="hidden" name="content" value={content}/>
-            <div className="overflow-hidden rounded-xl border border-input bg-background focus-within:ring-2 focus-within:ring-ring">
+            <div className="overflow-hidden rounded-xl border border-input bg-background focus-within:ring-1 focus-within:ring-ring">
               <div className="flex flex-wrap items-center gap-1 border-b border-border bg-muted/40 p-2">
                 <button type="button" onMouseDown={event => event.preventDefault()} title="Bold" aria-label="Bold" disabled={!editor} onClick={() => editor?.chain().focus().toggleBold().run()} className={buttonClass}><Bold size={15}/></button>
                 <button type="button" onMouseDown={event => event.preventDefault()} title="Italic" aria-label="Italic" disabled={!editor} onClick={() => editor?.chain().focus().toggleItalic().run()} className={buttonClass}><Italic size={15}/></button>
@@ -207,7 +210,7 @@ export default function ArticleEditor({ article, categories = [], error = "" }: 
                 <button type="button" title="Heading 2" aria-label="Heading 2" disabled={!editor} onMouseDown={event => event.preventDefault()} onClick={() => editor?.chain().focus().setHeading({ level: 2 }).run()} className={`${buttonClass} ${editor?.isActive("heading",{level:2}) ? "bg-background text-foreground shadow-sm" : ""}`}><Heading2 size={15}/></button>
                 <button type="button" title="Heading 3" aria-label="Heading 3" disabled={!editor} onMouseDown={event => event.preventDefault()} onClick={() => editor?.chain().focus().setHeading({ level: 3 }).run()} className={`${buttonClass} ${editor?.isActive("heading",{level:3}) ? "bg-background text-foreground shadow-sm" : ""}`}><Heading3 size={15}/></button>
                 <span className="mx-1 h-5 border-l border-border"/>
-                <select aria-label="Jenis font" title="Jenis font" defaultValue="" onChange={event => { const value = event.target.value; if (value) editor?.chain().focus().setMark("textStyle", { fontFamily: value }).run(); }} className="h-8 max-w-[130px] rounded-md border border-input bg-background px-2 text-xs text-foreground">
+                <div className="w-[140px]"><Select aria-label="Jenis font" title="Jenis font" defaultValue="" onChange={event => { const value = event.target.value; if (value) editor?.chain().focus().setMark("textStyle", { fontFamily: value }).run(); }}>
                   <option value="">Font</option>
                   <option value="Arial, sans-serif">Arial</option>
                   <option value="Georgia, serif">Georgia</option>
@@ -215,11 +218,11 @@ export default function ArticleEditor({ article, categories = [], error = "" }: 
                   <option value="Verdana, sans-serif">Verdana</option>
                   <option value="Tahoma, sans-serif">Tahoma</option>
                   <option value="monospace">Monospace</option>
-                </select>
-                <select aria-label="Ukuran font" title="Ukuran font" defaultValue="" onChange={event => { const value = event.target.value; if (value) editor?.chain().focus().setMark("textStyle", { fontSize: value }).run(); }} className="h-8 w-[92px] rounded-md border border-input bg-background px-2 text-xs text-foreground">
+                </Select></div>
+                <div className="w-[100px]"><Select aria-label="Ukuran font" title="Ukuran font" defaultValue="" onChange={event => { const value = event.target.value; if (value) editor?.chain().focus().setMark("textStyle", { fontSize: value }).run(); }}>
                   <option value="">Ukuran</option>
                   <option value="10px">10</option><option value="12px">12</option><option value="14px">14</option><option value="16px">16</option><option value="18px">18</option><option value="20px">20</option><option value="24px">24</option><option value="28px">28</option><option value="32px">32</option><option value="36px">36</option><option value="48px">48</option>
-                </select>
+                </Select></div>
                 <span className="mx-1 h-5 border-l border-border"/>
                 <button type="button" onMouseDown={event => event.preventDefault()} title="Rata kiri" aria-label="Rata kiri" disabled={!editor} onClick={() => editor?.chain().focus().setTextAlign("left").run()} className={`${buttonClass} ${editor?.isActive({ textAlign: "left" }) ? "bg-background text-foreground shadow-sm" : ""}`}><AlignLeft size={15}/></button>
                 <button type="button" onMouseDown={event => event.preventDefault()} title="Rata tengah" aria-label="Rata tengah" disabled={!editor} onClick={() => editor?.chain().focus().setTextAlign("center").run()} className={`${buttonClass} ${editor?.isActive({ textAlign: "center" }) ? "bg-background text-foreground shadow-sm" : ""}`}><AlignCenter size={15}/></button>
@@ -239,14 +242,14 @@ export default function ArticleEditor({ article, categories = [], error = "" }: 
               {showLinkInput && (
                 <div className="flex flex-wrap items-center gap-2 border-b border-border bg-background px-3 py-3">
                   <label htmlFor="article-link-url" className="shrink-0 text-xs font-medium text-muted-foreground">URL tautan</label>
-                  <input
+                  <Input
                     id="article-link-url"
                     type="url"
                     value={linkUrl}
                     onChange={event => setLinkUrl(event.target.value)}
                     onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); applyLink(); } if (event.key === "Escape") setShowLinkInput(false); }}
                     placeholder="https://contoh.com"
-                    className="h-9 min-w-[180px] flex-1 rounded-md border border-input bg-background px-3 text-xs outline-none focus:ring-2 focus:ring-ring"
+                    className="min-w-[180px] flex-1"
                     autoFocus
                   />
                   <button type="button" onClick={applyLink} className="h-9 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-90">Terapkan</button>
@@ -263,7 +266,7 @@ export default function ArticleEditor({ article, categories = [], error = "" }: 
                     </div>
                     <div className="min-w-[150px] flex-1 space-y-1">
                       <label htmlFor="article-image-alt" className="block text-xs font-medium text-muted-foreground">Alt text (opsional)</label>
-                      <input id="article-image-alt" type="text" value={imageAlt} onChange={event => setImageAlt(event.target.value)} placeholder="Deskripsi gambar" className="h-9 w-full rounded-md border border-input bg-background px-3 text-xs outline-none focus:ring-2 focus:ring-ring"/>
+                      <Input id="article-image-alt" type="text" value={imageAlt} onChange={event => setImageAlt(event.target.value)} placeholder="Deskripsi gambar"/>
                     </div>
                     <button type="button" onClick={insertImage} disabled={!imageFile || imageUploading} className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50">
                       {imageUploading ? <Loader2 size={14} className="animate-spin"/> : <ImagePlus size={14}/>}
@@ -321,11 +324,11 @@ export default function ArticleEditor({ article, categories = [], error = "" }: 
             {coverUploading && <p className="text-[11px] text-muted-foreground">Mengunggah cover ke Tigris...</p>}
             <p className="text-[10px] text-muted-foreground">JPG, PNG, WebP, atau AVIF · Maksimal 5 MB. Rasio 16:9 disarankan.</p>
           </div>
-          <div><label htmlFor="article-category" className="mb-1.5 block text-xs font-semibold">Kategori</label><select id="article-category" name="category" required defaultValue={article?.category ?? categories[0] ?? ""} className="h-10 w-full rounded-lg border border-input bg-background px-3 text-xs outline-none focus:ring-2 focus:ring-ring"><option value="" disabled>Pilih kategori</option>{categories.map(category => <option key={category} value={category}>{category}</option>)}</select>{categories.length === 0 && <p className="mt-1 text-[10px] text-muted-foreground">Tambahkan kategori terlebih dahulu di pengelolaan kategori artikel.</p>}</div>
-          <div><label htmlFor="article-read-time" className="mb-1.5 block text-xs font-semibold">Estimasi baca</label><select id="article-read-time" name="readTime" required defaultValue={article?.readTime ?? "4 menit membaca"} className="h-10 w-full rounded-lg border border-input bg-background px-3 text-xs outline-none focus:ring-2 focus:ring-ring">{[1,2,4,6,8,10,12,14,16,18,20].map(minutes => <option key={minutes} value={`${minutes} menit membaca`}>{minutes} menit membaca</option>)}</select></div>
+          <div><label htmlFor="article-category" className="mb-1.5 block text-xs font-semibold">Kategori</label><Select id="article-category" name="category" required defaultValue={article?.category ?? categories[0] ?? ""}><option value="" disabled>Pilih kategori</option>{categories.map(category => <option key={category} value={category}>{category}</option>)}</Select>{categories.length === 0 && <p className="mt-1 text-[10px] text-muted-foreground">Tambahkan kategori terlebih dahulu di pengelolaan kategori artikel.</p>}</div>
+          <div><label htmlFor="article-read-time" className="mb-1.5 block text-xs font-semibold">Estimasi baca</label><Select id="article-read-time" name="readTime" required defaultValue={article?.readTime ?? "4 menit membaca"}>{[1,2,4,6,8,10,12,14,16,18,20].map(minutes => <option key={minutes} value={`${minutes} menit membaca`}>{minutes} menit membaca</option>)}</Select></div>
         </Card>
       </div>
-      <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start"><Card className="space-y-4 p-5"><h2 className="text-sm font-semibold">Publish</h2><div><label className="mb-1.5 block text-xs font-semibold">Status artikel</label><select name="status" defaultValue={article?.status ?? "draft"} className="h-10 w-full rounded-lg border border-input bg-background px-3 text-xs"><option value="draft">Draft</option><option value="published">Published</option></select></div><button type="submit" className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground hover:opacity-90"><Save size={14}/> Simpan artikel</button><Link href="/articles" target="_blank" className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-border text-xs font-medium hover:bg-muted"><Eye size={14}/> Preview journal</Link></Card></aside>
+      <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start"><Card className="space-y-4 p-5"><h2 className="text-sm font-semibold">Publish</h2><div><label className="mb-1.5 block text-xs font-semibold">Status artikel</label><Select name="status" defaultValue={article?.status ?? "draft"}><option value="draft">Draft</option><option value="published">Published</option></Select></div><button type="submit" className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground hover:opacity-90"><Save size={14}/> Simpan artikel</button><Link href="/articles" target="_blank" className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-border text-xs font-medium hover:bg-muted"><Eye size={14}/> Preview journal</Link></Card></aside>
     </form>
     <style jsx global>{`
       .article-tiptap-editor.tiptap { min-height: 420px; outline: none; }
