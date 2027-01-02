@@ -5,6 +5,9 @@ import { requireStorePermission } from "@/lib/auth/authorization";
 import { createVoucher, updateVoucher, deleteVoucher } from "./actions";
 import RupiahInput from "./rupiah-input";
 import VoucherCreateModal from "./voucher-create-modal";
+import VoucherSubmitButton from "./voucher-submit-button";
+import VoucherEditPanel from "./voucher-edit-panel";
+import VoucherDiscountFields from "./voucher-discount-fields";
 import { Badge } from "@/components/ui/badge";
 import { VoucherValidityFields } from "./voucher-validity-fields";
 import AdminFlashMessage from "@/components/admin/admin-flash-message";
@@ -16,8 +19,7 @@ const money = (v: string | null) => v === null ? "Tanpa batas" : new Intl.Number
 function VoucherFields({ voucher }: { voucher?: typeof vouchers.$inferSelect }) {
   return <div className="grid gap-3 sm:grid-cols-2">
     <label className="space-y-1 text-xs"><span>Kode voucher</span><input name="code" required defaultValue={voucher?.code} placeholder="COSTA10" className="h-10 w-full rounded-md border border-border bg-background px-3"/></label>
-    <label className="space-y-1 text-xs"><span>Jenis diskon</span><select name="discountType" defaultValue={voucher?.discountType ?? "fixed"} className="h-10 w-full rounded-md border border-border bg-background px-3"><option value="fixed">Potongan nominal (Rp)</option><option value="percent">Persentase (%)</option></select></label>
-    <label className="space-y-1 text-xs"><span>Nilai diskon</span><input name="value" required type="number" min="1" step="1" defaultValue={voucher?.value} className="h-10 w-full rounded-md border border-border bg-background px-3"/></label>
+    <VoucherDiscountFields defaultType={voucher?.discountType} defaultValue={voucher?.value}/>
     <label className="space-y-1 text-xs"><span>Kuota penggunaan (opsional)</span><input name="usageLimit" type="number" min="1" defaultValue={voucher?.usageLimit ?? ""} placeholder="Tidak dibatasi" className="h-10 w-full rounded-md border border-border bg-background px-3"/></label>
     <label className="space-y-1 text-xs"><span>Minimum belanja (Rp)</span><RupiahInput name="minOrderAmount" defaultValue={voucher?.minOrderAmount ?? ""} placeholder="Tidak ada minimum"/></label>
     <label className="space-y-1 text-xs"><span>Maksimum belanja (Rp)</span><RupiahInput name="maxOrderAmount" defaultValue={voucher?.maxOrderAmount ?? ""} placeholder="Tidak ada maksimum"/></label>
@@ -35,7 +37,7 @@ export default async function VouchersPage({ searchParams }: { searchParams: Pro
         <form action={createVoucher} className="space-y-4">
           <VoucherFields/>
           <div className="flex justify-end border-t border-border pt-4">
-            <button className="h-10 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground transition hover:opacity-90">Simpan voucher</button>
+            <VoucherSubmitButton label="Simpan voucher"/>
           </div>
         </form>
       </VoucherCreateModal>
@@ -46,10 +48,10 @@ export default async function VouchersPage({ searchParams }: { searchParams: Pro
     {params.error && <AdminFlashMessage variant="error" message={params.error === "duplicate" ? "Kode voucher sudah digunakan." : "Data voucher tidak valid."}/>}
     <section className="space-y-4">
       {rows.length === 0 && <p className="rounded-lg border border-dashed border-border p-8 text-center text-xs text-muted-foreground">Belum ada voucher.</p>}
-      {rows.map(v => <details key={v.id} className="rounded-lg border border-border bg-card p-4"><summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3"><span><b className="text-sm">{v.code}</b><span className="ml-3 text-xs text-muted-foreground">{v.discountType === "percent" ? v.value+"%" : money(v.value)} · Terpakai {v.usageCount}{v.usageLimit ? "/"+v.usageLimit : ""}</span></span><Badge variant={v.isActive ? "success" : "secondary"}>{v.isActive ? "Aktif" : "Nonaktif"}</Badge></summary>
-        <form action={updateVoucher} className="mt-4 space-y-4 border-t border-border pt-4"><input type="hidden" name="id" value={v.id}/><VoucherFields voucher={v}/><label className="flex items-center gap-2 text-xs"><input type="checkbox" name="isActive" defaultChecked={v.isActive}/> Aktifkan voucher</label><button className="h-9 rounded-md bg-primary px-4 text-xs font-semibold text-primary-foreground">Simpan perubahan</button></form>
+      {rows.map(v => <VoucherEditPanel key={v.id} className="rounded-lg border border-border bg-card p-4"><summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3"><span><b className="text-sm">{v.code}</b><span className="ml-3 text-xs text-muted-foreground">{v.discountType === "percent" ? v.value+"%" : money(v.value)} · Terpakai {v.usageCount}{v.usageLimit ? "/"+v.usageLimit : ""}</span></span><Badge variant={v.isActive ? "success" : "secondary"}>{v.isActive ? "Aktif" : "Nonaktif"}</Badge></summary>
+        <form action={updateVoucher} className="mt-4 space-y-4 border-t border-border pt-4"><input type="hidden" name="id" value={v.id}/><VoucherFields key={v.updatedAt.getTime()} voucher={v}/><label className="flex items-center gap-2 text-xs"><input type="checkbox" name="isActive" defaultChecked={v.isActive}/> Aktifkan voucher</label><VoucherSubmitButton label="Simpan perubahan"/></form>
         <form action={deleteVoucher} className="mt-2"><input type="hidden" name="id" value={v.id}/><button className="text-xs text-destructive underline">Hapus voucher</button></form>
-      </details>)}
+      </VoucherEditPanel>)}
     </section>
   </div>;
 }

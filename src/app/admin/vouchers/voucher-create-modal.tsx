@@ -2,18 +2,20 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { Plus, X } from "lucide-react";
+import { VoucherSavingContext } from "./voucher-submit-button";
 
 export default function VoucherCreateModal({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || saving) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [open]);
+  }, [open, saving]);
 
   return (
     <>
@@ -27,7 +29,7 @@ export default function VoucherCreateModal({ children }: { children: ReactNode }
       {open && (
         <div
           className="fixed inset-0 z-[120] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-          onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}
+          onMouseDown={(event) => { if (!saving && event.target === event.currentTarget) setOpen(false); }}
         >
           <section
             role="dialog"
@@ -40,11 +42,13 @@ export default function VoucherCreateModal({ children }: { children: ReactNode }
                 <h2 id="voucher-create-title" className="text-sm font-semibold text-foreground">Tambah voucher</h2>
                 <p className="mt-1 text-xs text-muted-foreground">Atur diskon, ketentuan belanja, kuota, dan periode berlaku.</p>
               </div>
-              <button type="button" onClick={() => setOpen(false)} aria-label="Tutup modal" className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted-foreground transition hover:bg-muted hover:text-foreground">
+              <button type="button" onClick={() => setOpen(false)} disabled={saving} aria-label="Tutup modal" className="disabled:cursor-not-allowed disabled:opacity-40 flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted-foreground transition hover:bg-muted hover:text-foreground">
                 <X size={17}/>
               </button>
             </div>
-            <div className="p-5 sm:p-6">{children}</div>
+            <div className="p-5 sm:p-6">
+              <VoucherSavingContext.Provider value={setSaving}>{children}</VoucherSavingContext.Provider>
+            </div>
           </section>
         </div>
       )}

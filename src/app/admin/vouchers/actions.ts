@@ -13,7 +13,9 @@ async function getStore(action: "create" | "update" | "delete") {
 function parse(form: FormData) {
   const code = String(form.get("code") ?? "").trim().toUpperCase();
   const discountType = String(form.get("discountType") ?? "");
-  const value = Number(form.get("value"));
+  const valueRaw = String(form.get("value") ?? "").trim();
+  // Nominal dikirim berformat ribuan (50.000); persentase angka biasa.
+  const value = Number(discountType === "fixed" ? valueRaw.replace(/\D/g, "") : valueRaw);
   const minRaw = String(form.get("minOrderAmount") ?? "").trim();
   const maxRaw = String(form.get("maxOrderAmount") ?? "").trim();
   const noExpiry = form.get("noExpiry") === "on";
