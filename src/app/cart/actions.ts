@@ -5,6 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { cookies } from "next/headers";
 
 import { db } from "@/db/client";
+import { getCustomerSession } from "@/lib/auth/customer-session";
 import { cartItems, carts, inventories, productImages, productVariants, products, stores } from "@/db/schema";
 
 const COOKIE_NAME = "costa_cart";
@@ -91,7 +92,9 @@ export async function getCartSnapshot(): Promise<CartSnapshot> {
   return { items, count: items.reduce((sum, item) => sum + item.quantity, 0), subtotal: items.reduce((sum, item) => sum + item.price * item.quantity, 0) };
 }
 
-export async function addToCart(variantId: string, quantity = 1) {
+/** Mengembalikan null bila belum login; pemanggil mengarahkan ke halaman masuk. */
+export async function addToCart(variantId: string, quantity = 1): Promise<CartSnapshot | null> {
+  if (!(await getCustomerSession())) return null;
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) throw new Error("Jumlah produk tidak valid.");
   const store = await getStore();
   const [variant] = await db.select({ id: productVariants.id, stock: inventories.quantityOnHand })

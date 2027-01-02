@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Check, ShoppingBag } from "lucide-react";
 import { addToCart } from "@/app/cart/actions";
 
@@ -24,6 +25,7 @@ export default function ProductPurchaseOptions({ variants, selectedId: controlle
   const [loading, setLoading] = useState(false);
   const [added, setAdded] = useState(false);
   const [error, setError] = useState("");
+  const router = useRouter();
   const selected = variants.find((item) => item.id === selectedId) ?? variants[0];
   const stock = Number(selected?.stock ?? 0);
   const price = Number(selected?.price ?? 0);
@@ -33,7 +35,10 @@ export default function ProductPurchaseOptions({ variants, selectedId: controlle
     if (!selected || stock < 1) return;
     setLoading(true); setError(""); setAdded(false);
     try {
-      await addToCart(selected.id, 1);
+      if (!(await addToCart(selected.id, 1))) {
+        router.push("/sign-in?reason=login_required");
+        return;
+      }
       setAdded(true);
       window.dispatchEvent(new Event("costa-cart-updated"));
       window.setTimeout(() => setAdded(false), 1800);

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { and, asc, desc, eq, notInArray, sql } from "drizzle-orm";
 import { ArrowLeft, ArrowRight, Star, UserRound } from "lucide-react";
 import { notFound } from "next/navigation";
-import { auth } from "@clerk/nextjs/server";
+import { getCustomerSession } from "@/lib/auth/customer-session";
 
 import { db } from "@/db/client";
 import { categories, inventories, orderItems, orders, productCategories, productDiscounts, productImages, productVariants, products, orderRatings, stores } from "@/db/schema";
@@ -17,7 +17,7 @@ const fallbackImage = "https://images.unsplash.com/photo-1523275335684-37898b6ba
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ productId: string }> }) {
   const { productId } = await params;
-  const { userId } = await auth();
+  const customer = await getCustomerSession();
   const [store] = await db.select({ id: stores.id }).from(stores)
     .where(and(eq(stores.slug, "costa-demo"), eq(stores.status, "active"))).limit(1);
 
@@ -62,7 +62,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     .where(and(eq(productVariants.productId, product.id), eq(productVariants.storeId, store.id), eq(productVariants.isActive, true)))
     .orderBy(desc(productVariants.isDefault), productVariants.createdAt);
 
-  const initialSaved = userId ? await isFavorite(product.id) : false;
+  const initialSaved = customer ? await isFavorite(product.id) : false;
 
   const images = await db.select({ variantId: productImages.variantId, url: productImages.url, altText: productImages.altText })
     .from(productImages)
@@ -144,7 +144,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               <span className="h-3 w-px bg-slate-200" />
             </div>
 
-            <div className="mt-3"><FavoriteToggle productId={product.id} initialSaved={initialSaved} signedIn={Boolean(userId)}/></div>
+            <div className="mt-3"><FavoriteToggle productId={product.id} initialSaved={initialSaved} signedIn={Boolean(customer)}/></div>
             <Link href="/#products" className="mt-10 inline-flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-black">Lanjut jelajahi produk <ArrowRight size={14}/></Link>
         </ProductVariantMedia>
 

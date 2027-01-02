@@ -48,6 +48,8 @@ export default function CustomerAuthForm({ mode }: { mode: Mode }) {
   const [loading, setLoading] = useState(false);
   const token = params.get("token") ?? "";
   const protectedMode = mode === "login" || mode === "register" || mode === "forgot";
+  // Isian dikunci sampai verifikasi captcha selesai.
+  const locked = protectedMode && !captchaToken;
   const captchaAction = mode === "forgot" ? "forgot_password" : mode;
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
@@ -145,8 +147,11 @@ export default function CustomerAuthForm({ mode }: { mode: Mode }) {
 
   const verified = params.get("verified");
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#fafaf8] px-5 py-12 text-slate-900">
+    <main className="[color-scheme:light] flex min-h-screen items-center justify-center bg-[#fafaf8] px-5 py-12 text-slate-900">
       {protectedMode && <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onReady={() => setTurnstileReady(true)} />}
+      {mode === "login" && params.get("reason") === "login_required" && (
+        <div role="alert" className="fixed inset-x-0 top-0 z-50 border-b border-emerald-200 bg-emerald-50 px-4 py-3 text-center text-sm font-medium text-emerald-700">Anda harus login untuk berbelanja.</div>
+      )}
       <div className="w-full max-w-[440px]">
         <Link href="/" className="inline-flex flex-col leading-none">
           <span className="text-4xl font-black tracking-[-0.06em] text-black">costa</span>
@@ -161,19 +166,19 @@ export default function CustomerAuthForm({ mode }: { mode: Mode }) {
           {error && <p role="alert" className="mt-5 rounded-xl bg-rose-50 px-4 py-3 text-xs text-rose-700">{error}</p>}
           {message && <p role="status" className="mt-5 rounded-xl bg-emerald-50 px-4 py-3 text-xs leading-5 text-emerald-700">{message}</p>}
           <form onSubmit={submit} className="mt-7 space-y-4">
-            {mode === "register" && <label className="block text-xs font-semibold text-slate-700">Nama lengkap<input required minLength={2} maxLength={160} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-slate-500" placeholder="Nama kamu"/></label>}
-            {(mode === "login" || mode === "register" || mode === "forgot") && <label className="block text-xs font-semibold text-slate-700">Email<input required type="email" maxLength={255} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-slate-500" placeholder="nama@email.com"/></label>}
+            {mode === "register" && <label className="block text-xs font-semibold text-slate-700">Nama lengkap<input required minLength={2} maxLength={160} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-slate-500 disabled:cursor-not-allowed autofill:shadow-[inset_0_0_0_1000px_#fff] autofill:[-webkit-text-fill-color:#0f172a]" disabled={locked} placeholder="Nama kamu"/></label>}
+            {(mode === "login" || mode === "register" || mode === "forgot") && <label className="block text-xs font-semibold text-slate-700">Email<input required type="email" maxLength={255} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-slate-500 disabled:cursor-not-allowed autofill:shadow-[inset_0_0_0_1000px_#fff] autofill:[-webkit-text-fill-color:#0f172a]" disabled={locked} placeholder="nama@email.com"/></label>}
             {(mode === "login" || mode === "register" || mode === "reset") && <div className="block text-xs font-semibold text-slate-700">
               <label htmlFor="customer-password">{mode === "reset" ? "Password baru" : "Password"}</label>
               <div className="relative mt-2">
-                <input id="customer-password" required type={showPassword ? "text" : "password"} minLength={mode === "login" ? 1 : 8} maxLength={128} autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 pr-12 text-sm outline-none transition focus:border-slate-500" placeholder={mode === "login" ? "Masukkan password" : "Minimal 8 karakter"}/>
+                <input id="customer-password" required type={showPassword ? "text" : "password"} minLength={mode === "login" ? 1 : 8} maxLength={128} autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 pr-12 text-sm outline-none transition focus:border-slate-500 disabled:cursor-not-allowed autofill:shadow-[inset_0_0_0_1000px_#fff] autofill:[-webkit-text-fill-color:#0f172a]" disabled={locked} placeholder={mode === "login" ? "Masukkan password" : "Minimal 8 karakter"}/>
                 <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Sembunyikan password" : "Lihat password"} className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-slate-400 transition hover:text-slate-800">{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button>
               </div>
             </div>}
             {mode === "register" && <div className="block text-xs font-semibold text-slate-700">
               <label htmlFor="customer-confirm-password">Konfirmasi password</label>
               <div className="relative mt-2">
-                <input id="customer-confirm-password" required type={showConfirmPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 pr-12 text-sm outline-none transition focus:border-slate-500" placeholder="Ulangi password"/>
+                <input id="customer-confirm-password" required type={showConfirmPassword ? "text" : "password"} minLength={8} maxLength={128} autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 pr-12 text-sm outline-none transition focus:border-slate-500 disabled:cursor-not-allowed autofill:shadow-[inset_0_0_0_1000px_#fff] autofill:[-webkit-text-fill-color:#0f172a]" disabled={locked} placeholder="Ulangi password"/>
                 <button type="button" onClick={() => setShowConfirmPassword((value) => !value)} aria-label={showConfirmPassword ? "Sembunyikan konfirmasi password" : "Lihat konfirmasi password"} className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-slate-400 transition hover:text-slate-800">{showConfirmPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button>
               </div>
               {confirmPassword && password !== confirmPassword && <p className="mt-2 text-[11px] font-normal text-rose-600">Konfirmasi password belum sama.</p>}

@@ -37,18 +37,14 @@ function discountFor(type: string, value: number, subtotal: number) {
 }
 
 export async function POST(request: NextRequest) {
+  const accountUser = await getCustomerSession();
+  if (!accountUser) return fail("Anda harus login untuk berbelanja.", 401);
+
   let body: CheckoutBody;
   try { body = await request.json() as CheckoutBody; } catch { return fail("Data checkout tidak valid."); }
 
-  const accountUser = await getCustomerSession();
-  let name = String(accountUser?.fullName ?? body.name ?? "").trim();
-  const email = String(accountUser?.email ?? body.email ?? "").trim().toLowerCase();
-  let phone = "";
-  let address = "";
-  let province = "";
-  let city = "";
-  let district = "";
-  let postalCode = "";
+  let name = String(accountUser.fullName ?? body.name ?? "").trim();
+  const email = accountUser.email.trim().toLowerCase();
   const addressId = String(body.addressId ?? "").trim();
   const destinationId = Number(body.destinationId);
   const courierCode = String(body.courierCode ?? "").trim().toLowerCase();
@@ -72,31 +68,23 @@ export async function POST(request: NextRequest) {
     .where(and(eq(stores.slug, STORE_SLUG), eq(stores.status, "active"))).limit(1);
   if (!store) return fail("Toko tidak ditemukan.", 404);
 
-  if (accountUser) {
-    if (!addressId) return fail("Pilih alamat pengiriman yang tersimpan di profil.", 422);
-    const [saved] = await db.select({
-      recipientName: customerAddresses.recipientName, phone: customerAddresses.phone,
-      addressLine: customerAddresses.addressLine, province: customerAddresses.province,
-      city: customerAddresses.city, district: customerAddresses.district, postalCode: customerAddresses.postalCode,
-    }).from(customerAddresses)
-      .innerJoin(customers, and(eq(customers.id, customerAddresses.customerId), eq(customers.storeId, store.id)))
-      .where(and(eq(customerAddresses.id, addressId), eq(customers.userId, accountUser.id), eq(customerAddresses.storeId, store.id)))
-      .limit(1);
-    if (!saved) return fail("Alamat tidak ditemukan pada akun ini. Muat ulang checkout.", 404);
-    const digits = saved.phone.replace(/\D/g, "");
-    phone = digits.startsWith("0") ? `62${digits.slice(1)}` : digits.startsWith("8") ? `62${digits}` : digits;
-    address = saved.addressLine.trim(); province = saved.province.trim(); city = saved.city.trim();
-    district = (saved.district ?? "").trim(); postalCode = (saved.postalCode ?? "").trim();
-    name = saved.recipientName.trim();
-    if (!name || !/^62[0-9]{8,13}$/.test(phone) || !address || !province || !city || !district || !postalCode) {
-      return fail("Alamat tersimpan belum lengkap. Perbarui alamat melalui halaman profil.", 422);
-    }
-  } else {
-    const digits = String(body.phone ?? "").replace(/\D/g, "");
-    phone = digits.startsWith("0") ? `62${digits.slice(1)}` : digits.startsWith("8") ? `62${digits}` : digits;
-    address = String(body.address ?? "").trim(); province = String(body.province ?? "").trim();
-    city = String(body.city ?? "").trim(); district = String(body.district ?? "").trim(); postalCode = String(body.postalCode ?? "").trim();
-    if (!phone || phone.length < 9 || phone.length > 16 || !address || !province || !city || !district) return fail("Lengkapi informasi penerima dan alamat pengiriman.", 422);
+  if (!addressId) return fail("Pilih alamat pengiriman yang tersimpan di profil.", 422);
+  const [saved] = await db.select({
+    recipientName: customerAddresses.recipientName, phone: customerAddresses.phone,
+    addressLine: customerAddresses.addressLine, province: customerAddresses.province,
+    city: customerAddresses.city, district: customerAddresses.district, postalCode: customerAddresses.postalCode,
+  }).from(customerAddresses)
+    .innerJoin(customers, and(eq(customers.id, customerAddresses.customerId), eq(customers.storeId, store.id)))
+    .where(and(eq(customerAddresses.id, addressId), eq(customers.userId, accountUser.id), eq(customerAddresses.storeId, store.id)))
+    .limit(1);
+  if (!saved) return fail("Alamat tidak ditemukan pada akun ini. Muat ulang checkout.", 404);
+  const digits = saved.phone.replace(/\D/g, "");
+  const phone = digits.startsWith("0") ? `62${digits.slice(1)}` : digits.startsWith("8") ? `62${digits}` : digits;
+  const address = saved.addressLine.trim(), province = saved.province.trim(), city = saved.city.trim();
+  const district = (saved.district ?? "").trim(), postalCode = (saved.postalCode ?? "").trim();
+  name = saved.recipientName.trim();
+  if (!name || !/^62[0-9]{8,13}$/.test(phone) || !address || !province || !city || !district || !postalCode) {
+    return fail("Alamat tersimpan belum lengkap. Perbarui alamat melalui halaman profil.", 422);
   }
 
   const [cart] = await db.select({ id: carts.id }).from(carts)
@@ -212,10 +200,11 @@ export async function POST(request: NextRequest) {
         throw new Error("Total pembayaran tidak valid.");
       }
       const [customer] = await tx.insert(customers).values({
-        storeId: store.id, userId: accountUser?.id ?? null, email, fullName: name, phone, status: "active",
+        storeId: store.id, userId: accountUser.id, email, fullName: accountUser.fullName ?? name, phone, status: "active",
       }).onConflictDoUpdate({
         target: [customers.storeId, customers.email],
-        set: { userId: accountUser?.id ?? null, fullName: name, phone, updatedAt: now },
+        // Nama & telepon profil tidak boleh tertimpa data penerima pesanan.
+        set: { userId: accountUser.id, phone: sql`coalesce(${customers.phone}, ${phone})`, updatedAt: now },
       }).returning({ id: customers.id });
 
       const [order] = await tx.insert(orders).values({

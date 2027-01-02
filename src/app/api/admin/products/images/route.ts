@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { requireStorePermission } from "@/lib/auth/authorization";
 
 import { db } from "@/db/client";

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Check, ShoppingBag } from "lucide-react";
 import { addToCart } from "@/app/cart/actions";
 
@@ -8,11 +9,15 @@ export default function AddToCartButton({ variantId, disabled }: { variantId: st
   const [loading, setLoading] = useState(false);
   const [added, setAdded] = useState(false);
   const [error, setError] = useState("");
+  const router = useRouter();
 
   async function handleAdd() {
     setLoading(true); setError(""); setAdded(false);
     try {
-      await addToCart(variantId, 1);
+      if (!(await addToCart(variantId, 1))) {
+        router.push("/sign-in?reason=login_required");
+        return;
+      }
       setAdded(true);
       window.dispatchEvent(new Event("costa-cart-updated"));
       window.setTimeout(() => setAdded(false), 1800);

@@ -5,10 +5,10 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db/client";
 import { stores, vouchers, voucherUsages } from "@/db/schema";
-import { requireStorePermission } from "@/lib/auth/authorization";
+import { requireModulePermission } from "@/lib/auth/authorization";
 
-async function getStore() {
-  return (await requireStorePermission("products.manage")).store;
+async function getStore(action: "create" | "update" | "delete") {
+  return (await requireModulePermission("vouchers", action)).store;
 }
 function parse(form: FormData) {
   const code = String(form.get("code") ?? "").trim().toUpperCase();
@@ -37,13 +37,13 @@ function parse(form: FormData) {
   return { code, discountType, value: String(value), minOrderAmount: minOrderAmount === null ? null : String(minOrderAmount), maxOrderAmount: maxOrderAmount === null ? null : String(maxOrderAmount), startsAt, endsAt, usageLimit: usageLimit === null ? null : String(usageLimit) };
 }
 export async function createVoucher(form: FormData) {
-  const store = await getStore();
+  const store = await getStore("create");
   try { await db.insert(vouchers).values({ storeId: store.id, ...parse(form), isActive: true }); }
   catch (error) { if (error && typeof error === "object" && "code" in error && error.code === "23505") redirect("/admin/vouchers?error=duplicate"); throw error; }
   revalidatePath("/admin/vouchers"); revalidatePath("/checkout"); redirect("/admin/vouchers?created=1");
 }
 export async function updateVoucher(form: FormData) {
-  const store = await getStore();
+  const store = await getStore("update");
   const id = String(form.get("id") ?? "");
   if (!/^[0-9a-f-]{36}$/i.test(id)) redirect("/admin/vouchers?error=validation");
   try { await db.update(vouchers).set({ ...parse(form), isActive: form.get("isActive") === "on", updatedAt: new Date() }).where(and(eq(vouchers.id, id), eq(vouchers.storeId, store.id))); }
@@ -51,7 +51,7 @@ export async function updateVoucher(form: FormData) {
   revalidatePath("/admin/vouchers"); revalidatePath("/checkout"); redirect("/admin/vouchers?updated=1");
 }
 export async function deleteVoucher(form: FormData) {
-  const store = await getStore();
+  const store = await getStore("delete");
   const id = String(form.get("id") ?? "");
   if (!/^[0-9a-f-]{36}$/i.test(id)) redirect("/admin/vouchers?error=validation");
   const [usage] = await db.select({ id: voucherUsages.id }).from(voucherUsages).where(eq(voucherUsages.voucherId, id)).limit(1);

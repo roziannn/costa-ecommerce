@@ -9,10 +9,12 @@ import CheckoutExperience from "@/components/storefront/checkout-experience";
 import { getCheckoutVouchers } from "@/app/checkout/voucher-actions";
 
 export default async function CheckoutPage() {
+  const customer = await getCustomerSession();
+  if (!customer) redirect("/sign-in?reason=login_required");
   const cart = await getCartSnapshot();
   if (!cart.items.length) redirect("/");
-  const [vouchers, customer] = await Promise.all([getCheckoutVouchers(), getCustomerSession()]);
-  const accountProfile = customer ? { name: customer.fullName ?? "", email: customer.email } : null;
+  const vouchers = await getCheckoutVouchers();
+  const accountProfile = { name: customer.fullName ?? "", email: customer.email };
   const defaultItemWeightGram = Math.max(1, Number(process.env.RAJAONGKIR_DEFAULT_ITEM_WEIGHT_GRAM ?? 1000) || 1000);
 
   return (
